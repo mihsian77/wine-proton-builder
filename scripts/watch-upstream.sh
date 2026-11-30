@@ -43,9 +43,9 @@ print(re.sub(r"<!-- watch:" + os.environ["KEY"] + r"=[^>]*-->",
 }
 
 # ---------- 1. wine-mirror 新 tag ----------
-# 已发布 tag（wine-<ver>[-auto]）+ 巡检基线，取最大值；比它新的才触发
+# 已发布 tag（wine-<ver> 与 wine-<ver>-auto 都算已建）+ 巡检基线，取最大值
 OURS="$(gh release list -R "$REPO" --limit 100 --json tagName --jq '.[].tagName' \
-  | grep -oP '^wine-\K[0-9]+\.[0-9]+$' || true)"
+  | grep -oP '^wine-\K[0-9]+\.[0-9]+' || true)"
 LATEST_TAG="$(gh api 'repos/wine-mirror/wine/tags?per_page=100' \
   | grep -oP '"name":\s*"wine-\K[0-9]+\.[0-9]+(?=")' | sort -uV | tail -1 || true)"
 
