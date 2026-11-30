@@ -53,8 +53,12 @@ echo "==> [wcp] 清理冗余"
 find "${TMP}" -type f \( -name "*.a" -o -name "*.def" \) -delete 2>/dev/null || true
 rm -rf "${TMP}/share/man" "${TMP}/share/doc" "${TMP}/include" 2>/dev/null || true
 
-echo "==> [wcp] 打包（外层 zstd）"
+echo "==> [wcp] 打包（外层压缩，默认 xz；WinlatorCN/CMOD 系解压只认 XZ，GameNative 才回退 ZSTD）"
 mkdir -p "$(dirname "${OUTPUT}")"
 cd "${TMP}"
-tar --owner=0 --group=0 -I "zstd -T0 --ultra -22" -cf "${OUTPUT}" .
+if [ "${WCP_COMPRESS:-xz}" = "zstd" ]; then
+  tar --owner=0 --group=0 -I "zstd -T0 --ultra -22" -cf "${OUTPUT}" .
+else
+  tar --owner=0 --group=0 -I "xz -T0 -9e" -cf "${OUTPUT}" .
+fi
 echo "==> [wcp] 完成: ${OUTPUT} ($(du -h "${OUTPUT}" | cut -f1))"
