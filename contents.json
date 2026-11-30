@@ -7,26 +7,26 @@
   },
   {
     "type": "Proton",
-    "verName": "proton-11.0-2-x86_64",
+    "verName": "proton-11.0-3-x86_64",
     "verCode": "1",
-    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/proton-11.0-2-auto-20261126/proton-11.0-2-x86_64.wcp"
+    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/proton-11.0-3-auto-20261130/proton-11.0-3-x86_64.wcp"
   },
   {
     "type": "Proton",
-    "verName": "proton-11.0-2-arm64ec",
+    "verName": "proton-11.0-3-arm64ec",
     "verCode": "1",
-    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/proton-11.0-2-auto-20261126/proton-11.0-2-arm64ec.wcp"
+    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/proton-11.0-3-auto-20261130/proton-11.0-3-arm64ec.wcp"
   },
   {
     "type": "Wine",
-    "verName": "proton-wine-11.0-2-x86_64",
+    "verName": "proton-wine-11.0-3-x86_64",
     "verCode": "0",
-    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/proton-11.0-2-auto-20261126/proton-wine-11.0-2-x86_64.wcp.xz"
+    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/proton-11.0-3-auto-20261130/proton-wine-11.0-3-x86_64.wcp.xz"
   },
   {
     "type": "Wine",
-    "verName": "proton-wine-11.0-2-arm64ec",
+    "verName": "proton-wine-11.0-3-arm64ec",
     "verCode": "0",
-    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/proton-11.0-2-auto-20261126/proton-wine-11.0-2-arm64ec.wcp.xz"
+    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/proton-11.0-3-auto-20261130/proton-wine-11.0-3-arm64ec.wcp.xz"
   }
 ]
