@@ -10,11 +10,11 @@
 | `server/unicode.c` | NLS 目录指向 rootfs |
 | `dlls/ntdll/unix/server.c` | z 盘默认映射指向 rootfs |
 
-10.0–11.22 全版本 dry-run 通过，11.22 沙箱实测 socket 目录落在 rootfs/tmp。
+10.x/11.x 主线全版本 dry-run 通过，最近一版沙箱实测 socket 目录落在 rootfs/tmp。
 
 ## enhanced 档位
 
-`patches/enhanced/`，6 件，10.0–11.22 dry-run 全部干净，11.22 编译与运行验证通过。
+`patches/enhanced/`，6 件，主线全版本 dry-run 干净，最近一版编译与运行验证通过。
 
 | 补丁 | 作用 |
 |---|---|
@@ -29,4 +29,4 @@
 - esync / fsync：钩子分散在 Proton 基树的 event、semaphore、mutex 等处，只带新文件打进 vanilla 是死代码。vanilla 10+ 自带 ntsync（`dlls/ntdll/unix/sync.c`、`server/inproc_sync.c`，走 `/dev/ntsync`），同步加速走这条线。
 - 网络适配器文件适配：依赖外部生成的 adapterinfo，Winlator 不产生该文件，打进包里是死代码。
 - 空的 wow64 补丁与无人引用的 nsi 公共头：不产生任何构建产物差异，已移除。
-- 媒体补丁：语境集中在 11.18，和 11.22 有偏移，单独做 11.16–11.22 的 media 变体，不混进通用档位。
+- 媒体补丁：语境集中在 11.18 一带，和最新小版本有偏移，单独做 11.18 起的 media 变体，不混进通用档位。
