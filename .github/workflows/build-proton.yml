@@ -6,11 +6,11 @@ on:
       ref:
         description: 'GameNative/proton-wine 分支'
         required: true
-        default: 'proton_11.0-2'
+        default: 'proton_11.0-3'
       version:
         description: '产品版本号（用于资产命名）'
         required: true
-        default: '11.0-2'
+        default: '11.0-3'
       archs:
         description: '构建架构'
         required: true
