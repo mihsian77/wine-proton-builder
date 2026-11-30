@@ -46,8 +46,10 @@ print(re.sub(r"<!-- watch:" + os.environ["KEY"] + r"=[^>]*-->",
 # 已发布 tag（wine-<ver> 与 wine-<ver>-auto 都算已建）+ 巡检基线，取最大值
 OURS="$(gh release list -R "$REPO" --limit 100 --json tagName --jq '.[].tagName' \
   | grep -oP '^wine-\K[0-9]+\.[0-9]+' || true)"
-LATEST_TAG="$(gh api 'repos/wine-mirror/wine/tags?per_page=100' \
-  | grep -oP '"name":\s*"wine-\K[0-9]+\.[0-9]+(?=")' | sort -uV | tail -1 || true)"
+# tags 接口第一页是 2005 年的旧标签，翻页找最新太贵；
+# 用 matching-refs 按 wine-1 前缀取（旧式 wine-2005xxxx 不会命中）
+LATEST_TAG="$(gh api --paginate 'repos/wine-mirror/wine/git/matching-refs/tags/wine-1' \
+  | grep -oP '"ref":\s*"refs/tags/wine-\K[0-9]+\.[0-9]+' | sort -uV | tail -1 || true)"
 
 if [ -n "$LATEST_TAG" ]; then
   BASE="$(printf '%s\n%s\n' "$OURS" "$LAST_WINE" | grep -v '^0$' | sort -uV | tail -1)"
