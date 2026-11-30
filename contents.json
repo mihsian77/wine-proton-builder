@@ -1,9 +1,9 @@
 [
   {
     "type": "Wine",
-    "verName": "wine-11.22-x86_64",
+    "verName": "wine-11.23-x86_64",
     "verCode": "0",
-    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/wine-11.22-auto/wine-11.22-x86_64.wcp"
+    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/wine-11.23-auto/wine-11.23-x86_64.wcp"
   },
   {
     "type": "Proton",
