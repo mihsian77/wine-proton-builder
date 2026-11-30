@@ -13,24 +13,35 @@ ARCHS="${4:?缺少架构列表}"
 
 echo "## Proton ${VER}（bionic）"
 echo
-echo "### 上游来源"
+echo "### 构建信息"
 echo
-echo "- 源码：[GameNative/proton-wine](https://github.com/GameNative/proton-wine)，ref \`proton_${VER}\`，commit \`${COMMIT}\`"
-echo "- Wine 基底：[ValveSoftware/wine](https://github.com/ValveSoftware/wine/tree/proton_11.0)，分支 \`proton_11.0\`"
-echo "- 前缀：[GameNative/bionic-prefix-files](https://github.com/GameNative/bionic-prefix-files)（prefixPack，含 disable 更新标记）"
-echo
-echo "### 构建"
-echo
-echo "- 目标环境：Android bionic，SDK 28，x86_64 / arm64ec，16KB 页对齐"
-echo "- 依赖环境：Termux 前缀提供 bionic 兼容库；PE 侧 llvm-mingw 20250920"
-echo "- 运行组件：ntsync 内核驱动优先，用户态 ntsync 回退（ntsync-android v0.2.0）"
+echo "- 版本：\`proton_${VER}\`"
+echo "- 架构：${ARCHS//,/ + }（PE 侧 llvm-mingw 20250920）"
+echo "- 目标环境：Android bionic，SDK 28，16KB 页对齐"
+echo "- 上游提交：[\`${COMMIT:0:10}\`](https://github.com/GameNative/proton-wine/commit/${COMMIT})（GameNative/proton-wine，ref \`proton_${VER}\`）"
 echo "- 构建时间：${BUILT_AT}"
 echo
-echo "### 资产"
+echo "### 构建特性"
+echo
+echo "- ✅ 用户态 ntsync（ntsync-android v0.2.0，内核 /dev/ntsync 优先、无则自动回退）"
+echo "- ✅ fsync / esync（Valve Proton 补丁集）"
+echo "- ✅ ARM64EC + x86_64 双架构（arm64ec 变体含 xtajit64 与 aarch64 unix 库）"
+echo "- ✅ 16KB 页对齐（Android 15+ 兼容）"
+echo "- ✅ gstreamer / vulkan / pulse / alsa 音视频链路"
+echo "- ⚠️ winedmo 解码依赖宿主 ffmpeg（soname 62），宿主只有 ffmpeg 7.x 时该组件不可用，其余功能不受影响"
+echo
+echo "### 文件信息"
 echo
 for a in $ARCHS; do
-  echo "- \`proton-${VER}-${a}.wcp\` — GameNative（profile type=Proton）"
-  echo "- \`proton-wine-${VER}-${a}.wcp.xz\` — CMOD / Ludashi（profile type=Wine）"
+  echo "- \`proton-${VER}-${a}.wcp\` — GameNative 系容器（profile type=Proton，zstd 外层）"
+  echo "- \`proton-wine-${VER}-${a}.wcp.xz\` — CMOD / Ludashi 系容器（profile type=Wine，xz 外层）"
 done
+echo "- \`SHA256SUMS.txt\` — 校验和"
 echo
-echo "包内 prefix 使用上游 prefixPack，首启即可新建容器。"
+echo "### 安装"
+echo
+echo "- GameNative 容器：导入 \`proton-${VER}-<arch>.wcp\`"
+echo "- CMOD / Ludashi 系：导入 \`proton-wine-${VER}-<arch>.wcp.xz\`"
+echo "- arm64ec 变体给无 FEX/box64 的容器用；有 FEX 的容器两种都可"
+echo
+echo "前缀取自上游 prefixPack，已带禁用更新标记，导入即用。"

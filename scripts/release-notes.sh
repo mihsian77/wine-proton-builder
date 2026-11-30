@@ -4,64 +4,77 @@
 #
 # 素材来源：
 #   - 上游公告：gitlab.winehq.org/wine/wine 的 ANNOUNCE.md（按 tag 取）
-#   - 本仓库补丁清单：docs/patches.md + patches/ 目录实况
+#   - 上游提交信息：构建树 src/（git log -1）
+#   - 本仓库补丁清单：patches/ 目录实况
 #
-# 用法：release-notes.sh <版本> <profile> <格式列表，如 "whp wcp">
+# 用法：release-notes.sh <版本> <profile> <格式列表，如 "whp wcp"> [构建树路径]
 # ==============================================================================
 set -euo pipefail
 
-VER="${1:?用法: release-notes.sh <版本> <profile> <格式列表>}"
+VER="${1:?用法: release-notes.sh <版本> <profile> <格式列表> [构建树]}"
 PROFILE="${2:?缺少 profile}"
 FORMATS="${3:?缺少格式列表}"
+SRCDIR="${4:-src}"
 
 ARCH="x86_64"
 ANNOUNCE_URL="https://gitlab.winehq.org/wine/wine/-/raw/wine-${VER}/ANNOUNCE.md"
 TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
 
+# 上游提交信息（构建树里按 tag 拉的浅检出）
+SRC_SHA="$(git -C "$SRCDIR" rev-parse HEAD 2>/dev/null || echo unknown)"
+SRC_SHORT="${SRC_SHA:0:10}"
+SRC_DATE="$(git -C "$SRCDIR" log -1 --format=%cs 2>/dev/null || echo unknown)"
+SRC_AUTHOR="$(git -C "$SRCDIR" log -1 --format=%an 2>/dev/null || echo unknown)"
+BUILT_AT="$(date -u +%Y-%m-%d\ %H:%M\ UTC)"
+
 echo "## Wine ${VER}（${PROFILE}，${ARCH}）"
 echo
-echo "### 上游来源"
+echo "### 构建信息"
 echo
-echo "- 源码：[\`wine-mirror/wine\`](https://github.com/wine-mirror/wine/tree/wine-${VER})，tag \`wine-${VER}\`"
-echo "- 上游公告：[winehq.org/announce/${VER}](https://www.winehq.org/announce/${VER})"
+echo "- 版本：\`wine-${VER}\`"
+echo "- 架构：PE i386 + x86_64（WOW64），unix 库 x86_64"
+echo "- 目标环境：Winlator 类容器（glibc rootfs）"
+echo "- 上游提交：[\`${SRC_SHORT}\`](https://github.com/wine-mirror/wine/commit/${SRC_SHA})（${SRC_DATE}，${SRC_AUTHOR}）"
+echo "- 构建时间：${BUILT_AT}"
 echo
-
 echo "### 上游本次更新（摘自 ANNOUNCE）"
 echo
 if curl -sL --max-time 30 "${ANNOUNCE_URL}" -o "$TMP" && grep -q "What's new" "$TMP"; then
   awk '/What.s new in this release/{f=1;next} /^$/{if(f)exit} f' "$TMP" | sed 's/^/  /'
 else
-  echo "  （上游公告拉取失败，请看上方 winehq 链接）"
+  echo "  （上游公告拉取失败，请看 winehq 发布页）"
 fi
 echo
-
-echo "### 本仓库补丁"
+echo "### 构建特性"
 echo
-PATCHES="patches/winlator-glibc-paths.patch"
-[ -d patches/enhanced ] && for p in patches/enhanced/*.patch; do PATCHES="$PATCHES $(basename "$p")"; done
 if [ "$PROFILE" = "core" ]; then
-  echo "- \`winlator-glibc-paths.patch\`（路径修正：socket 目录、NLS、z 盘映射）"
+  echo "- ✅ 路径修正补丁（socket 目录、NLS、z 盘映射）"
 else
-  echo "- \`winlator-glibc-paths.patch\` + enhanced 补丁集："
-  for p in patches/enhanced/*.patch; do echo "  - \`$(basename "$p")\`"; done
+  echo "- ✅ 路径修正补丁（socket 目录、NLS、z 盘映射）"
+  echo "- ✅ 增强补丁集（DNS 解析、超时守护、剪贴板、midimap 等，清单见 docs/patches.md）"
 fi
+echo "- ✅ WOW64（32/64 位 PE 同包）"
+echo "- ✅ NLS 汉化随 PE 资源编入"
+echo "- ✅ unix 库 16KB 页对齐（Android 15+ 设备兼容）"
+echo "- ✅ gstreamer / vulkan / pulse / gnutls 解码与音视频链路"
+echo "- ❌ esync / fsync（上游 ntsync 已覆盖，不再收）"
+echo "- ❌ win16（上游已移除）"
 echo
-
-echo "### 构建"
-echo
-echo "- PE 侧：i386 + x86_64（WOW64），unix 库 16KB 页对齐"
-echo "- 工具链：宿主 GCC + mingw-w64（PE），NLS 汉化随 PE 资源编入"
-echo "- 验证：CI 全量编译通过；真机验证状态见下方"
-echo
-
-echo "### 安装"
+echo "### 文件信息"
 echo
 for f in $FORMATS; do
   case "$f" in
-    whp) printf -- '- \x60wine-%s-%s.whp\x60 - winlator-pulse 导入\n' "$VER" "$ARCH" ;;
-    wcp) printf -- '- \x60wine-%s-%s.wcp\x60 - ludashi_plus 导入\n' "$VER" "$ARCH" ;;
+    whp) printf -- '- \x60wine-%s-%s.whp\x60 — 容器包（whp 结构，含 wine 安装树与前缀模板）\n' "$VER" "$ARCH" ;;
+    wcp) printf -- '- \x60wine-%s-%s.wcp\x60 — 容器包（wcp 结构，xz 外层，含 wine 安装树与前缀模板）\n' "$VER" "$ARCH" ;;
   esac
 done
+echo "- \`SHA256SUMS.txt\` — 校验和"
 echo
-echo "包内 prefix 由本包 wine 生成（wineboot），注册表版本与产物一致。"
+echo "### 安装"
+echo
+echo "- WinlatorCN 11.2：导入 \`.wcp\`（xz）"
+echo "- winlator-pulse：导入 \`.whp\`"
+echo "- CMOD / Ludashi 系：导入 \`.wcp\`"
+echo
+echo "前缀由本包 wine 生成（wineboot），注册表版本与产物一致；包内已带禁用更新标记，导入即用。"
