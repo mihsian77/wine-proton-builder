@@ -37,10 +37,21 @@ OUTDIR="${OUTDIR:-$(pwd)}"
 mkdir -p "$OUTDIR"
 
 STAGING="$(mktemp -d)"
-trap 'rm -rf "$STAGING"' EXIT
 
 cp -a "$INSTALL_DIR/bin" "$INSTALL_DIR/lib" "$INSTALL_DIR/share" "$STAGING/"
 cp "$PREFIX_PACK" "$STAGING/prefixPack.txz"
+
+# 上游 prefixPack 不保证带 .wine/.update-timestamp（arm64ec 的就没有，x86_64 的有），
+# CN/ludashi 系 app 打开容器会读该文件且不判空，缺失走 wineboot 更新流程会出问题。
+# 这里统一注入 disable 标记，已有则不动（幂等），不让上游差异漏进包里。
+PPWORK="$(mktemp -d)"
+trap 'rm -rf "$STAGING" "$PPWORK"' EXIT
+tar -xf "$STAGING/prefixPack.txz" -C "$PPWORK"
+if [ ! -f "$PPWORK/.wine/.update-timestamp" ]; then
+  printf 'disable\n' > "$PPWORK/.wine/.update-timestamp"
+  echo "==> [proton] 注入 .wine/.update-timestamp（上游缺失）"
+fi
+tar --owner=0 --group=0 -C "$PPWORK" -cJf "$STAGING/prefixPack.txz" $(ls -A "$PPWORK")
 
 write_profile() {
   local type="$1"
