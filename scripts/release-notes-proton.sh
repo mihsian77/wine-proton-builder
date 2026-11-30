@@ -32,7 +32,7 @@ echo "- ⚠️ winedmo 解码依赖宿主 ffmpeg（soname 62），宿主只有 f
 echo
 echo "### 文件信息"
 echo
-for a in $ARCHS; do
+for a in ${ARCHS//,/ }; do
   echo "- \`proton-${VER}-${a}.wcp\` — GameNative 系容器（profile type=Proton，zstd 外层）"
   echo "- \`proton-wine-${VER}-${a}.wcp.xz\` — CMOD / Ludashi 系容器（profile type=Wine，xz 外层）"
 done
