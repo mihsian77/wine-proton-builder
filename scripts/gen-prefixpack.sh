@@ -125,12 +125,19 @@ printf 'disable\n' > "${WINEPREFIX}/.update-timestamp"
 echo "==> [prefix] 打包"
 mkdir -p "$(dirname "${OUTPUT}")"
 tar -cf "${OUTPUT}" -C "${WORK}" .wine
-if ! tar -tf "${OUTPUT}" | grep -q "\.wine/system\.reg$"; then
+# 先落清单再 grep：tar -tf | grep -q 在 pipefail 下有假阴性——
+# grep 命中即关管道，tar 收 SIGPIPE 返回 141，整条流水线判失败，
+# 会把实际存在的文件误报成结构异常（11.23 就栽在这）
+LISTING="${WORK}/tar-listing.txt"
+tar -tf "${OUTPUT}" > "${LISTING}"
+if ! grep -q "\.wine/system\.reg$" "${LISTING}"; then
   echo "ERROR: tar 结构异常，未包含 .wine/system.reg"
+  head -10 "${LISTING}"
   exit 1
 fi
-if ! tar -tf "${OUTPUT}" | grep -q "\.wine/\.update-timestamp$"; then
+if ! grep -q "\.wine/\.update-timestamp$" "${LISTING}"; then
   echo "ERROR: tar 结构异常，未包含 .wine/.update-timestamp"
+  head -10 "${LISTING}"
   exit 1
 fi
 echo "PREFIX_OK ${OUTPUT} $(du -h "${OUTPUT}" | cut -f1)"
