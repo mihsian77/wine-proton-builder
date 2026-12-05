@@ -49,6 +49,7 @@
 
 - tag `wine-<ver>`：已真机验证的稳定版，Latest 置顶
 - tag `wine-<ver>-auto`：CI 自动构建的预发布
+- tag `proton-<ver>-auto`：bionic/Proton 线预发布；同日多次构建再追加构建号或日期区分。历史两线后缀格式不一，不追溯改动，后续新 Release 统一按 `<线>-<版本>-auto` 起头
 - Release 正文含：上游源码 tag 与提交链接、上游更新摘要（ANNOUNCE）、本仓库补丁清单、构建与验证状态
 
 ## 本地构建
