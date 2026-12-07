@@ -99,17 +99,14 @@ if [ -n "$LATEST_TAG" ] && [ "${SKIP_WINE:-0}" != "1" ]; then
 fi
 
 # ---------- 2. The412Banner 新 release（聚合提醒，不自动构建） ----------
-REL="$(gh api "repos/${BANNER_REPO}/releases?per_page=10")"
-NEW="$(CUR="$REL" SINCE="$LAST_BANNER" python3 -c '
-import json, os
+# 先用 --jq 精简成小 JSON 再进 python：整包 releases JSON 含正文，
+# 塞环境变量会撞 ARG_MAX（release body 大时 126 失败）
+NEW="$(gh api "repos/${BANNER_REPO}/releases?per_page=10" \
+  --jq '[.[] | select((.draft|not) and (.prerelease|not)) | {d:(.published_at // ""), tag:.tag_name, name:(.name // "")}]' \
+  | SINCE="$LAST_BANNER" python3 -c '
+import json, os, sys
 since = os.environ["SINCE"]
-out = []
-for r in json.loads(os.environ["CUR"]):
-    if r.get("draft") or r.get("prerelease"):
-        continue
-    d = r["published_at"] or ""
-    if d > since:
-        out.append((d, r["tag_name"], r["name"] or ""))
+out = [(r["d"], r["tag"], r["name"]) for r in json.load(sys.stdin) if r["d"] > since]
 print(json.dumps(out, ensure_ascii=False))')"
 
 COUNT="$(python3 -c "import json,sys;print(len(json.loads(sys.argv[1])))" "$NEW")"
