@@ -10,7 +10,7 @@
 | `server/unicode.c` | NLS 目录指向 rootfs |
 | `dlls/ntdll/unix/server.c` | z 盘默认映射指向 rootfs |
 
-10.x/11.x 主线全版本 dry-run 通过，最近一版沙箱实测 socket 目录落在 rootfs/tmp。
+10.x/11.x 主线全版本 dry-run 通过，最近一版实测 socket 目录落在 rootfs/tmp。
 
 ## enhanced 档位
 
