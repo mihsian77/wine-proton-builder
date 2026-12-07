@@ -115,10 +115,10 @@ if [ "$COUNT" -gt 0 ]; then
   {
     echo "${BANNER_REPO} 有 ${COUNT} 个新 release（聚合）："
     echo
-    python3 -c "
+    python3 -c '
 import json, sys
 for d, tag, name in sorted(json.loads(sys.argv[1]), reverse=True):
-    print(f'- \`${tag}\` {d} — {name}')" "$NEW"
+    print(f"- `{tag}` {d} - {name}")' "$NEW"
   } > /tmp/banner-comment.md
   gh issue comment "$ISSUE_NUM" -R "$REPO" --body-file /tmp/banner-comment.md >/dev/null
   set_marker last_banner "$LATEST_DATE"
