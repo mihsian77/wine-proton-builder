@@ -5,7 +5,8 @@
 # 1. wine-mirror/wine 新 tag → 触发 build.yml 出预发布（只跟最新缺失版本）
 #    - 只认正式版 tag（wine-<x.y>），-rc/-beta 等预发布 tag 不触发
 #    - 触发后记 pending，构建成功才落账；失败锁版本并报警，人工解锁
-# 2. The412Banner/proton-wine 新提交 → 聚合成一条 issue 评论（过滤 bot 提交）
+# 2. The412Banner/proton-wine 新 release → 聚合成一条 issue 评论
+#    （该仓活动在非默认分支，查 releases 比查默认分支 commits 稳）
 #
 # 状态记录在 issue「上游巡检」正文的 HTML 注释标记里，不额外提交状态文件。
 # 解锁方法（构建失败修好后）：把 issue 标记 last_wine 改回上一个成功版本。
@@ -97,35 +98,34 @@ if [ -n "$LATEST_TAG" ] && [ "${SKIP_WINE:-0}" != "1" ]; then
   fi
 fi
 
-# ---------- 2. The412Banner 新提交（聚合提醒，不自动构建） ----------
-COMMITS="$(gh api "repos/${BANNER_REPO}/commits?per_page=15")"
-NEW="$(CUR="$COMMITS" SINCE="$LAST_BANNER" python3 -c '
+# ---------- 2. The412Banner 新 release（聚合提醒，不自动构建） ----------
+REL="$(gh api "repos/${BANNER_REPO}/releases?per_page=10")"
+NEW="$(CUR="$REL" SINCE="$LAST_BANNER" python3 -c '
 import json, os
 since = os.environ["SINCE"]
 out = []
-for c in json.loads(os.environ["CUR"]):
-    d = c["commit"]["committer"]["date"]
-    author = (c.get("author") or {}).get("login", "")
-    if "bot" in author.lower():   # 过滤 bot 提交
+for r in json.loads(os.environ["CUR"]):
+    if r.get("draft") or r.get("prerelease"):
         continue
+    d = r["published_at"] or ""
     if d > since:
-        out.append((d, c["sha"][:8], c["commit"]["message"].splitlines()[0], author))
+        out.append((d, r["tag_name"], r["name"] or ""))
 print(json.dumps(out, ensure_ascii=False))')"
 
 COUNT="$(python3 -c "import json,sys;print(len(json.loads(sys.argv[1])))" "$NEW")"
 if [ "$COUNT" -gt 0 ]; then
   LATEST_DATE="$(python3 -c "import json,sys;print(max(x[0] for x in json.loads(sys.argv[1])))" "$NEW")"
   {
-    echo "${BANNER_REPO} 有 ${COUNT} 个新提交（聚合）："
+    echo "${BANNER_REPO} 有 ${COUNT} 个新 release（聚合）："
     echo
     python3 -c "
 import json, sys
-for d, sha, msg, author in sorted(json.loads(sys.argv[1]), reverse=True):
-    print(f'- \`{sha}\` {d} @{author} — {msg}')" "$NEW"
+for d, tag, name in sorted(json.loads(sys.argv[1]), reverse=True):
+    print(f'- \`${tag}\` {d} — {name}')" "$NEW"
   } > /tmp/banner-comment.md
   gh issue comment "$ISSUE_NUM" -R "$REPO" --body-file /tmp/banner-comment.md >/dev/null
   set_marker last_banner "$LATEST_DATE"
-  echo "The412Banner: 记录 $COUNT 个新提交，最新 $LATEST_DATE"
+  echo "The412Banner: 记录 $COUNT 个新 release，最新 $LATEST_DATE"
 else
-  echo "The412Banner 无新提交（基线 $LAST_BANNER）"
+  echo "The412Banner 无新 release（基线 $LAST_BANNER）"
 fi
