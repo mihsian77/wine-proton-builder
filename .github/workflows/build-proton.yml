@@ -225,7 +225,7 @@ jobs:
           CD=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           SRC_COMMIT=$(grep -h '^commit=' dist/*/build-meta-*.txt 2>/dev/null | head -1 | cut -d= -f2)
           SRC_COMMIT="${SRC_COMMIT:-unknown}"
-          bash scripts/release-notes-proton.sh "$VERSION" "$SRC_COMMIT" "$CD" "$ARCHS" > notes.md
+          bash scripts/release-notes-proton.sh "$VERSION" "$SRC_COMMIT" "$CD" "$ARCHS" "${{ inputs.ref }}" > notes.md
           cat notes.md
 
       - name: Publish
