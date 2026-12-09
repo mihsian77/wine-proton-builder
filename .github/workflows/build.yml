@@ -88,32 +88,16 @@ jobs:
 
       - name: Apply patches
         run: |
-          cd src
-          patch -p1 --forward < ../patches/winlator-glibc-paths.patch
-          grep -n 'com.winlator' server/request.c dlls/ntdll/unix/server.c server/unicode.c
-          if [ "${{ inputs.profile }}" = "enhanced" ]; then
-            for p in ../patches/enhanced/*.patch; do
-              echo "== $(basename "$p")"
-              patch -p1 --forward < "$p"
-            done
-          fi
+          ./scripts/apply-patches.sh --srcdir src --patches patches \
+            --profile "${{ inputs.profile }}" --version "${{ matrix.version }}" --log patch-log.txt
+          grep -n 'com.winlator' src/server/request.c src/dlls/ntdll/unix/server.c src/server/unicode.c
 
-      - name: Verify patches applied
-        if: inputs.profile == 'enhanced'
-        run: |
-          cd src
-          fail=0
-          for p in ../patches/enhanced/*.patch; do
-            if ! patch -p1 -R --dry-run < "$p" >/dev/null 2>&1; then
-              echo "NOT_APPLIED: $(basename "$p")"
-              fail=1
-            fi
-          done
-          if [ "$fail" != 0 ]; then
-            echo "有补丁没有真正落进源码。上游可能改了上下文，需要逐个看冲突，不能跳过。"
-            exit 1
-          fi
-          echo "补丁校验通过：$(ls ../patches/enhanced/*.patch | wc -l) 件已应用"
+      - name: Upload patch log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-log-${{ matrix.version }}
+          path: patch-log.txt
 
       - name: Preflight
         run: |
