@@ -29,7 +29,7 @@ echo "- ✅ fsync / esync（Valve Proton 补丁集）"
 echo "- ✅ ARM64EC + x86_64 双架构（arm64ec 变体含 xtajit64 与 aarch64 unix 库）"
 echo "- ✅ 16KB 页对齐（Android 15+ 兼容）"
 echo "- ✅ gstreamer / vulkan / pulse / alsa 音视频链路"
-echo "- ⚠️ winedmo 解码依赖宿主 ffmpeg（soname 62），宿主只有 ffmpeg 7.x 时该组件不可用，其余功能不受影响"
+echo "- ⚠️ winedmo 已编入，动态依赖 FFmpeg 8.x ABI（libavcodec.so.62 / libavformat.so.62 / libavutil.so.60）：容器内没有这组 soname 时该组件不加载，视频解码走 winegstreamer，其余功能不受影响"
 echo
 echo "### 文件信息"
 echo
