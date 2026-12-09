@@ -1,0 +1,13 @@
+# patches/manifest.tsv — 补丁登记与分级（apply-patches.sh 按此应用）
+# 列（TAB 分隔）：file	tier	since	until	critical	note
+#   tier:    core=任何 profile 都打；enhanced=仅 enhanced profile
+#   since/until: 适用 wine 基线版本区间（含端点；空 until=无上界；版本不匹配→跳过该件）
+#   critical: yes=应用失败即构建失败；no=失败记 SKIPPED 跳过
+# 改动纪律：新增/停用补丁必须同步改本表与 README 三分表，一单元一 commit。
+winlator-glibc-paths.patch	core	11.0		yes	Android/Winlator 容器路径修正（ntdll/unix/server.c、server、unicode 的 com.winlator 路径）
+enhanced/dlls_dnsapi_libresolv.c.patch	enhanced	11.0		yes	dnsapi 走 resolv.conf 解析（容器内 DNS 兼容）
+enhanced/dlls_midimap_Makefile.in.patch	enhanced	11.0		yes	midimap 链接 ws2_32（与 midimap.c 修正同组）
+enhanced/dlls_midimap_midimap.c.patch	enhanced	11.0		yes	MIDI mapper 修正（与 Makefile 修正同组）
+enhanced/dlls_user32_Makefile.in.patch	enhanced	11.0		yes	user32 构建依赖修正
+enhanced/dlls_win32u_clipboard.c.patch	enhanced	11.0		yes	剪贴板格式查询修正（NtUserIsClipboardFormatAvailable）
+enhanced/dns-timeout-guard.patch	enhanced	11.0		yes	ntdll loader 初始化 DNS 配置，防解析超时挂死
