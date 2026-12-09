@@ -102,11 +102,11 @@ fi
 # 先用 --jq 精简成小 JSON 再进 python：整包 releases JSON 含正文，
 # 塞环境变量会撞 ARG_MAX（release body 大时 126 失败）
 NEW="$(gh api "repos/${BANNER_REPO}/releases?per_page=10" \
-  --jq '[.[] | select((.draft|not) and (.prerelease|not)) | {d:(.published_at // ""), tag:.tag_name, name:(.name // "")}]' \
+  --jq '[.[] | select(.draft|not) | {d:(.published_at // ""), tag:.tag_name, name:(.name // ""), pre:.prerelease}]' \
   | SINCE="$LAST_BANNER" python3 -c '
 import json, os, sys
 since = os.environ["SINCE"]
-out = [(r["d"], r["tag"], r["name"]) for r in json.load(sys.stdin) if r["d"] > since]
+out = [(r["d"], r["tag"], r["name"], r.get("pre", False)) for r in json.load(sys.stdin) if r["d"] > since]
 print(json.dumps(out, ensure_ascii=False))')"
 
 COUNT="$(python3 -c "import json,sys;print(len(json.loads(sys.argv[1])))" "$NEW")"
@@ -117,8 +117,9 @@ if [ "$COUNT" -gt 0 ]; then
     echo
     python3 -c '
 import json, sys
-for d, tag, name in sorted(json.loads(sys.argv[1]), reverse=True):
-    print(f"- `{tag}` {d} - {name}")' "$NEW"
+for d, tag, name, r_pre in sorted(json.loads(sys.argv[1]), reverse=True):
+    pre = "（预发布）" if r_pre else ""
+    print(f"- `{tag}`{pre} {d} - {name}")' "$NEW"
   } > /tmp/banner-comment.md
   gh issue comment "$ISSUE_NUM" -R "$REPO" --body-file /tmp/banner-comment.md >/dev/null
   set_marker last_banner "$LATEST_DATE"
