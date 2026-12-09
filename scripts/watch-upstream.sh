@@ -23,10 +23,9 @@ ISSUE_NUM="$(gh issue list -R "$REPO" --search "in:title ${ISSUE_TITLE}" --state
   --json number,title --jq ".[] | select(.title==\"${ISSUE_TITLE}\") | .number" | head -1 || true)"
 
 if [ -z "$ISSUE_NUM" ]; then
-  BODY="上游巡检状态（watch-upstream 工作流维护，勿手改标记）。
+  BODY="上游巡检状态（watch-upstream 工作流维护，仅构建记账，勿手改标记；监控汇报走对话，不写评论）。
 <!-- watch:last_wine=0 -->
-<!-- watch:pending_wine=none -->
-<!-- watch:last_banner=1970-01-01T00:00:00Z -->"
+<!-- watch:pending_wine=none -->"
   ISSUE_NUM="$(gh issue create -R "$REPO" --title "$ISSUE_TITLE" --body "$BODY" --json number --jq .number)"
   echo "创建巡检 issue #$ISSUE_NUM"
 fi
