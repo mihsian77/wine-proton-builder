@@ -5,8 +5,9 @@
 # 1. wine-mirror/wine 新 tag → 触发 build.yml 出预发布（只跟最新缺失版本）
 #    - 只认正式版 tag（wine-<x.y>），-rc/-beta 等预发布 tag 不触发
 #    - 触发后记 pending，构建成功才落账；失败锁版本并报警，人工解锁
-# 2. The412Banner/proton-wine 新 release → 聚合成一条 issue 评论
+# 2. The412Banner/proton-wine 新 release → 聚合成一条日志播报
 #    （该仓活动在非默认分支，查 releases 比查默认分支 commits 稳）
+#    监控播报只进工作流日志，不发 issue 评论；用户侧汇报由对话内巡检承接。
 #
 # 状态记录在 issue「上游巡检」正文的 HTML 注释标记里，不额外提交状态文件。
 # 解锁方法（构建失败修好后）：把 issue 标记 last_wine 改回上一个成功版本。
@@ -68,14 +69,11 @@ if [ -n "$PENDING_WINE" ] && [ "$PENDING_WINE" != "none" ]; then
   if [ "$RUN_CONC" = "success" ]; then
     set_marker last_wine "$PENDING_WINE"
     set_marker pending_wine none
-    gh issue comment "$ISSUE_NUM" -R "$REPO" \
-      --body "wine-${PENDING_WINE} 构建成功，已落账。"
-    echo "wine-${PENDING_WINE} 构建成功，落账"
+    echo "wine-${PENDING_WINE} 构建成功，已落账。"
   elif [ "$RUN_CONC" = "failure" ]; then
     set_marker last_wine "$PENDING_WINE"
     set_marker pending_wine none
-    gh issue comment "$ISSUE_NUM" -R "$REPO" \
-      --body "⚠️ wine-${PENDING_WINE} 构建失败，版本已锁定不再自动重试。修好后把标记 \`last_wine\` 改回上一成功版本即可解锁。"
+    echo "⚠️ wine-${PENDING_WINE} 构建失败，版本已锁定不再自动重试。修好后把标记 last_wine 改回上一成功版本即可解锁。"
     echo "wine-${PENDING_WINE} 构建失败，锁定报警"
   else
     echo "wine-${PENDING_WINE} 构建进行中（${RUN_STATUS}），下轮再结账"
@@ -87,11 +85,9 @@ if [ -n "$LATEST_TAG" ] && [ "${SKIP_WINE:-0}" != "1" ]; then
   BASE="$(printf '%s\n%s\n' "$OURS" "$LAST_WINE" | grep -v '^0$' | sort -uV | tail -1)"
   BASE="${BASE:-0}"
   if [ "$(printf '%s\n%s\n' "$BASE" "$LATEST_TAG" | sort -V | tail -1)" != "$BASE" ]; then
-    echo "wine-mirror 新版本: $LATEST_TAG（基线 $BASE），触发构建"
+    echo "wine-mirror 发布 wine-${LATEST_TAG}（基线 ${BASE}），已触发构建（预发布 wine-${LATEST_TAG}-auto）。"
     gh workflow run build.yml -R "$REPO" \
       -f versions="$LATEST_TAG" -f profile=enhanced -f publish=true -f prerelease=true
-    gh issue comment "$ISSUE_NUM" -R "$REPO" \
-      --body "wine-mirror 发布 \`wine-${LATEST_TAG}\`，已触发构建（预发布 \`wine-${LATEST_TAG}-auto\`）。"
     set_marker pending_wine "$LATEST_TAG"
   else
     echo "wine-mirror 无新版本（基线 $BASE）"
@@ -112,16 +108,12 @@ print(json.dumps(out, ensure_ascii=False))')"
 COUNT="$(python3 -c "import json,sys;print(len(json.loads(sys.argv[1])))" "$NEW")"
 if [ "$COUNT" -gt 0 ]; then
   LATEST_DATE="$(python3 -c "import json,sys;print(max(x[0] for x in json.loads(sys.argv[1])))" "$NEW")"
-  {
-    echo "${BANNER_REPO} 有 ${COUNT} 个新 release（聚合）："
-    echo
-    python3 -c '
+  echo "${BANNER_REPO} 有 ${COUNT} 个新 release（聚合）："
+  python3 -c '
 import json, sys
 for d, tag, name, r_pre in sorted(json.loads(sys.argv[1]), reverse=True):
     pre = "（预发布）" if r_pre else ""
-    print(f"- `{tag}`{pre} {d} - {name}")' "$NEW"
-  } > /tmp/banner-comment.md
-  gh issue comment "$ISSUE_NUM" -R "$REPO" --body-file /tmp/banner-comment.md >/dev/null
+    print(f"- {tag}{pre} {d} - {name}")' "$NEW"
   set_marker last_banner "$LATEST_DATE"
   echo "The412Banner: 记录 $COUNT 个新 release，最新 $LATEST_DATE"
 else
