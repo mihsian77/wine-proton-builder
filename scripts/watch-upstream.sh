@@ -5,9 +5,8 @@
 # 1. wine-mirror/wine 新 tag → 触发 build.yml 出预发布（只跟最新缺失版本）
 #    - 只认正式版 tag（wine-<x.y>），-rc/-beta 等预发布 tag 不触发
 #    - 触发后记 pending，构建成功才落账；失败锁版本并报警，人工解锁
-# 2. The412Banner/proton-wine 新 release → 聚合成一条日志播报
-#    （该仓活动在非默认分支，查 releases 比查默认分支 commits 稳）
-#    监控播报只进工作流日志，不发 issue 评论；用户侧汇报由对话内巡检承接。
+# 2. 其余上游（GameNative tag / The412Banner releases 等）监控在对话内巡检承接，
+#    本脚本不再跟踪、不写 issue 评论。
 #
 # 状态记录在 issue「上游巡检」正文的 HTML 注释标记里，不额外提交状态文件。
 # 解锁方法（构建失败修好后）：把 issue 标记 last_wine 改回上一个成功版本。
@@ -18,7 +17,6 @@ set -euo pipefail
 
 REPO="${GITHUB_REPOSITORY:?需要 GITHUB_REPOSITORY}"
 ISSUE_TITLE="上游巡检"
-BANNER_REPO="The412Banner/proton-wine"
 
 # ---------- issue 状态 ----------
 ISSUE_NUM="$(gh issue list -R "$REPO" --search "in:title ${ISSUE_TITLE}" --state open \
@@ -36,7 +34,6 @@ fi
 get_body() { gh issue view "$ISSUE_NUM" -R "$REPO" --json body --jq .body; }
 BODY="$(get_body)"
 LAST_WINE="$(grep -oP '<!-- watch:last_wine=\K[^ >]+' <<<"$BODY" | head -1)"
-LAST_BANNER="$(grep -oP '<!-- watch:last_banner=\K[^ >]+' <<<"$BODY" | head -1)"
 PENDING_WINE="$(grep -oP '<!-- watch:pending_wine=\K[^ >]+' <<<"$BODY" | head -1)"
 
 set_marker() {  # set_marker <key> <value>
@@ -92,30 +89,4 @@ if [ -n "$LATEST_TAG" ] && [ "${SKIP_WINE:-0}" != "1" ]; then
   else
     echo "wine-mirror 无新版本（基线 $BASE）"
   fi
-fi
-
-# ---------- 2. The412Banner 新 release（聚合提醒，不自动构建） ----------
-# 先用 --jq 精简成小 JSON 再进 python：整包 releases JSON 含正文，
-# 塞环境变量会撞 ARG_MAX（release body 大时 126 失败）
-NEW="$(gh api "repos/${BANNER_REPO}/releases?per_page=10" \
-  --jq '[.[] | select(.draft|not) | {d:(.published_at // ""), tag:.tag_name, name:(.name // ""), pre:.prerelease}]' \
-  | SINCE="$LAST_BANNER" python3 -c '
-import json, os, sys
-since = os.environ["SINCE"]
-out = [(r["d"], r["tag"], r["name"], r.get("pre", False)) for r in json.load(sys.stdin) if r["d"] > since]
-print(json.dumps(out, ensure_ascii=False))')"
-
-COUNT="$(python3 -c "import json,sys;print(len(json.loads(sys.argv[1])))" "$NEW")"
-if [ "$COUNT" -gt 0 ]; then
-  LATEST_DATE="$(python3 -c "import json,sys;print(max(x[0] for x in json.loads(sys.argv[1])))" "$NEW")"
-  echo "${BANNER_REPO} 有 ${COUNT} 个新 release（聚合）："
-  python3 -c '
-import json, sys
-for d, tag, name, r_pre in sorted(json.loads(sys.argv[1]), reverse=True):
-    pre = "（预发布）" if r_pre else ""
-    print(f"- {tag}{pre} {d} - {name}")' "$NEW"
-  set_marker last_banner "$LATEST_DATE"
-  echo "The412Banner: 记录 $COUNT 个新 release，最新 $LATEST_DATE"
-else
-  echo "The412Banner 无新 release（基线 $LAST_BANNER）"
 fi
