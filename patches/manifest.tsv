@@ -11,3 +11,4 @@ enhanced/dlls_midimap_midimap.c.patch	enhanced	11.0		yes	MIDI mapper 修正（�
 enhanced/dlls_user32_Makefile.in.patch	enhanced	11.0		yes	user32 构建依赖修正
 enhanced/dlls_win32u_clipboard.c.patch	enhanced	11.0		yes	剪贴板格式查询修正（NtUserIsClipboardFormatAvailable）
 enhanced/dns-timeout-guard.patch	enhanced	11.0		yes	ntdll loader 初始化 DNS 配置，防解析超时挂死
+enhanced/win32u-font-grayscale.patch	enhanced	11.23		no	GDI 字模掩码强制灰度（win32u/freetype.c 只关 subpixel 策略，hinting 不动）
