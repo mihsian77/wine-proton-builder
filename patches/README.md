@@ -18,18 +18,28 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 
 | 补丁 | 档 | 基线 | 关键 | 用途 |
 |---|---|---|---|---|
-| winlator-glibc-paths.patch | core | ≥11.0 | yes | Android/Winlator 容器路径修正（ntdll/unix/server.c、server、unicode 的 com.winlator 路径） |
-| dlls_dnsapi_libresolv.c.patch | enhanced | ≥11.0 | yes | dnsapi 走 resolv.conf 解析（容器内 DNS 兼容） |
+| winlator-glibc-paths.patch | core | ≥11.0 | yes |（10.10 由 bruno/0002 承担，互斥）|  Android/Winlator 容器路径修正（ntdll/unix/server.c、server、unicode 的 com.winlator 路径） |
+| dlls_dnsapi_libresolv.c.patch | enhanced | ≥10.10 | yes | dnsapi 走 resolv.conf 解析（容器内 DNS 兼容） |
 | dlls_midimap_Makefile.in.patch | enhanced | ≥11.0 | yes | midimap 链接 ws2_32（与下一行同组） |
 | dlls_midimap_midimap.c.patch | enhanced | ≥11.0 | yes | MIDI mapper 修正 |
-| dlls_user32_Makefile.in.patch | enhanced | ≥11.0 | yes | user32 构建依赖修正 |
-| dlls_win32u_clipboard.c.patch | enhanced | ≥11.0 | yes | 剪贴板格式查询修正（NtUserIsClipboardFormatAvailable） |
-| dns-timeout-guard.patch | enhanced | ≥11.0 | yes | ntdll loader 初始化 DNS 配置，防解析超时挂死 |
+| dlls_user32_Makefile.in.patch | enhanced | ≥10.10 | yes | user32 构建依赖修正 |
+| dlls_win32u_clipboard.c.patch | enhanced | ≥10.10 | yes | 剪贴板格式查询修正（NtUserIsClipboardFormatAvailable） |
+| dns-timeout-guard.patch | enhanced | ≥10.10 | yes | ntdll loader 初始化 DNS 配置，防解析超时挂死 |
 | win32u-font-grayscale.patch | enhanced | ≥11.23 | no | GDI 字模掩码强制灰度（只关 subpixel 策略，hinting 不动）；思路参考 as14725836（其仓无许可证），代码为本仓独立实现 |
+
+## 10.10 基线说明
+
+wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-10.10-custom`（官方 winlator 定制树，48 个定制 commit，含图标/Tahoma Bold 二进制资源）为源码基线（`sources.tsv` 固定 commit），在它之上叠加本目录升级补丁。因此：
+
+- `winlator-glibc-paths`、`dlls_midimap_*` 在 10.10 上自动跳过（基线树已含等价实现）；
+- `win32u-font-grayscale` 仅 ≥11.23；
+- 实际叠加件为 dnsapi/user32_Makefile/clipboard/dns-timeout-guard 四件（since=10.10）。
+
+11.x 线不受影响，仍走 wine-mirror tag + manifest 补丁。
 
 另有非补丁的可选构建步骤 `scripts/swap-tahoma-bold.sh`（build.yml 里 `Swap Tahoma Bold font`）：构建期把 `fonts/tahomabd.ttf` 换成 Winlator 在用的字模（从 brunodev85/wine-10.10-custom 公开仓库拉取，sha256 比对、失败软降级绝不阻塞构建）。**该字模许可未声明**，对外发布前自行评估，仓库变量 `USE_WINLATOR_TAHOMA_BOLD=false` 可整体关掉。
 
-各补丁来历与改动细节用 `git log --follow <file>` 追溯（本仓自研调试产物）。基线区间目前全部 ≥11.0 无上界；升基线（如 12.0）时按下方"升级纪律"收口。
+各补丁来历与改动细节用 `git log --follow <file>` 追溯（本仓自研调试产物）。基线区间见各行 since/until；4 件 ≥10.10、3 件 ≥11.0、1 件 ≥11.23；升基线（如 12.0）时按下方"升级纪律"收口。
 
 ## 二、已收集（候选，未入库）
 

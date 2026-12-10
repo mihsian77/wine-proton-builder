@@ -59,8 +59,17 @@ jobs:
         run: |
           git init src
           cd src
-          git remote add origin https://github.com/wine-mirror/wine.git
-          git fetch --depth 1 origin "refs/tags/wine-${{ matrix.version }}"
+          VER="${{ matrix.version }}"
+          MAP="$(awk -F'\t' -v v="$VER" '!/^#/ && $1==v {print $2 "\t" $3; exit}' "$GITHUB_WORKSPACE/sources.tsv" || true)"
+          if [ -n "$MAP" ]; then
+            REPO="${MAP%%$'\t'*}"; REF="${MAP#*$'\t'}"
+            echo "source-map: $VER -> $REPO@$REF"
+            git remote add origin "$REPO"
+            git fetch --depth 1 origin "$REF"
+          else
+            git remote add origin https://github.com/wine-mirror/wine.git
+            git fetch --depth 1 origin "refs/tags/wine-$VER"
+          fi
           git checkout FETCH_HEAD
           echo "source: $(cat VERSION)"
 

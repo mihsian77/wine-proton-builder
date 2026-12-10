@@ -1,0 +1,3 @@
+# 源码基线映射：version  repo  ref  note
+# 命中版本用表内 repo@ref 替代 wine-mirror tag；未命中走 wine-mirror/wine tag wine-<version>
+10.10	https://github.com/brunodev85/wine-10.10-custom.git	2b9afc38d9531d384f038bbaaf3f637e515fb297	官方 winlator 定制树（48 定制 commit，含二进制资源）
