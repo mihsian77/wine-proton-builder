@@ -92,6 +92,11 @@ jobs:
             --profile "${{ inputs.profile }}" --version "${{ matrix.version }}" --log patch-log.txt
           grep -n 'com.winlator' src/server/request.c src/dlls/ntdll/unix/server.c src/server/unicode.c
 
+      - name: Swap Tahoma Bold font (optional)
+        env:
+          USE_WINLATOR_TAHOMA_BOLD: ${{ vars.USE_WINLATOR_TAHOMA_BOLD || 'true' }}
+        run: ./scripts/swap-tahoma-bold.sh --srcdir src --enable "${USE_WINLATOR_TAHOMA_BOLD}"
+
       - name: Upload patch log
         if: always()
         uses: actions/upload-artifact@v4
