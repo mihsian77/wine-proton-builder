@@ -25,6 +25,9 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | dlls_user32_Makefile.in.patch | enhanced | ≥11.0 | yes | user32 构建依赖修正 |
 | dlls_win32u_clipboard.c.patch | enhanced | ≥11.0 | yes | 剪贴板格式查询修正（NtUserIsClipboardFormatAvailable） |
 | dns-timeout-guard.patch | enhanced | ≥11.0 | yes | ntdll loader 初始化 DNS 配置，防解析超时挂死 |
+| win32u-font-grayscale.patch | enhanced | ≥11.23 | no | GDI 字模掩码强制灰度（只关 subpixel 策略，hinting 不动）；思路参考 as14725836（其仓无许可证），代码为本仓独立实现 |
+
+另有非补丁的可选构建步骤 `scripts/swap-tahoma-bold.sh`（build.yml 里 `Swap Tahoma Bold font`）：构建期把 `fonts/tahomabd.ttf` 换成 Winlator 在用的字模（从 brunodev85/wine-10.10-custom 公开仓库拉取，sha256 比对、失败软降级绝不阻塞构建）。**该字模许可未声明**，对外发布前自行评估，仓库变量 `USE_WINLATOR_TAHOMA_BOLD=false` 可整体关掉。
 
 各补丁来历与改动细节用 `git log --follow <file>` 追溯（本仓自研调试产物）。基线区间目前全部 ≥11.0 无上界；升基线（如 12.0）时按下方"升级纪律"收口。
 
@@ -32,10 +35,9 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 
 | 候选 | 来源 | 状态 |
 |---|---|---|
-| 字体两件套（Tahoma Bold 替换默认开 + win32u 灰度抗锯齿保 hinting） | as14725836/wine-builder | 许可待核，核完再定移植方式 |
 | FFmpeg 8.1.1 预编译随包 + winedmo 链接（LD_LIBRARY_PATH） | as14725836/wine-builder | 待真机验证后定媒体栈路线 |
 | WinlatorCN 容器模板 pattern 修正（registry Version=win10、win64 模板、termux 路径重写） | as14725836 | 属容器侧，进容器模板清单不进 wine 补丁 |
-| 补丁按基线 gating / sync 上游源工作流 | as14725836 / GameNative | 已落成本仓 manifest + apply-patches.sh |
+| 字体两件套（灰度 + Tahoma Bold） | as14725836 | 已落地（见上表 win32u-font-grayscale 与 swap-tahoma-bold），字体实际观感待真机验证 |
 
 ## 三、不收（留档防雷）
 
