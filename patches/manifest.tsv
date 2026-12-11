@@ -19,3 +19,46 @@ enhanced/backport-10.12-media.patch	enhanced	10.10	10.10	no	winegstreamer/mf/mp3
 enhanced/mmdevapi-audio-session.patch	enhanced	10.10	10.10	no	mmdevapi AudioSessionNotification 音频会话通知（已剔除 configure.lineno 生成物）
 enhanced/backport-misc-ole-quartz-esync.patch	enhanced	10.10	10.10	no	olepicture/quartz presenter/esync 小修合集；须排在 backport-10.12-media 之后
 enhanced/gdiplus-clip.patch	enhanced	10.10	10.10	no	gdiplus 可见区域裁剪修正（已剔除 .vscode 杂项）
+enhanced/wmp-siglus-video.patch	enhanced	10.10		no	wmp Siglus 内嵌视频播放
+enhanced/evr-reject-unsupported-input.patch	enhanced	10.10		no	EVR 拒绝不支持的输入格式避免黑屏
+enhanced/ntdll-imopara2-locale-hook.patch	enhanced	10.10		no	imopara2 locale hook 初始化失败容忍
+enhanced/server-mapping-free-map-p10.patch	enhanced	10.10	10.15	no	64位空闲区下移兼容 box64/FEX 地址空间
+enhanced/ntdll-anon-mmap-alloc-align.patch	enhanced	10.10		no	anon_mmap_alloc 尺寸对齐替代断言
+enhanced/ntdll-drive-reparse-switch.patch	enhanced	10.10	10.15	no	盘符 reparse 解析可关闭开关
+enhanced/iphlpapi-ndis-p10.patch	enhanced	10.10	10.15	no	iphlpapi ndis 兼容
+enhanced/winegstreamer-quartz-mp4-h264-aac.patch	enhanced	10.10		no	quartz MP4 H264/AAC 子类型识别
+enhanced/quartz-filtergraph-video-playback.patch	enhanced	10.10		no	filtergraph 视频播放修复（tokyo-necro）
+enhanced/mfreadwrite-reader-hang-fix.patch	enhanced	10.10		no	mfreadwrite 过场后卡死修复（atelier-marie）
+enhanced/winmm-legacy-multimedia.patch	enhanced	10.10		no	winmm 老式多媒体兼容（dwproton 系列仅 1/3 在库）
+enhanced/qcap-smart-tee.patch	enhanced	10.10		no	qcap Smart Tee 分配器与 RGB32 协商
+enhanced/ddraw-zink-gdi-playback.patch	enhanced	10.10		no	Zink/Turnip 下 DDraw 前缓冲走 GDI 播放
+enhanced/2026_09_15-msvcrt-idempotent-cxx-unregister.patch	enhanced	10.10		no	msvcrt 幂等反注册
+enhanced/2026_09_15-win32u-unclamped-window-sizes.patch	enhanced	10.10		no	win32u 窗口尺寸不截断
+enhanced/2026_09_16-win32u-monitor-physical-position.patch	enhanced	10.10		no	显示器物理位置
+enhanced/2026_09_16-win32u-protect-paint-dc.patch	enhanced	10.10		no	保护 Paint DC
+enhanced/2026_09_17-d2d1-collinear-outline-join.patch	enhanced	10.10		no	d2d1 共线轮廓接合
+enhanced/2026_09_17-win32u-extend-virtual-modes.patch	enhanced	10.10		no	扩展虚拟显示模式
+enhanced/2026_09_26-ntdll-unaligned-shared-sections.patch	enhanced	10.10		no	ntdll 非对齐共享节
+enhanced/2026_10_04-mfreadwrite-pass-dxgi-samples.patch	enhanced	10.10		no	mfreadwrite 透传 dxgi sample
+enhanced/2026_10_05-msvcrt-mark-rethrow-in-filter.patch	enhanced	10.10		no	msvcrt filter 标记重抛
+enhanced/2026_10_06-kernelbase-lightroom-cef-in-process-gpu.patch	enhanced	10.10		no	kernelbase CEF 进程内 GPU
+enhanced/2026_10_06-win32u-mat2-negative-fixed.patch	enhanced	10.10		no	win32u MAT2 负值修正
+enhanced/2026_10_06-win32u-popup-owner-hint.patch	enhanced	10.10		no	win32u 弹出窗 owner hint
+enhanced/2026_10_07-comctl32-datetime-field-width.patch	enhanced	10.10		no	comctl32 日期时间字段宽
+enhanced/2026_10_07-mshtml-docopen-navcomplete.patch	enhanced	10.10		no	mshtml DocOpen/NavigateComplete
+enhanced/2026_10_07-win32u-keep-layered-surface.patch	enhanced	10.10		no	win32u 保留分层表面
+enhanced/2026_10_07-win32u-menu-escape.patch	enhanced	10.10		no	win32u 菜单 ESC
+enhanced/2026_10_08-explorer-desktop-foreground.patch	enhanced	10.10		no	explorer 桌面前台窗口
+enhanced/2026_10_10-mshtml-zoom-dpi.patch	enhanced	10.10		no	mshtml 缩放 DPI
+enhanced/2026_10_10-msvcrt-utf8-locale-name.patch	enhanced	10.10		no	msvcrt UTF-8 locale 名
+enhanced/2026_10_11-msvcp-money-facet-ids.patch	enhanced	10.10		no	msvcp money facet id
+enhanced/2026_10_11-msvcrt-scanf-no-d-exponent.patch	enhanced	10.10		no	msvcrt scanf 不认 d 指数
+enhanced/2026_10_13-ntdll-skip-autofs-mounts.patch	enhanced	10.10		no	ntdll 跳过 autofs 挂载
+enhanced/2026_11_08-kernel32-unregister-app-recovery-callback.patch	enhanced	10.10		no	kernel32 注销应用恢复回调
+enhanced/2026_11_15-dbghelp-pdb-defrange-gap-null-func.patch	enhanced	10.10		no	dbghelp PDB defrange 空函数防护
+enhanced/2026_11_15-ntdll-acpi-firmware-tables.patch	enhanced	10.10		no	ntdll ACPI 固件表
+enhanced/wine-cjk.patch	enhanced	10.10		no	CJK 字符集支持
+enhanced/0001-win32u-Avoid-zero-WM_ACTIVATEAPP-lparam-on-first-for.patch	enhanced	10.10		no	WM_ACTIVATEAPP 首帧 lParam 不清零
+enhanced/ddraw-max-game-ticks.patch	enhanced	10.10		no	ddraw 帧节流上限
+enhanced/multi-process-launcher-x11-fallback.patch	enhanced	10.10		no	多进程启动 X11 回退
+enhanced/winex11-cursor-scale.patch	enhanced	10.10		no	winex11 光标缩放

@@ -1,0 +1,101 @@
+diff --git a/dlls/ddraw/surface.c b/dlls/ddraw/surface.c
+index 545c7673..ef1662d6 100755
+--- a/dlls/ddraw/surface.c
++++ b/dlls/ddraw/surface.c
+@@ -122,6 +122,13 @@ HRESULT ddraw_surface_update_frontbuffer(struct ddraw_surface *surface,
+      * This affects the "Deer Hunter" demo, which uses a popup window and GDI
+      * draws to draw part of the user interface. See also the "fswindow"
+      * sample is the DirectX 7 SDK. */
++    /* Zink/Turnip (Android) silently drops presents; auto-detect via wined3d
++     * and use the GDI frontbuffer path there. WINED3D_DDRAW_FORCE_GDI forces
++     * it, WINED3D_DDRAW_FORCE_GDI_DISABLE disables it. */
++    if (getenv("WINED3D_DDRAW_FORCE_GDI")
++            || (!getenv("WINED3D_DDRAW_FORCE_GDI_DISABLE")
++                && wined3d_adapter_is_broken_present(ddraw->wined3d_adapter)))
++        goto gdi_path;
+     if (ddraw->swapchain_window && (!(ddraw->cooperative_level & DDSCL_EXCLUSIVE)
+             || ddraw->swapchain_window == GetForegroundWindow() || ddraw_gdi_is_front(ddraw)))
+     {
+@@ -145,6 +152,7 @@ HRESULT ddraw_surface_update_frontbuffer(struct ddraw_surface *surface,
+         return hr;
+     }
+ 
++gdi_path:
+     wined3d_texture = ddraw_surface_get_default_texture(surface, read ? (rect ? DDRAW_SURFACE_RW : DDRAW_SURFACE_WRITE)
+             : DDRAW_SURFACE_READ);
+ 
+diff --git a/dlls/wined3d/adapter_gl.c b/dlls/wined3d/adapter_gl.c
+index f61e8f64..890e53a4 100755
+--- a/dlls/wined3d/adapter_gl.c
++++ b/dlls/wined3d/adapter_gl.c
+@@ -3377,6 +3377,17 @@ static BOOL wined3d_adapter_init_gl_caps(struct wined3d_adapter_gl *adapter_gl,
+         return FALSE;
+     }
+ 
++    /* Zink (Mesa OpenGL-over-Vulkan), notably with Turnip on Android, silently
++     * drops presents: the call succeeds but nothing reaches the X window.
++     * Detect from GL_RENDERER so DDraw can pick the GDI frontbuffer path. */
++    if (strstr(gl_renderer_str, "zink") || strstr(gl_renderer_str, "Zink")
++            || strstr(gl_renderer_str, "turnip") || strstr(gl_renderer_str, "TURNIP"))
++    {
++        adapter->broken_swapchain_present = TRUE;
++        WARN("Detected broken swapchain present renderer (%s); DDraw uses GDI frontbuffer path.\n",
++                debugstr_a(gl_renderer_str));
++    }
++
+     gl_vendor_str = (const char *)gl_info->gl_ops.gl.p_glGetString(GL_VENDOR);
+     TRACE("GL_VENDOR: %s.\n", debugstr_a(gl_vendor_str));
+     if (!gl_vendor_str)
+diff --git a/dlls/wined3d/directx.c b/dlls/wined3d/directx.c
+index c2e91b38..86f36efe 100755
+--- a/dlls/wined3d/directx.c
++++ b/dlls/wined3d/directx.c
+@@ -1024,6 +1024,12 @@ UINT CDECL wined3d_get_adapter_count(const struct wined3d *wined3d)
+     return wined3d->adapter_count;
+ }
+ 
++BOOL CDECL wined3d_adapter_is_broken_present(const struct wined3d_adapter *adapter)
++{
++    TRACE("adapter %p, broken %d.\n", adapter, adapter->broken_swapchain_present);
++    return adapter->broken_swapchain_present;
++}
++
+ struct wined3d_output * CDECL wined3d_adapter_get_output(const struct wined3d_adapter *adapter,
+         unsigned int idx)
+ {
+diff --git a/dlls/wined3d/wined3d.spec b/dlls/wined3d/wined3d.spec
+index 94e418ca..2f9a4396 100755
+--- a/dlls/wined3d/wined3d.spec
++++ b/dlls/wined3d/wined3d.spec
+@@ -11,6 +11,7 @@
+ @ cdecl wined3d_decref(ptr)
+ @ cdecl wined3d_get_adapter(ptr long)
+ @ cdecl wined3d_get_adapter_count(ptr)
++@ cdecl wined3d_adapter_is_broken_present(ptr)
+ @ cdecl wined3d_get_device_caps(ptr long ptr)
+ @ cdecl wined3d_get_renderer()
+ @ cdecl wined3d_incref(ptr)
+diff --git a/dlls/wined3d/wined3d_private.h b/dlls/wined3d/wined3d_private.h
+index c7d0a287..cee32556 100755
+--- a/dlls/wined3d/wined3d_private.h
++++ b/dlls/wined3d/wined3d_private.h
+@@ -2602,6 +2602,7 @@ struct wined3d_adapter
+     struct wined3d_driver_info driver_info;
+     struct wined3d_output *outputs;
+     SIZE_T output_count, outputs_size;
++    BOOL broken_swapchain_present; /* Zink/Turnip: present succeeds but never reaches the X window. */
+     D3DKMT_HANDLE kmt_adapter;
+     UINT64 vram_bytes_used;
+     GUID driver_uuid;
+diff --git a/include/wine/wined3d.h b/include/wine/wined3d.h
+index 3b5edd96..c4f15e91 100755
+--- a/include/wine/wined3d.h
++++ b/include/wine/wined3d.h
+@@ -2355,6 +2355,7 @@ BOOL __cdecl wined3d_register_window(struct wined3d *wined3d, HWND window,
+ HRESULT __cdecl wined3d_restore_display_modes(struct wined3d *wined3d);
+ void __cdecl wined3d_unregister_windows(struct wined3d *wined3d);
+ 
++BOOL __cdecl wined3d_adapter_is_broken_present(const struct wined3d_adapter *adapter);
+ HRESULT __cdecl wined3d_adapter_get_identifier(const struct wined3d_adapter *adapter,
+         uint32_t flags, struct wined3d_adapter_identifier *identifier);
+ struct wined3d_output * __cdecl wined3d_adapter_get_output(const struct wined3d_adapter *adapter,

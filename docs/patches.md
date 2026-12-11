@@ -24,6 +24,16 @@
 | `dlls_win32u_clipboard.c.patch` | 剪贴板 |
 | `dlls_user32_Makefile.in.patch` | user32 构建适配 |
 
+### 上游精选回移件（enhanced，失败跳过不阻断）
+
+按来源分组，逐件独立可取舍：
+
+- **as14725836 系**：`wmp-siglus-video`（Siglus 引擎内嵌视频）、`evr-reject-unsupported-input`（EVR 黑屏）、`quartz-filtergraph-video-playback`、`mfreadwrite-reader-hang-fix`（galgame 播放/卡死修复）、`winegstreamer-quartz-mp4-h264-aac`、`qcap-smart-tee`、`winmm-legacy-multimedia`（dwproton 系列，仅 1/3 在库）、`ntdll-imopara2-locale-hook`、`ntdll-anon-mmap-alloc-align`、`ntdll-drive-reparse-switch`（盘符 reparse 可关闭，pre-11 口径）、`iphlpapi-ndis-p10`、`server-mapping-free-map-p10`（64 位空闲区下移，适配 box64/FEX）、`ddraw-zink-gdi-playback`（Zink/Turnip 前缓冲走 GDI）
+- **lacamar 系**：msvcrt/msvcp 运行时修正、win32u 窗口/菜单/显示模式一组、mshtml 一组、d2d1 共线接合、mfreadwrite dxgi sample、dbghelp/ntdll 防护、`wine-cjk`（CJK 支持）等
+- **DroidDeck 系**：`0001-win32u-Avoid-zero-WM_ACTIVATEAPP-lparam-on-first-for`、`ddraw-max-game-ticks`、`multi-process-launcher-x11-fallback`、`winex11-cursor-scale`
+
+来源均为各自上游仓库的自有提交（LGPL-2.1 wine 衍生），按件登记在 `patches/manifest.tsv`（since=10.10、critical=no，p10 系 until=10.15）。
+
 ## 未收录
 
 - esync / fsync：钩子分散在 Proton 基树的 event、semaphore、mutex 等处，只带新文件打进 vanilla 是死代码。vanilla 10+ 自带 ntsync（`dlls/ntdll/unix/sync.c`、`server/inproc_sync.c`，走 `/dev/ntsync`），同步加速走这条线。
