@@ -15,7 +15,6 @@ enhanced/dlls_win32u_clipboard.c.patch	enhanced	10.10		yes	剪贴板格式查询
 enhanced/dns-timeout-guard.patch	enhanced	10.10		yes	ntdll loader 初始化 DNS 配置，防解析超时挂死
 enhanced/win32u-font-grayscale.patch	enhanced	11.23		no	GDI 字模掩码强制灰度（win32u/freetype.c 只关 subpixel 策略，hinting 不动）
 enhanced/backport-ir50_32-fixes.patch	enhanced	10.10	10.10	no	ir50_32 Indeo5 解码修复（RGB565/错误码/尺寸校验等九件合集，老游戏视频）；配套测试件因含二进制测试数据跳过
-enhanced/backport-cfgmgr32-mapcr.patch	enhanced	10.10	10.10	no	cfgmgr32 CM_MapCrToWin32Err 实现（wine-10.12 回移）
 enhanced/backport-10.12-media.patch	enhanced	10.10	10.10	no	winegstreamer/mf/mp3dmod/dsound/winepulse 媒体栈批量回移（wine-10.12）
 enhanced/mmdevapi-audio-session.patch	enhanced	10.10	10.10	no	mmdevapi AudioSessionNotification 音频会话通知（已剔除 configure.lineno 生成物）
 enhanced/backport-misc-ole-quartz-esync.patch	enhanced	10.10	10.10	no	olepicture/quartz presenter/esync 小修合集；须排在 backport-10.12-media 之后
