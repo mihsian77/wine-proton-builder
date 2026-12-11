@@ -27,6 +27,21 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | dns-timeout-guard.patch | enhanced | ≥10.10 | yes | ntdll loader 初始化 DNS 配置，防解析超时挂死 |
 | win32u-font-grayscale.patch | enhanced | ≥11.23 | no | GDI 字模掩码强制灰度（只关 subpixel 策略，hinting 不动）；思路参考 as14725836（其仓无许可证），代码为本仓独立实现 |
 
+## 10.10 上游回移件（aresgod70 来源，2026-12-11 收）
+
+从 `aresgod70/wine-10.10-custom`（LGPL-2.1 系 wine 上游代码回移）挑出的净增件，全部 since=10.10 until=10.10（10.11/10.12 已吸收的上游改动，11.x 线不打）：
+
+| 文件 | 内容 |
+|---|---|
+| backport-ir50_32-fixes.patch | ir50_32 Indeo5 解码修复九件合集（RGB565/错误码/尺寸校验），老游戏视频 |
+| backport-cfgmgr32-mapcr.patch | cfgmgr32 CM_MapCrToWin32Err 实现 |
+| backport-10.12-media.patch | winegstreamer/mf/mp3dmod/dsound/winepulse 媒体栈批量回移 |
+| mmdevapi-audio-session.patch | mmdevapi AudioSessionNotification 音频会话通知 |
+| backport-misc-ole-quartz-esync.patch | olepicture/quartz presenter/esync 小修（须排在 media 件之后） |
+| gdiplus-clip.patch | gdiplus 可见区域裁剪修正 |
+
+不收的部分（有据）：ir50 测试件含二进制测试数据移动，GNU patch 管线打不了，跳过；rtworkq/ntdll 线程池测试件无配对修复，跳过；gamepad 件与 Bruno 手柄栈重复；configure.lineno 生成物、.vscode 杂项剔除。
+
 ## 10.10 基线说明
 
 wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-10.10-custom`（官方 winlator 定制树，48 个定制 commit，含图标/Tahoma Bold 二进制资源）为源码基线（`sources.tsv` 固定 commit），在它之上叠加本目录升级补丁。因此：

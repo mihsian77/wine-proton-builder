@@ -1,0 +1,64 @@
+From 4cdae1eac3f70aeb57a2a3c97cb44cd0e723df19 Mon Sep 17 00:00:00 2001
+From: royel21 <royelconsoro@hotmail.com>
+Date: Fri, 21 Aug 2026 08:56:00 -0400
+Subject: [PATCH 32/51] editing gdi
+
+---
+ .vscode/settings.json   |  3 +++
+ dlls/gdiplus/graphics.c | 30 ++++++++++++++++++++----------
+ 2 files changed, 23 insertions(+), 10 deletions(-)
+ create mode 100644 .vscode/settings.json
+
+diff --git a/dlls/gdiplus/graphics.c b/dlls/gdiplus/graphics.c
+index 8fa0d689..dc53aa98 100755
+--- a/dlls/gdiplus/graphics.c
++++ b/dlls/gdiplus/graphics.c
+@@ -615,18 +615,23 @@ static GpStatus alpha_blend_pixels_hrgn(GpGraphics *graphics, INT dst_x, INT dst
+         hrgn = CreateRectRgn(dst_x, dst_y, dst_x + src_width, dst_y + src_height);
+         if (!hrgn)
+             return OutOfMemory;
+-
+-        stat = get_clip_hrgn(graphics, &visible_rgn);
+-        if (stat != Ok)
++        if (hregion)
++            CombineRgn(hrgn, hrgn, hregion, RGN_AND);
++        else
+         {
+-            DeleteObject(hrgn);
+-            return stat;
+-        }
++            stat = get_clip_hrgn(graphics, &visible_rgn);
++            if (stat != Ok)
++            {
++                DeleteObject(hrgn);
++                return stat;
++            }
+ 
+-        if (visible_rgn)
+-        {
+-            CombineRgn(hrgn, hrgn, visible_rgn, RGN_AND);
+-            DeleteObject(visible_rgn);
++            if (visible_rgn)
++            {
++                CombineRgn(hrgn, hrgn, visible_rgn, RGN_AND);
++                DeleteObject(visible_rgn);
++            }
++         
+         }
+ 
+         if (hregion)
+@@ -4833,6 +4838,11 @@ static GpStatus get_clipped_region_hrgn(GpGraphics* graphics, GpRegion* region,
+         GdipDeleteRegion(device_region);
+     }
+ 
++    if (status == Ok && graphics->gdi_clip)
++    {
++        CombineRgn(*hrgn, *hrgn, graphics->gdi_clip, RGN_AND);
++    }
++
+     return status;
+ }
+ 
+-- 
+2.34.1
+

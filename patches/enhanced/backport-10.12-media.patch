@@ -1,0 +1,3174 @@
+From d11e11ff23926079407718c11c13ef04179abd82 Mon Sep 17 00:00:00 2001
+From: royel21 <royelconsoro@hotmail.com>
+Date: Wed, 19 Aug 2026 16:10:02 -0400
+Subject: [PATCH 04/51] add some fix from wine-10.12
+
+---
+ dlls/cfgmgr32/{ => cfgmgr32}/Makefile.in      |    2 +-
+ dlls/cfgmgr32/{ => cfgmgr32}/cfgmgr32.spec    |   10 +
+ dlls/cfgmgr32/cfgmgr32/main.c                 | 1535 +++++++++++++++++
+ .../cfgmgr32/{ => cfgmgr32}/tests/Makefile.in |    2 +-
+ dlls/cfgmgr32/cfgmgr32/tests/cfgmgr32.c       | 1500 ++++++++++++++++
+ dlls/cfgmgr32/main.c                          |  298 ----
+ dlls/cfgmgr32/tests/cfgmgr32.c                |  492 ------
+ dlls/dsound/dsound_main.c                     |   20 +-
+ dlls/mf/session.c                             |    9 +
+ dlls/mfsrcsnk/media_source.c                  |    4 +-
+ dlls/mp3dmod/mp3dmod.c                        |   16 +-
+ dlls/msado15/connection.c                     |    6 +-
+ dlls/msado15/tests/msado15.c                  | 1532 ++++++++--------
+ dlls/win32u/sysparams.c                       |    1 +
+ dlls/winebus.sys/bus_udev.c                   |    4 +
+ dlls/winegstreamer/Makefile.in                |    0
+ dlls/winegstreamer/aac_decoder.c              |    0
+ dlls/winegstreamer/color_convert.c            |    0
+ dlls/winegstreamer/gst_guids.h                |    0
+ dlls/winegstreamer/gst_private.h              |    0
+ dlls/winegstreamer/main.c                     |    0
+ dlls/winegstreamer/media_sink.c               |    0
+ dlls/winegstreamer/media_source.c             |  113 +-
+ dlls/winegstreamer/mfplat.c                   |    0
+ dlls/winegstreamer/quartz_parser.c            |   78 +-
+ dlls/winegstreamer/quartz_transform.c         |    0
+ dlls/winegstreamer/resampler.c                |    0
+ dlls/winegstreamer/rsrc.rc                    |    5 +-
+ dlls/winegstreamer/unix_private.h             |    0
+ dlls/winegstreamer/unixlib.c                  |    0
+ dlls/winegstreamer/unixlib.h                  |    0
+ dlls/winegstreamer/video_decoder.c            |    4 +
+ dlls/winegstreamer/video_encoder.c            |    0
+ dlls/winegstreamer/video_processor.c          |    0
+ dlls/winegstreamer/wg_allocator.c             |    0
+ dlls/winegstreamer/wg_format.c                |   51 +-
+ dlls/winegstreamer/wg_media_type.c            |    1 -
+ dlls/winegstreamer/wg_muxer.c                 |    0
+ dlls/winegstreamer/wg_parser.c                |    2 +
+ dlls/winegstreamer/wg_sample.c                |    0
+ dlls/winegstreamer/wg_transform.c             |   18 +
+ dlls/winegstreamer/winegstreamer.rgs          |    0
+ dlls/winegstreamer/winegstreamer.spec         |    0
+ dlls/winegstreamer/winegstreamer_classes.idl  |    0
+ dlls/winegstreamer/wm_reader.c                |    0
+ dlls/winegstreamer/wma_decoder.c              |    0
+ dlls/winepulse.drv/pulse.c                    |   20 +-
+ dlls/winex11.drv/keyboard.c                   |    2 +-
+ 48 files changed, 4047 insertions(+), 1678 deletions(-)
+ rename dlls/cfgmgr32/{ => cfgmgr32}/Makefile.in (59%)
+ rename dlls/cfgmgr32/{ => cfgmgr32}/cfgmgr32.spec (93%)
+ create mode 100644 dlls/cfgmgr32/cfgmgr32/main.c
+ rename dlls/cfgmgr32/{ => cfgmgr32}/tests/Makefile.in (50%)
+ create mode 100644 dlls/cfgmgr32/cfgmgr32/tests/cfgmgr32.c
+ delete mode 100644 dlls/cfgmgr32/main.c
+ delete mode 100644 dlls/cfgmgr32/tests/cfgmgr32.c
+ mode change 100755 => 100644 dlls/winegstreamer/Makefile.in
+ mode change 100755 => 100644 dlls/winegstreamer/aac_decoder.c
+ mode change 100755 => 100644 dlls/winegstreamer/color_convert.c
+ mode change 100755 => 100644 dlls/winegstreamer/gst_guids.h
+ mode change 100755 => 100644 dlls/winegstreamer/gst_private.h
+ mode change 100755 => 100644 dlls/winegstreamer/main.c
+ mode change 100755 => 100644 dlls/winegstreamer/media_sink.c
+ mode change 100755 => 100644 dlls/winegstreamer/media_source.c
+ mode change 100755 => 100644 dlls/winegstreamer/mfplat.c
+ mode change 100755 => 100644 dlls/winegstreamer/quartz_parser.c
+ mode change 100755 => 100644 dlls/winegstreamer/quartz_transform.c
+ mode change 100755 => 100644 dlls/winegstreamer/resampler.c
+ mode change 100755 => 100644 dlls/winegstreamer/rsrc.rc
+ mode change 100755 => 100644 dlls/winegstreamer/unix_private.h
+ mode change 100755 => 100644 dlls/winegstreamer/unixlib.c
+ mode change 100755 => 100644 dlls/winegstreamer/unixlib.h
+ mode change 100755 => 100644 dlls/winegstreamer/video_decoder.c
+ mode change 100755 => 100644 dlls/winegstreamer/video_encoder.c
+ mode change 100755 => 100644 dlls/winegstreamer/video_processor.c
+ mode change 100755 => 100644 dlls/winegstreamer/wg_allocator.c
+ mode change 100755 => 100644 dlls/winegstreamer/wg_format.c
+ mode change 100755 => 100644 dlls/winegstreamer/wg_media_type.c
+ mode change 100755 => 100644 dlls/winegstreamer/wg_muxer.c
+ mode change 100755 => 100644 dlls/winegstreamer/wg_parser.c
+ mode change 100755 => 100644 dlls/winegstreamer/wg_sample.c
+ mode change 100755 => 100644 dlls/winegstreamer/wg_transform.c
+ mode change 100755 => 100644 dlls/winegstreamer/winegstreamer.rgs
+ mode change 100755 => 100644 dlls/winegstreamer/winegstreamer.spec
+ mode change 100755 => 100644 dlls/winegstreamer/winegstreamer_classes.idl
+ mode change 100755 => 100644 dlls/winegstreamer/wm_reader.c
+ mode change 100755 => 100644 dlls/winegstreamer/wma_decoder.c
+
+diff --git a/dlls/dsound/dsound_main.c b/dlls/dsound/dsound_main.c
+index bb373a43..7dbdde92 100755
+--- a/dlls/dsound/dsound_main.c
++++ b/dlls/dsound/dsound_main.c
+@@ -295,13 +295,23 @@ struct morecontext
+ 
+ static BOOL CALLBACK a_to_w_callback(LPGUID guid, LPCWSTR descW, LPCWSTR modW, LPVOID data)
+ {
+-    struct morecontext *context = data;
+-    char descA[MAXPNAMELEN], modA[MAXPNAMELEN];
++    struct morecontext* context = data;
++    char* descA, * modA;
++    DWORD len;
++    BOOL ret;
++
++    len = WideCharToMultiByte(CP_ACP, 0, descW, -1, NULL, 0, NULL, NULL);
++    if ((descA = malloc(len)))
++        WideCharToMultiByte(CP_ACP, 0, descW, -1, descA, len, NULL, NULL);
++    len = WideCharToMultiByte(CP_ACP, 0, modW, -1, NULL, 0, NULL, NULL);
++    if ((modA = malloc(len)))
++        WideCharToMultiByte(CP_ACP, 0, modW, -1, modA, len, NULL, NULL);
+ 
+-    WideCharToMultiByte(CP_ACP, 0, descW, -1, descA, sizeof(descA), NULL, NULL);
+-    WideCharToMultiByte(CP_ACP, 0, modW, -1, modA, sizeof(modA), NULL, NULL);
++    ret = context->callA(guid, descA, modA, context->data);
+ 
+-    return context->callA(guid, descA, modA, context->data);
++    free(descA);
++    free(modA);
++    return ret;
+ }
+ 
+ /***************************************************************************
+diff --git a/dlls/mf/session.c b/dlls/mf/session.c
+index 483ea6f9..8b15805d 100755
+--- a/dlls/mf/session.c
++++ b/dlls/mf/session.c
+@@ -4430,6 +4430,15 @@ static HRESULT WINAPI session_events_callback_Invoke(IMFAsyncCallback *iface, IM
+             }
+ 
+             break;
++        case MEError:
++            /* Wine-specific extension */
++            EnterCriticalSection(&session->cs);
++            if (SUCCEEDED(IMFMediaEvent_GetStatus(event, &hr)) && hr == MF_E_SHUTDOWN &&
++                session_get_media_source(session, (IMFMediaSource*)event_source))
++                session_handle_source_shutdown(session);
++            LeaveCriticalSection(&session->cs);
++            break;
++            
+         default:
+             ;
+     }
+diff --git a/dlls/mfsrcsnk/media_source.c b/dlls/mfsrcsnk/media_source.c
+index d7f20e51..2ea42329 100755
+--- a/dlls/mfsrcsnk/media_source.c
++++ b/dlls/mfsrcsnk/media_source.c
+@@ -1337,12 +1337,14 @@ static HRESULT WINAPI media_source_Shutdown(IMFMediaSource *iface)
+     }
+     source->state = SOURCE_SHUTDOWN;
+ 
++    IMFMediaEventQueue_QueueEventParamVar(source->queue, MEError, &GUID_NULL, MF_E_SHUTDOWN, NULL);
+     IMFMediaEventQueue_Shutdown(source->queue);
+     IMFByteStream_Close(source->stream);
+ 
+     while (source->stream_count--)
+     {
+-        struct media_stream *stream = source->streams[source->stream_count];
++        struct media_stream* stream = source->streams[source->stream_count];
++        IMFMediaEventQueue_QueueEventParamVar(stream->queue, MEError, &GUID_NULL, MF_E_SHUTDOWN, NULL);
+         IMFMediaEventQueue_Shutdown(stream->queue);
+         IMFMediaStream_Release(&stream->IMFMediaStream_iface);
+     }
+diff --git a/dlls/mp3dmod/mp3dmod.c b/dlls/mp3dmod/mp3dmod.c
+index bf518f38..8d74a207 100755
+--- a/dlls/mp3dmod/mp3dmod.c
++++ b/dlls/mp3dmod/mp3dmod.c
+@@ -794,7 +794,7 @@ static HRESULT WINAPI MFTransform_GetInputAvailableType(IMFTransform *iface, DWO
+         IMFMediaType **type)
+ {
+     struct mp3_decoder *decoder = impl_from_IMFTransform(iface);
+-    DMO_MEDIA_TYPE pt;
++    DMO_MEDIA_TYPE pt = { 0 };
+     HRESULT hr;
+ 
+     TRACE("iface %p, id %#lx, index %#lx, type %p.\n", iface, id, index, type);
+@@ -887,6 +887,7 @@ static HRESULT WINAPI MFTransform_SetInputType(IMFTransform *iface, DWORD id, IM
+         return hr;
+ 
+     hr = IMediaObject_SetInputType(&decoder->IMediaObject_iface, id, &mt, flags);
++    MoFreeMediaType(&mt);
+ 
+     if (hr == S_FALSE)
+         return MF_E_INVALIDMEDIATYPE;
+@@ -910,6 +911,7 @@ static HRESULT WINAPI MFTransform_SetOutputType(IMFTransform *iface, DWORD id, I
+         return hr;
+ 
+     hr = IMediaObject_SetOutputType(&decoder->IMediaObject_iface, id, &mt, flags);
++    MoFreeMediaType(&mt);
+ 
+     if (hr == S_FALSE)
+         return MF_E_INVALIDMEDIATYPE;
+@@ -921,7 +923,7 @@ static HRESULT WINAPI MFTransform_SetOutputType(IMFTransform *iface, DWORD id, I
+ 
+ static HRESULT WINAPI MFTransform_GetInputCurrentType(IMFTransform *iface, DWORD id, IMFMediaType **out)
+ {
+-    struct mp3_decoder *decoder = impl_from_IMFTransform(iface);
++    struct mp3_decoder* decoder = impl_from_IMFTransform(iface);
+     DMO_MEDIA_TYPE mt;
+     HRESULT hr;
+ 
+@@ -933,12 +935,14 @@ static HRESULT WINAPI MFTransform_GetInputCurrentType(IMFTransform *iface, DWORD
+     if (FAILED(hr = MFCreateMediaType(out)))
+         return hr;
+ 
+-    return MFInitMediaTypeFromAMMediaType(*out, (AM_MEDIA_TYPE*)&mt);
++    hr = MFInitMediaTypeFromAMMediaType(*out, (AM_MEDIA_TYPE*)&mt);
++    MoFreeMediaType(&mt);
++    return hr;
+ }
+ 
+ static HRESULT WINAPI MFTransform_GetOutputCurrentType(IMFTransform *iface, DWORD id, IMFMediaType **out)
+ {
+-    struct mp3_decoder *decoder = impl_from_IMFTransform(iface);
++    struct mp3_decoder* decoder = impl_from_IMFTransform(iface);
+     DMO_MEDIA_TYPE mt;
+     HRESULT hr;
+ 
+@@ -950,7 +954,9 @@ static HRESULT WINAPI MFTransform_GetOutputCurrentType(IMFTransform *iface, DWOR
+     if (FAILED(hr = MFCreateMediaType(out)))
+         return hr;
+ 
+-    return MFInitMediaTypeFromAMMediaType(*out, (AM_MEDIA_TYPE*)&mt);
++    hr = MFInitMediaTypeFromAMMediaType(*out, (AM_MEDIA_TYPE*)&mt);
++    MoFreeMediaType(&mt);
++    return hr;
+ }
+ 
+ static HRESULT WINAPI MFTransform_GetInputStatus(IMFTransform *iface, DWORD id, DWORD *flags)
+diff --git a/dlls/msado15/connection.c b/dlls/msado15/connection.c
+index 1eb29530..aa7eaebe 100755
+--- a/dlls/msado15/connection.c
++++ b/dlls/msado15/connection.c
+@@ -269,8 +269,10 @@ static HRESULT WINAPI connection_put_ConnectionTimeout( _Connection *iface, LONG
+ 
+ static HRESULT WINAPI connection_get_Version( _Connection *iface, BSTR *str )
+ {
+-    FIXME( "%p, %p\n", iface, str );
+-    return E_NOTIMPL;
++    struct connection* connection = impl_from_Connection(iface);
++    TRACE("%p, %p\n", connection, str);
++    *str = SysAllocString(L"2.8");
++    return S_OK;
+ }
+ 
+ static HRESULT WINAPI connection_Close( _Connection *iface )
+diff --git a/dlls/msado15/tests/msado15.c b/dlls/msado15/tests/msado15.c
+index 95c73591..f29a237d 100755
+--- a/dlls/msado15/tests/msado15.c
++++ b/dlls/msado15/tests/msado15.c
+@@ -25,33 +25,33 @@
+ #include "wine/test.h"
+ #include "msdasql.h"
+ 
+-DEFINE_GUID(DBPROPSET_ROWSET,            0xc8b522be, 0x5cf3, 0x11ce, 0xad, 0xe5, 0x00, 0xaa, 0x00, 0x44, 0x77, 0x3d);
++DEFINE_GUID(DBPROPSET_ROWSET, 0xc8b522be, 0x5cf3, 0x11ce, 0xad, 0xe5, 0x00, 0xaa, 0x00, 0x44, 0x77, 0x3d);
+ 
+ #define MAKE_ADO_HRESULT( err ) MAKE_HRESULT( SEVERITY_ERROR, FACILITY_CONTROL, err )
+ 
+-static BOOL is_bof( _Recordset *recordset )
++static BOOL is_bof(_Recordset* recordset)
+ {
+     VARIANT_BOOL bof = VARIANT_FALSE;
+-    _Recordset_get_BOF( recordset, &bof );
++    _Recordset_get_BOF(recordset, &bof);
+     return bof == VARIANT_TRUE;
+ }
+ 
+-static BOOL is_eof( _Recordset *recordset )
++static BOOL is_eof(_Recordset* recordset)
+ {
+     VARIANT_BOOL eof = VARIANT_FALSE;
+-    _Recordset_get_EOF( recordset, &eof );
++    _Recordset_get_EOF(recordset, &eof);
+     return eof == VARIANT_TRUE;
+ }
+ 
+ static void test_Recordset(void)
+ {
+-    _Recordset *recordset;
+-    IRunnableObject *runtime;
+-    ISupportErrorInfo *errorinfo;
+-    Fields *fields, *fields2;
+-    Field *field;
+-    Properties *props;
+-    Property *prop;
++    _Recordset* recordset;
++    IRunnableObject* runtime;
++    ISupportErrorInfo* errorinfo;
++    Fields* fields, * fields2;
++    Field* field;
++    Properties* props;
++    Property* prop;
+     LONG count, state;
+     ADO_LONGPTR rec_count, max_records;
+     VARIANT missing, val, index;
+@@ -63,383 +63,383 @@ static void test_Recordset(void)
+     EditModeEnum editmode;
+     LONG cache_size;
+ 
+-    hr = CoCreateInstance( &CLSID_Recordset, NULL, CLSCTX_INPROC_SERVER, &IID__Recordset, (void **)&recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = CoCreateInstance(&CLSID_Recordset, NULL, CLSCTX_INPROC_SERVER, &IID__Recordset, (void**)&recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Recordset_QueryInterface( recordset, &IID_IRunnableObject, (void**)&runtime);
++    hr = _Recordset_QueryInterface(recordset, &IID_IRunnableObject, (void**)&runtime);
+     ok(hr == E_NOINTERFACE, "Unexpected IRunnableObject interface\n");
+     ok(runtime == NULL, "expected NULL\n");
+ 
+     /* _Recordset object supports ISupportErrorInfo */
+     errorinfo = NULL;
+-    hr = _Recordset_QueryInterface( recordset, &IID_ISupportErrorInfo, (void **)&errorinfo );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    if (errorinfo) ISupportErrorInfo_Release( errorinfo );
++    hr = _Recordset_QueryInterface(recordset, &IID_ISupportErrorInfo, (void**)&errorinfo);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    if (errorinfo) ISupportErrorInfo_Release(errorinfo);
+ 
+-    hr = _Recordset_get_Fields( recordset, &fields );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_get_Fields(recordset, &fields);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     /* calling get_Fields again returns the same object */
+-    hr = _Recordset_get_Fields( recordset, &fields2 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( fields2 == fields, "expected same object\n" );
+-    Fields_Release( fields );
++    hr = _Recordset_get_Fields(recordset, &fields2);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(fields2 == fields, "expected same object\n");
++    Fields_Release(fields);
+ 
+     count = -1;
+-    hr = Fields_get_Count( fields2, &count );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !count, "got %ld\n", count );
++    hr = Fields_get_Count(fields2, &count);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!count, "got %ld\n", count);
+ 
+-    hr = _Recordset_Close( recordset );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    hr = _Recordset_Close(recordset);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    Fields_Release( fields2 );
+-    ok( !_Recordset_Release( recordset ), "_Recordset not released\n" );
++    Fields_Release(fields2);
++    ok(!_Recordset_Release(recordset), "_Recordset not released\n");
+ 
+-    hr = CoCreateInstance( &CLSID_Recordset, NULL, CLSCTX_INPROC_SERVER, &IID__Recordset, (void **)&recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = CoCreateInstance(&CLSID_Recordset, NULL, CLSCTX_INPROC_SERVER, &IID__Recordset, (void**)&recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     state = -1;
+-    hr = _Recordset_get_State( recordset, &state );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( state == adStateClosed, "got %ld\n", state );
++    hr = _Recordset_get_State(recordset, &state);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(state == adStateClosed, "got %ld\n", state);
+ 
+     location = -1;
+-    hr = _Recordset_get_CursorLocation( recordset, &location );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( location == adUseServer, "got %d\n", location );
++    hr = _Recordset_get_CursorLocation(recordset, &location);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(location == adUseServer, "got %d\n", location);
+ 
+     cursor = adOpenUnspecified;
+-    hr = _Recordset_get_CursorType( recordset, &cursor );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( cursor == adOpenForwardOnly, "got %d\n", cursor );
++    hr = _Recordset_get_CursorType(recordset, &cursor);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(cursor == adOpenForwardOnly, "got %d\n", cursor);
+ 
+     cache_size = 0;
+-    hr = _Recordset_get_CacheSize( recordset, &cache_size );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( cache_size == 1, "got %ld\n", cache_size );
++    hr = _Recordset_get_CacheSize(recordset, &cache_size);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(cache_size == 1, "got %ld\n", cache_size);
+ 
+-    hr = _Recordset_put_CacheSize( recordset, 5 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_put_CacheSize(recordset, 5);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Recordset_get_CacheSize( recordset, &cache_size );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( cache_size == 5, "got %ld\n", cache_size );
++    hr = _Recordset_get_CacheSize(recordset, &cache_size);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(cache_size == 5, "got %ld\n", cache_size);
+ 
+-    hr = _Recordset_put_CacheSize( recordset, 1 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_put_CacheSize(recordset, 1);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     max_records = 0;
+-    hr = _Recordset_get_MaxRecords( recordset, &max_records );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( max_records == 0, "got %Id\n", max_records );
++    hr = _Recordset_get_MaxRecords(recordset, &max_records);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(max_records == 0, "got %Id\n", max_records);
+ 
+-    hr = _Recordset_put_MaxRecords( recordset, 5 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_put_MaxRecords(recordset, 5);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Recordset_get_MaxRecords( recordset, &max_records );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( max_records == 5, "got %Id\n", max_records );
++    hr = _Recordset_get_MaxRecords(recordset, &max_records);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(max_records == 5, "got %Id\n", max_records);
+ 
+-    hr = _Recordset_put_MaxRecords( recordset, 0 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_put_MaxRecords(recordset, 0);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     editmode = -1;
+-    hr = _Recordset_get_EditMode( recordset, &editmode );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    hr = _Recordset_get_EditMode(recordset, &editmode);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    VariantInit( &bookmark );
+-    hr = _Recordset_get_Bookmark( recordset, &bookmark );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    VariantInit(&bookmark);
++    hr = _Recordset_get_Bookmark(recordset, &bookmark);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    VariantInit( &bookmark );
+-    hr = _Recordset_put_Bookmark( recordset, bookmark );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    VariantInit(&bookmark);
++    hr = _Recordset_put_Bookmark(recordset, bookmark);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    VariantInit( &filter );
+-    hr = _Recordset_put_Filter( recordset, filter );
+-    ok( hr == MAKE_ADO_HRESULT( adErrInvalidArgument ), "got %08lx\n", hr );
++    VariantInit(&filter);
++    hr = _Recordset_put_Filter(recordset, filter);
++    ok(hr == MAKE_ADO_HRESULT(adErrInvalidArgument), "got %08lx\n", hr);
+ 
+     V_VT(&filter) = VT_BSTR;
+-    V_BSTR(&filter) = SysAllocString( L"field1 = 1" );
+-    hr = _Recordset_put_Filter( recordset, filter );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    V_BSTR(&filter) = SysAllocString(L"field1 = 1");
++    hr = _Recordset_put_Filter(recordset, filter);
++    ok(hr == S_OK, "got %08lx\n", hr);
+     VariantClear(&filter);
+ 
+     V_VT(&filter) = VT_I4;
+     V_I4(&filter) = 0;
+-    hr = _Recordset_put_Filter( recordset, filter );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_put_Filter(recordset, filter);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     V_VT(&filter) = VT_I2;
+     V_I2(&filter) = 0;
+-    hr = _Recordset_put_Filter( recordset, filter );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-
+-    VariantInit( &missing );
+-    hr = _Recordset_AddNew( recordset, missing, missing );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
+-
+-    V_VT( &missing ) = VT_ERROR;
+-    V_ERROR( &missing ) = DISP_E_PARAMNOTFOUND;
+-    hr = _Recordset_Open( recordset, missing, missing, adOpenStatic, adLockBatchOptimistic, adCmdUnspecified );
+-    ok( hr == MAKE_ADO_HRESULT( adErrInvalidConnection ), "got %08lx\n", hr );
+-
+-    hr = _Recordset_get_Fields( recordset, &fields );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-
+-    V_VT( &missing ) = VT_ERROR;
+-    V_ERROR( &missing ) = DISP_E_PARAMNOTFOUND;
+-    hr = _Recordset_Open( recordset, missing, missing, adOpenStatic, adLockBatchOptimistic, adCmdUnspecified );
+-    ok( hr == MAKE_ADO_HRESULT( adErrInvalidConnection ), "got %08lx\n", hr );
+-
+-    name = SysAllocString( L"field" );
+-    hr = Fields__Append( fields, name, adInteger, 4, adFldUnspecified );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-
+-    V_VT( &index ) = VT_I4;
+-    V_I4( &index ) = 1000;
+-    hr = Fields_get_Item( fields, index, &field );
+-    ok( hr == MAKE_ADO_HRESULT(adErrItemNotFound), "got %08lx\n", hr );
+-
+-    V_VT( &index ) = VT_I4;
+-    V_I4( &index ) = 0;
+-    hr = Fields_get_Item( fields, index, &field );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_put_Filter(recordset, filter);
++    ok(hr == S_OK, "got %08lx\n", hr);
++
++    VariantInit(&missing);
++    hr = _Recordset_AddNew(recordset, missing, missing);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
++
++    V_VT(&missing) = VT_ERROR;
++    V_ERROR(&missing) = DISP_E_PARAMNOTFOUND;
++    hr = _Recordset_Open(recordset, missing, missing, adOpenStatic, adLockBatchOptimistic, adCmdUnspecified);
++    ok(hr == MAKE_ADO_HRESULT(adErrInvalidConnection), "got %08lx\n", hr);
++
++    hr = _Recordset_get_Fields(recordset, &fields);
++    ok(hr == S_OK, "got %08lx\n", hr);
++
++    V_VT(&missing) = VT_ERROR;
++    V_ERROR(&missing) = DISP_E_PARAMNOTFOUND;
++    hr = _Recordset_Open(recordset, missing, missing, adOpenStatic, adLockBatchOptimistic, adCmdUnspecified);
++    ok(hr == MAKE_ADO_HRESULT(adErrInvalidConnection), "got %08lx\n", hr);
++
++    name = SysAllocString(L"field");
++    hr = Fields__Append(fields, name, adInteger, 4, adFldUnspecified);
++    ok(hr == S_OK, "got %08lx\n", hr);
++
++    V_VT(&index) = VT_I4;
++    V_I4(&index) = 1000;
++    hr = Fields_get_Item(fields, index, &field);
++    ok(hr == MAKE_ADO_HRESULT(adErrItemNotFound), "got %08lx\n", hr);
++
++    V_VT(&index) = VT_I4;
++    V_I4(&index) = 0;
++    hr = Fields_get_Item(fields, index, &field);
++    ok(hr == S_OK, "got %08lx\n", hr);
+     Field_Release(field);
+ 
+-    V_VT( &index ) = VT_I2;
+-    V_I4( &index ) = 0;
+-    hr = Fields_get_Item( fields, index, &field );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    V_VT(&index) = VT_I2;
++    V_I4(&index) = 0;
++    hr = Fields_get_Item(fields, index, &field);
++    ok(hr == S_OK, "got %08lx\n", hr);
+     Field_Release(field);
+ 
+-    V_VT( &index ) = VT_I1;
+-    V_I1( &index ) = 0;
+-    hr = Fields_get_Item( fields, index, &field );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    V_VT(&index) = VT_I1;
++    V_I1(&index) = 0;
++    hr = Fields_get_Item(fields, index, &field);
++    ok(hr == S_OK, "got %08lx\n", hr);
+     Field_Release(field);
+ 
+-    V_VT( &index ) = VT_R8;
+-    V_R8( &index ) = 0.1;
+-    hr = Fields_get_Item( fields, index, &field );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    V_VT(&index) = VT_R8;
++    V_R8(&index) = 0.1;
++    hr = Fields_get_Item(fields, index, &field);
++    ok(hr == S_OK, "got %08lx\n", hr);
+     Field_Release(field);
+ 
+-    V_VT( &index ) = VT_UNKNOWN;
+-    V_UNKNOWN( &index ) = NULL;
+-    hr = Fields_get_Item( fields, index, &field );
+-    ok( hr == MAKE_ADO_HRESULT(adErrItemNotFound), "got %08lx\n", hr );
++    V_VT(&index) = VT_UNKNOWN;
++    V_UNKNOWN(&index) = NULL;
++    hr = Fields_get_Item(fields, index, &field);
++    ok(hr == MAKE_ADO_HRESULT(adErrItemNotFound), "got %08lx\n", hr);
+ 
+-    V_VT( &index ) = VT_BSTR;
+-    V_BSTR( &index ) = name;
+-    hr = Fields_get_Item( fields, index, &field );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    SysFreeString( name );
++    V_VT(&index) = VT_BSTR;
++    V_BSTR(&index) = name;
++    hr = Fields_get_Item(fields, index, &field);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    SysFreeString(name);
+ 
+     hr = Field_QueryInterface(field, &IID_Properties, (void**)&props);
+-    ok( hr == E_NOINTERFACE, "got %08lx\n", hr );
++    ok(hr == E_NOINTERFACE, "got %08lx\n", hr);
+ 
+     hr = Field_get_Properties(field, &props);
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     count = -1;
+     hr = Properties_get_Count(props, &count);
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !count, "got %ld\n", count );
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!count, "got %ld\n", count);
+ 
+-    V_VT( &index ) = VT_I4;
+-    V_I4( &index ) = 1000;
++    V_VT(&index) = VT_I4;
++    V_I4(&index) = 1000;
+     hr = Properties_get_Item(props, index, &prop);
+-    ok( hr == MAKE_ADO_HRESULT(adErrItemNotFound), "got %08lx\n", hr );
++    ok(hr == MAKE_ADO_HRESULT(adErrItemNotFound), "got %08lx\n", hr);
+ 
+     Properties_Release(props);
+ 
+-    hr = _Recordset_Open( recordset, missing, missing, adOpenStatic, adLockBatchOptimistic, adCmdUnspecified );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( is_eof( recordset ), "not eof\n" );
+-    ok( is_bof( recordset ), "not bof\n" );
++    hr = _Recordset_Open(recordset, missing, missing, adOpenStatic, adLockBatchOptimistic, adCmdUnspecified);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(is_eof(recordset), "not eof\n");
++    ok(is_bof(recordset), "not bof\n");
+ 
+-if (0)
+-{   /* Causes a crash */
+-    hr = _Recordset_get_ActiveConnection( recordset, NULL );
+-}
++    if (0)
++    {   /* Causes a crash */
++        hr = _Recordset_get_ActiveConnection(recordset, NULL);
++    }
+ 
+     V_VT(&active) = VT_UNKNOWN;
+-    V_UNKNOWN(&active) = (IUnknown *)0xdeadbeef;
+-    hr = _Recordset_get_ActiveConnection( recordset, &active );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( V_VT(&active) == VT_DISPATCH, "got %d\n", V_VT(&active) );
+-    ok( V_DISPATCH(&active) == NULL, "got %p\n", V_DISPATCH(&active) );
++    V_UNKNOWN(&active) = (IUnknown*)0xdeadbeef;
++    hr = _Recordset_get_ActiveConnection(recordset, &active);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(V_VT(&active) == VT_DISPATCH, "got %d\n", V_VT(&active));
++    ok(V_DISPATCH(&active) == NULL, "got %p\n", V_DISPATCH(&active));
+     VariantClear(&active);
+ 
+     editmode = -1;
+-    hr = _Recordset_get_EditMode( recordset, &editmode );
+-    ok( hr == MAKE_ADO_HRESULT( adErrNoCurrentRecord ), "got %08lx\n", hr );
++    hr = _Recordset_get_EditMode(recordset, &editmode);
++    ok(hr == MAKE_ADO_HRESULT(adErrNoCurrentRecord), "got %08lx\n", hr);
+ 
+-    hr = _Recordset_Open( recordset, missing, missing, adOpenStatic, adLockBatchOptimistic, adCmdUnspecified );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectOpen ), "got %08lx\n", hr );
++    hr = _Recordset_Open(recordset, missing, missing, adOpenStatic, adLockBatchOptimistic, adCmdUnspecified);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectOpen), "got %08lx\n", hr);
+ 
+     state = -1;
+-    hr = _Recordset_get_State( recordset, &state );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( state == adStateOpen, "got %ld\n", state );
++    hr = _Recordset_get_State(recordset, &state);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(state == adStateOpen, "got %ld\n", state);
+ 
+-    VariantInit( &bookmark );
+-    hr = _Recordset_get_Bookmark( recordset, &bookmark );
+-    ok( hr == MAKE_ADO_HRESULT( adErrNoCurrentRecord ), "got %08lx\n", hr );
++    VariantInit(&bookmark);
++    hr = _Recordset_get_Bookmark(recordset, &bookmark);
++    ok(hr == MAKE_ADO_HRESULT(adErrNoCurrentRecord), "got %08lx\n", hr);
+ 
+-    VariantInit( &bookmark );
+-    hr = _Recordset_put_Bookmark( recordset, bookmark );
+-    ok( hr == MAKE_ADO_HRESULT( adErrInvalidArgument ), "got %08lx\n", hr );
++    VariantInit(&bookmark);
++    hr = _Recordset_put_Bookmark(recordset, bookmark);
++    ok(hr == MAKE_ADO_HRESULT(adErrInvalidArgument), "got %08lx\n", hr);
+ 
+     rec_count = -1;
+-    hr = _Recordset_get_RecordCount( recordset, &rec_count );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !rec_count, "got %Id\n", rec_count );
++    hr = _Recordset_get_RecordCount(recordset, &rec_count);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!rec_count, "got %Id\n", rec_count);
+ 
+-    hr = _Recordset_AddNew( recordset, missing, missing );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !is_eof( recordset ), "eof\n" );
+-    ok( !is_bof( recordset ), "bof\n" );
++    hr = _Recordset_AddNew(recordset, missing, missing);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!is_eof(recordset), "eof\n");
++    ok(!is_bof(recordset), "bof\n");
+ 
+     editmode = -1;
+-    hr = _Recordset_get_EditMode( recordset, &editmode );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( editmode == adEditAdd, "got %d\n", editmode );
++    hr = _Recordset_get_EditMode(recordset, &editmode);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(editmode == adEditAdd, "got %d\n", editmode);
+ 
+     rec_count = -1;
+-    hr = _Recordset_get_RecordCount( recordset, &rec_count );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( rec_count == 1, "got %Id\n", rec_count );
++    hr = _Recordset_get_RecordCount(recordset, &rec_count);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(rec_count == 1, "got %Id\n", rec_count);
+ 
+     /* get_Fields still returns the same object */
+-    hr = _Recordset_get_Fields( recordset, &fields2 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( fields2 == fields, "expected same object\n" );
+-    Fields_Release( fields2 );
++    hr = _Recordset_get_Fields(recordset, &fields2);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(fields2 == fields, "expected same object\n");
++    Fields_Release(fields2);
+ 
+     V_VT(&filter) = VT_BSTR;
+-    V_BSTR(&filter) = SysAllocString( L"field1 = 1" );
+-    hr = _Recordset_put_Filter( recordset, filter );
+-    todo_wine ok( hr == MAKE_ADO_HRESULT( adErrItemNotFound ), "got %08lx\n", hr );
++    V_BSTR(&filter) = SysAllocString(L"field1 = 1");
++    hr = _Recordset_put_Filter(recordset, filter);
++    todo_wine ok(hr == MAKE_ADO_HRESULT(adErrItemNotFound), "got %08lx\n", hr);
+     VariantClear(&filter);
+ 
+     V_VT(&filter) = VT_BSTR;
+-    V_BSTR(&filter) = SysAllocString( L"field = 1" );
+-    hr = _Recordset_put_Filter( recordset, filter );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    V_BSTR(&filter) = SysAllocString(L"field = 1");
++    hr = _Recordset_put_Filter(recordset, filter);
++    ok(hr == S_OK, "got %08lx\n", hr);
+     VariantClear(&filter);
+ 
+     V_VT(&filter) = VT_I4;
+     V_I4(&filter) = 0;
+-    hr = _Recordset_put_Filter( recordset, filter );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_put_Filter(recordset, filter);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     count = -1;
+-    hr = Fields_get_Count( fields2, &count );
+-    ok( count == 1, "got %ld\n", count );
++    hr = Fields_get_Count(fields2, &count);
++    ok(count == 1, "got %ld\n", count);
+ 
+-    hr = Field_get_Value( field, &val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( V_VT( &val ) == VT_EMPTY, "got %u\n", V_VT( &val  ) );
++    hr = Field_get_Value(field, &val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(V_VT(&val) == VT_EMPTY, "got %u\n", V_VT(&val));
+ 
+-    V_VT( &val ) = VT_I4;
+-    V_I4( &val ) = -1;
+-    hr = Field_put_Value( field, val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    V_VT(&val) = VT_I4;
++    V_I4(&val) = -1;
++    hr = Field_put_Value(field, val);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    V_VT( &val ) = VT_ERROR;
+-    V_ERROR( &val ) = DISP_E_PARAMNOTFOUND;
+-    hr = Field_get_Value( field, &val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( V_VT( &val ) == VT_I4, "got %u\n", V_VT( &val ) );
+-    ok( V_I4( &val ) == -1, "got %ld\n", V_I4( &val ) );
++    V_VT(&val) = VT_ERROR;
++    V_ERROR(&val) = DISP_E_PARAMNOTFOUND;
++    hr = Field_get_Value(field, &val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(V_VT(&val) == VT_I4, "got %u\n", V_VT(&val));
++    ok(V_I4(&val) == -1, "got %ld\n", V_I4(&val));
+ 
+     /* Update/Cancel doesn't update EditMode when no active connection. */
+-    hr = _Recordset_Update( recordset, missing, missing );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_Update(recordset, missing, missing);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     editmode = -1;
+-    hr = _Recordset_get_EditMode( recordset, &editmode );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( editmode == adEditAdd, "got %d\n", editmode );
++    hr = _Recordset_get_EditMode(recordset, &editmode);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(editmode == adEditAdd, "got %d\n", editmode);
+ 
+-    hr = _Recordset_Cancel( recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_Cancel(recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     editmode = -1;
+-    hr = _Recordset_get_EditMode( recordset, &editmode );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( editmode == adEditAdd, "got %d\n", editmode );
++    hr = _Recordset_get_EditMode(recordset, &editmode);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(editmode == adEditAdd, "got %d\n", editmode);
+ 
+-    hr = _Recordset_AddNew( recordset, missing, missing );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_AddNew(recordset, missing, missing);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     /* field object returns different value after AddNew */
+-    V_VT( &val ) = VT_ERROR;
+-    V_ERROR( &val ) = DISP_E_PARAMNOTFOUND;
+-    hr = Field_get_Value( field, &val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( V_VT( &val ) == VT_EMPTY, "got %u\n", V_VT( &val ) );
+-
+-    ok( !is_eof( recordset ), "eof\n" );
+-    ok( !is_bof( recordset ), "bof\n" );
+-    hr = _Recordset_MoveFirst( recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !is_eof( recordset ), "eof\n" );
+-    ok( !is_bof( recordset ), "bof\n" );
+-
+-    V_VT( &val ) = VT_ERROR;
+-    V_ERROR( &val ) = DISP_E_PARAMNOTFOUND;
+-    hr = Field_get_Value( field, &val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( V_VT( &val ) == VT_I4, "got %u\n", V_VT( &val ) );
+-    ok( V_I4( &val ) == -1, "got %ld\n", V_I4( &val ) );
+-
+-    hr = _Recordset_MoveNext( recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !is_eof( recordset ), "eof\n" );
+-    ok( !is_bof( recordset ), "not bof\n" );
+-
+-    hr = _Recordset_MoveNext( recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( is_eof( recordset ), "not eof\n" );
+-    ok( !is_bof( recordset ), "bof\n" );
+-
+-    hr = _Recordset_MoveFirst( recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !is_eof( recordset ), "eof\n" );
+-    ok( !is_bof( recordset ), "bof\n" );
+-
+-    hr = _Recordset_MovePrevious( recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !is_eof( recordset ), "eof\n" );
+-    ok( is_bof( recordset ), "not bof\n" );
++    V_VT(&val) = VT_ERROR;
++    V_ERROR(&val) = DISP_E_PARAMNOTFOUND;
++    hr = Field_get_Value(field, &val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(V_VT(&val) == VT_EMPTY, "got %u\n", V_VT(&val));
++
++    ok(!is_eof(recordset), "eof\n");
++    ok(!is_bof(recordset), "bof\n");
++    hr = _Recordset_MoveFirst(recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!is_eof(recordset), "eof\n");
++    ok(!is_bof(recordset), "bof\n");
++
++    V_VT(&val) = VT_ERROR;
++    V_ERROR(&val) = DISP_E_PARAMNOTFOUND;
++    hr = Field_get_Value(field, &val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(V_VT(&val) == VT_I4, "got %u\n", V_VT(&val));
++    ok(V_I4(&val) == -1, "got %ld\n", V_I4(&val));
++
++    hr = _Recordset_MoveNext(recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!is_eof(recordset), "eof\n");
++    ok(!is_bof(recordset), "not bof\n");
++
++    hr = _Recordset_MoveNext(recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(is_eof(recordset), "not eof\n");
++    ok(!is_bof(recordset), "bof\n");
++
++    hr = _Recordset_MoveFirst(recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!is_eof(recordset), "eof\n");
++    ok(!is_bof(recordset), "bof\n");
++
++    hr = _Recordset_MovePrevious(recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!is_eof(recordset), "eof\n");
++    ok(is_bof(recordset), "not bof\n");
+ 
+     /* try get value at BOF */
+-    VariantInit( &val );
+-    hr = Field_get_Value( field, &val );
+-    ok( hr == MAKE_ADO_HRESULT( adErrNoCurrentRecord ), "got %08lx\n", hr );
++    VariantInit(&val);
++    hr = Field_get_Value(field, &val);
++    ok(hr == MAKE_ADO_HRESULT(adErrNoCurrentRecord), "got %08lx\n", hr);
+ 
+-    hr = _Recordset_Close( recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_Close(recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     count = -1;
+-    hr = Fields_get_Count( fields, &count );
+-    ok( !count, "got %ld\n", count );
++    hr = Fields_get_Count(fields, &count);
++    ok(!count, "got %ld\n", count);
+ 
+     hr = Field_get_Name(field, &name);
+-    todo_wine ok( hr == MAKE_ADO_HRESULT( adErrObjectNotSet ), "got %08lx\n", hr );
++    todo_wine ok(hr == MAKE_ADO_HRESULT(adErrObjectNotSet), "got %08lx\n", hr);
+ 
+     state = -1;
+-    hr = _Recordset_get_State( recordset, &state );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( state == adStateClosed, "got %ld\n", state );
++    hr = _Recordset_get_State(recordset, &state);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(state == adStateClosed, "got %ld\n", state);
+ 
+-    ok (!Field_Release( field ), "Field not released\n" );
+-    Fields_Release( fields );
+-    ok( !_Recordset_Release( recordset ), "_Recordset not released\n" );
++    ok(!Field_Release(field), "Field not released\n");
++    Fields_Release(fields);
++    ok(!_Recordset_Release(recordset), "_Recordset not released\n");
+ }
+ 
+ /* This interface is queried for but is not documented anywhere. */
+@@ -453,62 +453,62 @@ struct test_rowset
+     LONG refs;
+ };
+ 
+-static inline struct test_rowset *impl_from_IRowset( IRowset *iface )
++static inline struct test_rowset* impl_from_IRowset(IRowset* iface)
+ {
+-    return CONTAINING_RECORD( iface, struct test_rowset, IRowset_iface );
++    return CONTAINING_RECORD(iface, struct test_rowset, IRowset_iface);
+ }
+ 
+-static inline struct test_rowset *impl_from_IRowsetInfo( IRowsetInfo *iface )
++static inline struct test_rowset* impl_from_IRowsetInfo(IRowsetInfo* iface)
+ {
+-    return CONTAINING_RECORD( iface, struct test_rowset, IRowsetInfo_iface );
++    return CONTAINING_RECORD(iface, struct test_rowset, IRowsetInfo_iface);
+ }
+ 
+-static inline struct test_rowset *impl_from_IColumnsInfo( IColumnsInfo *iface )
++static inline struct test_rowset* impl_from_IColumnsInfo(IColumnsInfo* iface)
+ {
+-    return CONTAINING_RECORD( iface, struct test_rowset, IColumnsInfo_iface );
++    return CONTAINING_RECORD(iface, struct test_rowset, IColumnsInfo_iface);
+ }
+ 
+-static HRESULT WINAPI rowset_info_QueryInterface(IRowsetInfo *iface, REFIID riid, void **obj)
++static HRESULT WINAPI rowset_info_QueryInterface(IRowsetInfo* iface, REFIID riid, void** obj)
+ {
+-    struct test_rowset *rowset = impl_from_IRowsetInfo( iface );
++    struct test_rowset* rowset = impl_from_IRowsetInfo(iface);
+     return IRowset_QueryInterface(&rowset->IRowset_iface, riid, obj);
+ }
+ 
+-static ULONG WINAPI rowset_info_AddRef(IRowsetInfo *iface)
++static ULONG WINAPI rowset_info_AddRef(IRowsetInfo* iface)
+ {
+-    struct test_rowset *rowset = impl_from_IRowsetInfo( iface );
++    struct test_rowset* rowset = impl_from_IRowsetInfo(iface);
+     return IRowset_AddRef(&rowset->IRowset_iface);
+ }
+ 
+-static ULONG WINAPI rowset_info_Release(IRowsetInfo *iface)
++static ULONG WINAPI rowset_info_Release(IRowsetInfo* iface)
+ {
+-    struct test_rowset *rowset = impl_from_IRowsetInfo( iface );
++    struct test_rowset* rowset = impl_from_IRowsetInfo(iface);
+     return IRowset_Release(&rowset->IRowset_iface);
+ }
+ 
+-static HRESULT WINAPI rowset_info_GetProperties(IRowsetInfo *iface, const ULONG count,
+-        const DBPROPIDSET propertyidsets[], ULONG *out_count, DBPROPSET **propertysets1)
++static HRESULT WINAPI rowset_info_GetProperties(IRowsetInfo* iface, const ULONG count,
++    const DBPROPIDSET propertyidsets[], ULONG* out_count, DBPROPSET** propertysets1)
+ {
+-    ok( count == 2, "got %ld\n", count );
++    ok(count == 2, "got %ld\n", count);
+ 
+-    ok( IsEqualIID(&DBPROPSET_ROWSET, &propertyidsets[0].guidPropertySet), "got %s\n", wine_dbgstr_guid(&propertyidsets[0].guidPropertySet));
+-    ok( propertyidsets[0].cPropertyIDs == 17, "got %ld\n", propertyidsets[0].cPropertyIDs );
++    ok(IsEqualIID(&DBPROPSET_ROWSET, &propertyidsets[0].guidPropertySet), "got %s\n", wine_dbgstr_guid(&propertyidsets[0].guidPropertySet));
++    ok(propertyidsets[0].cPropertyIDs == 17, "got %ld\n", propertyidsets[0].cPropertyIDs);
+ 
+-    ok( IsEqualIID(&DBPROPSET_PROVIDERROWSET, &propertyidsets[1].guidPropertySet), "got %s\n", wine_dbgstr_guid(&propertyidsets[1].guidPropertySet));
+-    ok( propertyidsets[1].cPropertyIDs == 1, "got %ld\n", propertyidsets[1].cPropertyIDs );
++    ok(IsEqualIID(&DBPROPSET_PROVIDERROWSET, &propertyidsets[1].guidPropertySet), "got %s\n", wine_dbgstr_guid(&propertyidsets[1].guidPropertySet));
++    ok(propertyidsets[1].cPropertyIDs == 1, "got %ld\n", propertyidsets[1].cPropertyIDs);
+ 
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI rowset_info_GetReferencedRowset(IRowsetInfo *iface, DBORDINAL ordinal,
+-        REFIID riid, IUnknown **unk)
++static HRESULT WINAPI rowset_info_GetReferencedRowset(IRowsetInfo* iface, DBORDINAL ordinal,
++    REFIID riid, IUnknown** unk)
+ {
+     ok(0, "Unexpected call\n");
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI rowset_info_GetSpecification(IRowsetInfo *iface, REFIID riid,
+-        IUnknown **specification)
++static HRESULT WINAPI rowset_info_GetSpecification(IRowsetInfo* iface, REFIID riid,
++    IUnknown** specification)
+ {
+     ok(0, "Unexpected call\n");
+     return E_NOTIMPL;
+@@ -524,28 +524,28 @@ static const struct IRowsetInfoVtbl rowset_info =
+     rowset_info_GetSpecification
+ };
+ 
+-static HRESULT WINAPI column_info_QueryInterface(IColumnsInfo *iface, REFIID riid, void **obj)
++static HRESULT WINAPI column_info_QueryInterface(IColumnsInfo* iface, REFIID riid, void** obj)
+ {
+-    struct test_rowset *rowset = impl_from_IColumnsInfo( iface );
++    struct test_rowset* rowset = impl_from_IColumnsInfo(iface);
+     return IRowset_QueryInterface(&rowset->IRowset_iface, riid, obj);
+ }
+ 
+-static ULONG WINAPI column_info_AddRef(IColumnsInfo *iface)
++static ULONG WINAPI column_info_AddRef(IColumnsInfo* iface)
+ {
+-    struct test_rowset *rowset = impl_from_IColumnsInfo( iface );
++    struct test_rowset* rowset = impl_from_IColumnsInfo(iface);
+     return IRowset_AddRef(&rowset->IRowset_iface);
+ }
+ 
+-static ULONG WINAPI column_info_Release(IColumnsInfo *iface)
++static ULONG WINAPI column_info_Release(IColumnsInfo* iface)
+ {
+-    struct test_rowset *rowset = impl_from_IColumnsInfo( iface );
++    struct test_rowset* rowset = impl_from_IColumnsInfo(iface);
+     return IRowset_Release(&rowset->IRowset_iface);
+ }
+ 
+-static HRESULT WINAPI column_info_GetColumnInfo(IColumnsInfo *This, DBORDINAL *columns,
+-        DBCOLUMNINFO **colinfo, OLECHAR **stringsbuffer)
++static HRESULT WINAPI column_info_GetColumnInfo(IColumnsInfo* This, DBORDINAL* columns,
++    DBCOLUMNINFO** colinfo, OLECHAR** stringsbuffer)
+ {
+-    DBCOLUMNINFO *dbcolumn;
++    DBCOLUMNINFO* dbcolumn;
+     *columns = 1;
+ 
+     *stringsbuffer = CoTaskMemAlloc(sizeof(L"Column1"));
+@@ -569,8 +569,8 @@ static HRESULT WINAPI column_info_GetColumnInfo(IColumnsInfo *This, DBORDINAL *c
+     return S_OK;
+ }
+ 
+-static HRESULT WINAPI column_info_MapColumnIDs(IColumnsInfo *This, DBORDINAL column_ids,
+-        const DBID *dbids, DBORDINAL *columns)
++static HRESULT WINAPI column_info_MapColumnIDs(IColumnsInfo* This, DBORDINAL column_ids,
++    const DBID* dbids, DBORDINAL* columns)
+ {
+     ok(0, "Unexpected call\n");
+     return E_NOTIMPL;
+@@ -585,9 +585,9 @@ static const struct IColumnsInfoVtbl column_info =
+     column_info_MapColumnIDs,
+ };
+ 
+-static HRESULT WINAPI rowset_QueryInterface(IRowset *iface, REFIID riid, void **obj)
++static HRESULT WINAPI rowset_QueryInterface(IRowset* iface, REFIID riid, void** obj)
+ {
+-    struct test_rowset *rowset = impl_from_IRowset( iface );
++    struct test_rowset* rowset = impl_from_IRowset(iface);
+ 
+     *obj = NULL;
+ 
+@@ -628,7 +628,7 @@ static HRESULT WINAPI rowset_QueryInterface(IRowset *iface, REFIID riid, void **
+         return E_NOINTERFACE;
+     }
+ 
+-    if(*obj) {
++    if (*obj) {
+         IUnknown_AddRef((IUnknown*)*obj);
+         return S_OK;
+     }
+@@ -637,47 +637,47 @@ static HRESULT WINAPI rowset_QueryInterface(IRowset *iface, REFIID riid, void **
+     return E_NOINTERFACE;
+ }
+ 
+-static ULONG WINAPI rowset_AddRef(IRowset *iface)
++static ULONG WINAPI rowset_AddRef(IRowset* iface)
+ {
+-    struct test_rowset *rowset = impl_from_IRowset( iface );
+-    return InterlockedIncrement( &rowset->refs );
++    struct test_rowset* rowset = impl_from_IRowset(iface);
++    return InterlockedIncrement(&rowset->refs);
+ }
+ 
+-static ULONG WINAPI rowset_Release(IRowset *iface)
++static ULONG WINAPI rowset_Release(IRowset* iface)
+ {
+-    struct test_rowset *rowset = impl_from_IRowset( iface );
++    struct test_rowset* rowset = impl_from_IRowset(iface);
+     /* Object not allocated no need to destroy */
+-    return InterlockedDecrement( &rowset->refs );
++    return InterlockedDecrement(&rowset->refs);
+ }
+ 
+-static HRESULT WINAPI rowset_AddRefRows(IRowset *iface, DBCOUNTITEM cRows, const HROW rghRows[],
++static HRESULT WINAPI rowset_AddRefRows(IRowset* iface, DBCOUNTITEM cRows, const HROW rghRows[],
+     DBREFCOUNT rgRefCounts[], DBROWSTATUS rgRowStatus[])
+ {
+     ok(0, "Unexpected call\n");
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI rowset_GetData(IRowset *iface, HROW hRow, HACCESSOR hAccessor, void *pData)
++static HRESULT WINAPI rowset_GetData(IRowset* iface, HROW hRow, HACCESSOR hAccessor, void* pData)
+ {
+     ok(0, "Unexpected call\n");
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI rowset_GetNextRows(IRowset *iface, HCHAPTER hReserved, DBROWOFFSET lRowsOffset,
+-    DBROWCOUNT cRows, DBCOUNTITEM *pcRowObtained, HROW **prghRows)
++static HRESULT WINAPI rowset_GetNextRows(IRowset* iface, HCHAPTER hReserved, DBROWOFFSET lRowsOffset,
++    DBROWCOUNT cRows, DBCOUNTITEM* pcRowObtained, HROW** prghRows)
+ {
+     ok(0, "Unexpected call\n");
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI rowset_ReleaseRows(IRowset *iface, DBCOUNTITEM cRows, const HROW rghRows[],
++static HRESULT WINAPI rowset_ReleaseRows(IRowset* iface, DBCOUNTITEM cRows, const HROW rghRows[],
+     DBROWOPTIONS rgRowOptions[], DBREFCOUNT rgRefCounts[], DBROWSTATUS rgRowStatus[])
+ {
+     ok(0, "Unexpected call\n");
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI rowset_RestartPosition(IRowset *iface, HCHAPTER hReserved)
++static HRESULT WINAPI rowset_RestartPosition(IRowset* iface, HCHAPTER hReserved)
+ {
+     ok(0, "Unexpected call\n");
+     return E_NOTIMPL;
+@@ -695,33 +695,33 @@ static const struct IRowsetVtbl rowset_vtbl =
+     rowset_RestartPosition
+ };
+ 
+-static ULONG get_refcount(void *iface)
++static ULONG get_refcount(void* iface)
+ {
+-    IUnknown *unknown = iface;
++    IUnknown* unknown = iface;
+     IUnknown_AddRef(unknown);
+     return IUnknown_Release(unknown);
+ }
+ 
+ static void test_ADORecordsetConstruction(void)
+ {
+-    _Recordset *recordset;
+-    ADORecordsetConstruction *construct;
+-    Fields *fields = NULL;
+-    Field *field;
++    _Recordset* recordset;
++    ADORecordsetConstruction* construct;
++    Fields* fields = NULL;
++    Field* field;
+     struct test_rowset testrowset;
+-    IRowset *rowset;
++    IRowset* rowset;
+     HRESULT hr;
+     LONG ref, count;
+ 
+-    hr = CoCreateInstance( &CLSID_Recordset, NULL, CLSCTX_INPROC_SERVER, &IID__Recordset, (void **)&recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = CoCreateInstance(&CLSID_Recordset, NULL, CLSCTX_INPROC_SERVER, &IID__Recordset, (void**)&recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Recordset_QueryInterface( recordset, &IID_ADORecordsetConstruction, (void**)&construct );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_QueryInterface(recordset, &IID_ADORecordsetConstruction, (void**)&construct);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Recordset_get_Fields( recordset, &fields );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( fields != NULL, "NULL value\n");
++    hr = _Recordset_get_Fields(recordset, &fields);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(fields != NULL, "NULL value\n");
+ 
+     testrowset.IRowset_iface.lpVtbl = &rowset_vtbl;
+     testrowset.IRowsetInfo_iface.lpVtbl = &rowset_info;
+@@ -730,20 +730,20 @@ static void test_ADORecordsetConstruction(void)
+ 
+     rowset = &testrowset.IRowset_iface;
+ 
+-    ref = get_refcount( rowset );
+-    ok( ref == 1, "got %ld\n", ref );
+-    hr = ADORecordsetConstruction_put_Rowset( construct, (IUnknown*)rowset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    ref = get_refcount(rowset);
++    ok(ref == 1, "got %ld\n", ref);
++    hr = ADORecordsetConstruction_put_Rowset(construct, (IUnknown*)rowset);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    ref = get_refcount( rowset );
+-    ok( ref == 2, "got %ld\n", ref );
++    ref = get_refcount(rowset);
++    ok(ref == 2, "got %ld\n", ref);
+ 
+-    ref = get_refcount( rowset );
+-    ok( ref == 2, "got %ld\n", ref );
++    ref = get_refcount(rowset);
++    ok(ref == 2, "got %ld\n", ref);
+ 
+     count = -1;
+-    hr = Fields_get_Count( fields, &count );
+-    ok( count == 1, "got %ld\n", count );
++    hr = Fields_get_Count(fields, &count);
++    ok(count == 1, "got %ld\n", count);
+     if (count > 0)
+     {
+         unsigned char prec, scale;
+@@ -751,47 +751,47 @@ static void test_ADORecordsetConstruction(void)
+         ADO_LONGPTR size;
+         DataTypeEnum type;
+ 
+-        V_VT( &index ) = VT_BSTR;
+-        V_BSTR( &index ) = SysAllocString( L"Column1" );
++        V_VT(&index) = VT_BSTR;
++        V_BSTR(&index) = SysAllocString(L"Column1");
+ 
+-        hr = Fields_get_Item( fields, index, &field );
++        hr = Fields_get_Item(fields, index, &field);
+         VariantClear(&index);
+-        ok( hr == S_OK, "got %08lx\n", hr );
++        ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-        hr = Field_get_Type( field, &type );
+-        ok( hr == S_OK, "got %08lx\n", hr );
+-        ok( type == adInteger, "got %d\n", type );
++        hr = Field_get_Type(field, &type);
++        ok(hr == S_OK, "got %08lx\n", hr);
++        ok(type == adInteger, "got %d\n", type);
+         size = -1;
+-        hr = Field_get_DefinedSize( field, &size );
+-        ok( hr == S_OK, "got %08lx\n", hr );
+-        ok( size == 5, "got %Id\n", size );
+-        hr = Field_get_Precision( field, &prec );
+-        ok( hr == S_OK, "got %08lx\n", hr );
+-        ok( prec == 1, "got %u\n", prec );
+-        hr = Field_get_NumericScale( field, &scale );
+-        ok( hr == S_OK, "got %08lx\n", hr );
+-        ok( scale == 1, "got %u\n", scale );
++        hr = Field_get_DefinedSize(field, &size);
++        ok(hr == S_OK, "got %08lx\n", hr);
++        ok(size == 5, "got %Id\n", size);
++        hr = Field_get_Precision(field, &prec);
++        ok(hr == S_OK, "got %08lx\n", hr);
++        ok(prec == 1, "got %u\n", prec);
++        hr = Field_get_NumericScale(field, &scale);
++        ok(hr == S_OK, "got %08lx\n", hr);
++        ok(scale == 1, "got %u\n", scale);
+ 
+         Field_Release(field);
+     }
+ 
+     ref = get_refcount(rowset);
+-    ok( ref == 2, "got %ld\n", ref );
++    ok(ref == 2, "got %ld\n", ref);
+ 
+     Fields_Release(fields);
+ 
+     ADORecordsetConstruction_Release(construct);
+ 
+-    ok( !_Recordset_Release( recordset ), "_Recordset not released\n" );
++    ok(!_Recordset_Release(recordset), "_Recordset not released\n");
+ }
+ 
+ static void test_Fields(void)
+ {
+-    _Recordset *recordset;
+-    ISupportErrorInfo *errorinfo;
++    _Recordset* recordset;
++    ISupportErrorInfo* errorinfo;
+     unsigned char prec, scale;
+-    Fields *fields;
+-    Field *field, *field2;
++    Fields* fields;
++    Field* field, * field2;
+     VARIANT val, index;
+     BSTR name;
+     LONG count;
+@@ -800,130 +800,130 @@ static void test_Fields(void)
+     LONG attrs;
+     HRESULT hr;
+ 
+-    hr = CoCreateInstance( &CLSID_Recordset, NULL, CLSCTX_INPROC_SERVER, &IID__Recordset, (void **)&recordset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = CoCreateInstance(&CLSID_Recordset, NULL, CLSCTX_INPROC_SERVER, &IID__Recordset, (void**)&recordset);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Recordset_QueryInterface( recordset, &IID_Fields, (void **)&fields );
+-    ok( hr == E_NOINTERFACE, "got %08lx\n", hr );
++    hr = _Recordset_QueryInterface(recordset, &IID_Fields, (void**)&fields);
++    ok(hr == E_NOINTERFACE, "got %08lx\n", hr);
+ 
+-    hr = _Recordset_get_Fields( recordset, &fields );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Recordset_get_Fields(recordset, &fields);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     /* Fields object supports ISupportErrorInfo */
+     errorinfo = NULL;
+-    hr = Fields_QueryInterface( fields, &IID_ISupportErrorInfo, (void **)&errorinfo );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    if (errorinfo) ISupportErrorInfo_Release( errorinfo );
++    hr = Fields_QueryInterface(fields, &IID_ISupportErrorInfo, (void**)&errorinfo);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    if (errorinfo) ISupportErrorInfo_Release(errorinfo);
+ 
+     count = -1;
+-    hr = Fields_get_Count( fields, &count );
+-    ok( !count, "got %ld\n", count );
++    hr = Fields_get_Count(fields, &count);
++    ok(!count, "got %ld\n", count);
+ 
+-    name = SysAllocString( L"field" );
+-    V_VT( &val ) = VT_ERROR;
+-    V_ERROR( &val ) = DISP_E_PARAMNOTFOUND;
+-    hr = Fields_Append( fields, name, adInteger, 4, adFldUnspecified, val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    SysFreeString( name );
++    name = SysAllocString(L"field");
++    V_VT(&val) = VT_ERROR;
++    V_ERROR(&val) = DISP_E_PARAMNOTFOUND;
++    hr = Fields_Append(fields, name, adInteger, 4, adFldUnspecified, val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    SysFreeString(name);
+ 
+     count = -1;
+-    hr = Fields_get_Count( fields, &count );
+-    ok( count == 1, "got %ld\n", count );
++    hr = Fields_get_Count(fields, &count);
++    ok(count == 1, "got %ld\n", count);
+ 
+-    name = SysAllocString( L"field2" );
+-    hr = Fields__Append( fields, name, adInteger, 4, adFldUnspecified );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    SysFreeString( name );
++    name = SysAllocString(L"field2");
++    hr = Fields__Append(fields, name, adInteger, 4, adFldUnspecified);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    SysFreeString(name);
+ 
+     count = -1;
+-    hr = Fields_get_Count( fields, &count );
+-    ok( count == 2, "got %ld\n", count );
++    hr = Fields_get_Count(fields, &count);
++    ok(count == 2, "got %ld\n", count);
+ 
+     /* handing out field object doesn't add reference to fields or recordset object */
+-    name = SysAllocString( L"field" );
+-    V_VT( &index ) = VT_BSTR;
+-    V_BSTR( &index ) = name;
+-    hr = Fields_get_Item( fields, index, &field );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    name = SysAllocString(L"field");
++    V_VT(&index) = VT_BSTR;
++    V_BSTR(&index) = name;
++    hr = Fields_get_Item(fields, index, &field);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     /* calling get_Item again returns the same object and adds reference */
+-    hr = Fields_get_Item( fields, index, &field2 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( field2 == field, "expected same object\n" );
+-    Field_Release( field2 );
+-    SysFreeString( name );
++    hr = Fields_get_Item(fields, index, &field2);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(field2 == field, "expected same object\n");
++    Field_Release(field2);
++    SysFreeString(name);
+ 
+     /* Field object supports ISupportErrorInfo */
+     errorinfo = NULL;
+-    hr = Field_QueryInterface( field, &IID_ISupportErrorInfo, (void **)&errorinfo );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    if (errorinfo) ISupportErrorInfo_Release( errorinfo );
++    hr = Field_QueryInterface(field, &IID_ISupportErrorInfo, (void**)&errorinfo);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    if (errorinfo) ISupportErrorInfo_Release(errorinfo);
+ 
+     /* verify values set with _Append */
+-    hr = Field_get_Name( field, &name );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !lstrcmpW( name, L"field" ), "got %s\n", wine_dbgstr_w(name) );
+-    SysFreeString( name );
++    hr = Field_get_Name(field, &name);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!lstrcmpW(name, L"field"), "got %s\n", wine_dbgstr_w(name));
++    SysFreeString(name);
+     type = 0xdead;
+-    hr = Field_get_Type( field, &type );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( type == adInteger, "got %d\n", type );
++    hr = Field_get_Type(field, &type);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(type == adInteger, "got %d\n", type);
+     size = -1;
+-    hr = Field_get_DefinedSize( field, &size );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( size == 4, "got %Id\n", size );
++    hr = Field_get_DefinedSize(field, &size);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(size == 4, "got %Id\n", size);
+     attrs = 0xdead;
+-    hr = Field_get_Attributes( field, &attrs );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !attrs, "got %ld\n", attrs );
+-    hr = Field_get_Precision( field, &prec );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !prec, "got %u\n", prec );
+-    hr = Field_get_NumericScale( field, &scale );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !scale, "got %u\n", scale );
+-
+-    hr = Field_put_Precision( field, 7 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    hr = Field_get_Precision( field, &prec );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( prec == 7, "got %u\n", prec );
+-
+-    hr = Field_put_NumericScale( field, 12 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    hr = Field_get_NumericScale( field, &scale );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( scale == 12, "got %u\n", scale );
+-
+-    Field_Release( field );
+-    Fields_Release( fields );
+-    ok( !_Recordset_Release( recordset ), "_Recordset not released\n" );
++    hr = Field_get_Attributes(field, &attrs);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!attrs, "got %ld\n", attrs);
++    hr = Field_get_Precision(field, &prec);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!prec, "got %u\n", prec);
++    hr = Field_get_NumericScale(field, &scale);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!scale, "got %u\n", scale);
++
++    hr = Field_put_Precision(field, 7);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    hr = Field_get_Precision(field, &prec);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(prec == 7, "got %u\n", prec);
++
++    hr = Field_put_NumericScale(field, 12);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    hr = Field_get_NumericScale(field, &scale);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(scale == 12, "got %u\n", scale);
++
++    Field_Release(field);
++    Fields_Release(fields);
++    ok(!_Recordset_Release(recordset), "_Recordset not released\n");
+ }
+ 
+-static HRESULT str_to_byte_array( const char *data, VARIANT *ret )
++static HRESULT str_to_byte_array(const char* data, VARIANT* ret)
+ {
+-    SAFEARRAY *vector;
++    SAFEARRAY* vector;
+     LONG i, len = strlen(data);
+     HRESULT hr;
+ 
+-    if (!(vector = SafeArrayCreateVector( VT_UI1, 0, len ))) return E_OUTOFMEMORY;
++    if (!(vector = SafeArrayCreateVector(VT_UI1, 0, len))) return E_OUTOFMEMORY;
+     for (i = 0; i < len; i++)
+     {
+-        if ((hr = SafeArrayPutElement( vector, &i, (void *)&data[i] )) != S_OK)
++        if ((hr = SafeArrayPutElement(vector, &i, (void*)&data[i])) != S_OK)
+         {
+-            SafeArrayDestroy( vector );
++            SafeArrayDestroy(vector);
+             return hr;
+         }
+     }
+ 
+-    V_VT( ret ) = VT_ARRAY | VT_UI1;
+-    V_ARRAY( ret ) = vector;
++    V_VT(ret) = VT_ARRAY | VT_UI1;
++    V_ARRAY(ret) = vector;
+     return S_OK;
+ }
+ 
+ static void test_Stream(void)
+ {
+-    _Stream *stream;
++    _Stream* stream;
+     VARIANT_BOOL eos;
+     StreamTypeEnum type;
+     LineSeparatorEnum sep;
+@@ -935,255 +935,255 @@ static void test_Stream(void)
+     VARIANT missing, val;
+     HRESULT hr;
+ 
+-    hr = CoCreateInstance( &CLSID_Stream, NULL, CLSCTX_INPROC_SERVER, &IID__Stream, (void **)&stream );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = CoCreateInstance(&CLSID_Stream, NULL, CLSCTX_INPROC_SERVER, &IID__Stream, (void**)&stream);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Stream_get_Size( stream, &size );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    hr = _Stream_get_Size(stream, &size);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    hr = _Stream_get_EOS( stream, &eos );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    hr = _Stream_get_EOS(stream, &eos);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    hr = _Stream_get_Position( stream, &pos );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    hr = _Stream_get_Position(stream, &pos);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    hr = _Stream_put_Position( stream, 0 );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    hr = _Stream_put_Position(stream, 0);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+     /* check default type */
+     type = 0;
+-    hr = _Stream_get_Type( stream, &type );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( type == adTypeText, "got %u\n", type );
++    hr = _Stream_get_Type(stream, &type);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(type == adTypeText, "got %u\n", type);
+ 
+-    hr = _Stream_put_Type( stream, adTypeBinary );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_put_Type(stream, adTypeBinary);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     type = 0;
+-    hr = _Stream_get_Type( stream, &type );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( type == adTypeBinary, "got %u\n", type );
++    hr = _Stream_get_Type(stream, &type);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(type == adTypeBinary, "got %u\n", type);
+ 
+     /* revert */
+-    hr = _Stream_put_Type( stream, adTypeText );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_put_Type(stream, adTypeText);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     sep = 0;
+-    hr = _Stream_get_LineSeparator( stream, &sep );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( sep == adCRLF, "got %d\n", sep );
++    hr = _Stream_get_LineSeparator(stream, &sep);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(sep == adCRLF, "got %d\n", sep);
+ 
+-    hr = _Stream_put_LineSeparator( stream, adLF );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_put_LineSeparator(stream, adLF);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     state = 0xdeadbeef;
+-    hr = _Stream_get_State( stream, &state );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( state == adStateClosed, "got %u\n", state );
++    hr = _Stream_get_State(stream, &state);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(state == adStateClosed, "got %u\n", state);
+ 
+     mode = 0xdeadbeef;
+-    hr = _Stream_get_Mode( stream, &mode );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( mode == adModeUnknown, "got %u\n", mode );
++    hr = _Stream_get_Mode(stream, &mode);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(mode == adModeUnknown, "got %u\n", mode);
+ 
+-    hr = _Stream_put_Mode( stream, adModeReadWrite );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_put_Mode(stream, adModeReadWrite);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Stream_get_Charset( stream, &charset );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !lstrcmpW( charset, L"Unicode" ), "got %s\n", wine_dbgstr_w(charset) );
+-    SysFreeString( charset );
++    hr = _Stream_get_Charset(stream, &charset);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!lstrcmpW(charset, L"Unicode"), "got %s\n", wine_dbgstr_w(charset));
++    SysFreeString(charset);
+ 
+-    str = SysAllocString( L"Unicode" );
+-    hr = _Stream_put_Charset( stream, str );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    SysFreeString( str );
++    str = SysAllocString(L"Unicode");
++    hr = _Stream_put_Charset(stream, str);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    SysFreeString(str);
+ 
+-    hr = _Stream_Read( stream, 2, &val );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    hr = _Stream_Read(stream, 2, &val);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    V_VT( &missing ) = VT_ERROR;
+-    V_ERROR( &missing ) = DISP_E_PARAMNOTFOUND;
+-    hr = _Stream_Open( stream, missing, adModeUnknown, adOpenStreamUnspecified, NULL, NULL );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    V_VT(&missing) = VT_ERROR;
++    V_ERROR(&missing) = DISP_E_PARAMNOTFOUND;
++    hr = _Stream_Open(stream, missing, adModeUnknown, adOpenStreamUnspecified, NULL, NULL);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Stream_Open( stream, missing, adModeUnknown, adOpenStreamUnspecified, NULL, NULL );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectOpen ), "got %08lx\n", hr );
++    hr = _Stream_Open(stream, missing, adModeUnknown, adOpenStreamUnspecified, NULL, NULL);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectOpen), "got %08lx\n", hr);
+ 
+     state = 0xdeadbeef;
+-    hr = _Stream_get_State( stream, &state );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( state == adStateOpen, "got %u\n", state );
++    hr = _Stream_get_State(stream, &state);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(state == adStateOpen, "got %u\n", state);
+ 
+     size = -1;
+-    hr = _Stream_get_Size( stream, &size );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !size, "got %Id\n", size );
++    hr = _Stream_get_Size(stream, &size);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!size, "got %Id\n", size);
+ 
+     eos = VARIANT_FALSE;
+-    hr = _Stream_get_EOS( stream, &eos );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( eos == VARIANT_TRUE, "got %04x\n", eos );
++    hr = _Stream_get_EOS(stream, &eos);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(eos == VARIANT_TRUE, "got %04x\n", eos);
+ 
+     pos = -1;
+-    hr = _Stream_get_Position( stream, &pos );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !pos, "got %Id\n", pos );
++    hr = _Stream_get_Position(stream, &pos);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!pos, "got %Id\n", pos);
+ 
+     size = -1;
+-    hr = _Stream_get_Size( stream, &size );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !size, "got %Id\n", size );
++    hr = _Stream_get_Size(stream, &size);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!size, "got %Id\n", size);
+ 
+-    hr = _Stream_Read( stream, 2, &val );
+-    ok( hr == MAKE_ADO_HRESULT( adErrIllegalOperation ), "got %08lx\n", hr );
++    hr = _Stream_Read(stream, 2, &val);
++    ok(hr == MAKE_ADO_HRESULT(adErrIllegalOperation), "got %08lx\n", hr);
+ 
+-    hr = _Stream_ReadText( stream, 2, &str );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !str[0], "got %s\n", wine_dbgstr_w(str) );
+-    SysFreeString( str );
++    hr = _Stream_ReadText(stream, 2, &str);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!str[0], "got %s\n", wine_dbgstr_w(str));
++    SysFreeString(str);
+ 
+     pos = -1;
+-    hr = _Stream_get_Position( stream, &pos );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !pos, "got %Id\n", pos );
+-
+-    str = SysAllocString( L"test" );
+-    hr = _Stream_WriteText( stream, str, adWriteChar );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    SysFreeString( str );
+-
+-    hr = _Stream_ReadText( stream, adReadAll, &str );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !str[0], "got %s\n", wine_dbgstr_w(str) );
+-    SysFreeString( str );
+-
+-    hr = _Stream_put_Position( stream, 0 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    hr = _Stream_ReadText( stream, adReadAll, &str );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !lstrcmpW( str, L"test" ), "got %s\n", wine_dbgstr_w(str) );
+-    SysFreeString( str );
++    hr = _Stream_get_Position(stream, &pos);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!pos, "got %Id\n", pos);
++
++    str = SysAllocString(L"test");
++    hr = _Stream_WriteText(stream, str, adWriteChar);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    SysFreeString(str);
++
++    hr = _Stream_ReadText(stream, adReadAll, &str);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!str[0], "got %s\n", wine_dbgstr_w(str));
++    SysFreeString(str);
++
++    hr = _Stream_put_Position(stream, 0);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    hr = _Stream_ReadText(stream, adReadAll, &str);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!lstrcmpW(str, L"test"), "got %s\n", wine_dbgstr_w(str));
++    SysFreeString(str);
+ 
+     pos = -1;
+-    hr = _Stream_get_Position( stream, &pos );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( pos == 10, "got %Id\n", pos );
++    hr = _Stream_get_Position(stream, &pos);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(pos == 10, "got %Id\n", pos);
+ 
+     eos = VARIANT_FALSE;
+-    hr = _Stream_get_EOS( stream, &eos );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( eos == VARIANT_TRUE, "got %04x\n", eos );
++    hr = _Stream_get_EOS(stream, &eos);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(eos == VARIANT_TRUE, "got %04x\n", eos);
+ 
+-    hr = _Stream_put_Position( stream, 6 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_put_Position(stream, 6);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     size = -1;
+-    hr = _Stream_get_Size( stream, &size );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( size == 10, "got %Id\n", size );
++    hr = _Stream_get_Size(stream, &size);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(size == 10, "got %Id\n", size);
+ 
+-    hr = _Stream_put_Position( stream, 2 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_put_Position(stream, 2);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Stream_SetEOS( stream );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_SetEOS(stream);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     pos = -1;
+-    hr = _Stream_get_Position( stream, &pos );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( pos == 2, "got %Id\n", pos );
++    hr = _Stream_get_Position(stream, &pos);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(pos == 2, "got %Id\n", pos);
+ 
+     size = -1;
+-    hr = _Stream_get_Size( stream, &size );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( size == 2, "got %Id\n", size );
++    hr = _Stream_get_Size(stream, &size);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(size == 2, "got %Id\n", size);
+ 
+-    hr = _Stream_Close( stream );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_Close(stream);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     state = 0xdeadbeef;
+-    hr = _Stream_get_State( stream, &state );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( state == adStateClosed, "got %u\n", state );
++    hr = _Stream_get_State(stream, &state);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(state == adStateClosed, "got %u\n", state);
+ 
+-    hr = _Stream_Close( stream );
+-    ok( hr == MAKE_ADO_HRESULT( adErrObjectClosed ), "got %08lx\n", hr );
++    hr = _Stream_Close(stream);
++    ok(hr == MAKE_ADO_HRESULT(adErrObjectClosed), "got %08lx\n", hr);
+ 
+-    refs = _Stream_Release( stream );
+-    ok( !refs, "got %ld\n", refs );
++    refs = _Stream_Release(stream);
++    ok(!refs, "got %ld\n", refs);
+ 
+     /* binary type */
+-    hr = CoCreateInstance( &CLSID_Stream, NULL, CLSCTX_INPROC_SERVER, &IID__Stream, (void **)&stream );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = CoCreateInstance(&CLSID_Stream, NULL, CLSCTX_INPROC_SERVER, &IID__Stream, (void**)&stream);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Stream_put_Type( stream, adTypeBinary );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_put_Type(stream, adTypeBinary);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Stream_Open( stream, missing, adModeUnknown, adOpenStreamUnspecified, NULL, NULL );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_Open(stream, missing, adModeUnknown, adOpenStreamUnspecified, NULL, NULL);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Stream_ReadText( stream, adReadAll, &str );
+-    ok( hr == MAKE_ADO_HRESULT( adErrIllegalOperation ), "got %08lx\n", hr );
++    hr = _Stream_ReadText(stream, adReadAll, &str);
++    ok(hr == MAKE_ADO_HRESULT(adErrIllegalOperation), "got %08lx\n", hr);
+ 
+-    str = SysAllocString( L"test" );
+-    hr = _Stream_WriteText( stream, str, adWriteChar );
+-    ok( hr == MAKE_ADO_HRESULT( adErrIllegalOperation ), "got %08lx\n", hr );
+-    SysFreeString( str );
++    str = SysAllocString(L"test");
++    hr = _Stream_WriteText(stream, str, adWriteChar);
++    ok(hr == MAKE_ADO_HRESULT(adErrIllegalOperation), "got %08lx\n", hr);
++    SysFreeString(str);
+ 
+-    VariantInit( &val );
+-    hr = _Stream_Read( stream, 1, &val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( V_VT( &val ) == VT_NULL, "got %u\n", V_VT( &val ) );
++    VariantInit(&val);
++    hr = _Stream_Read(stream, 1, &val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(V_VT(&val) == VT_NULL, "got %u\n", V_VT(&val));
+ 
+-    VariantInit( &val );
+-    hr = _Stream_Write( stream, val );
+-    ok( hr == MAKE_ADO_HRESULT( adErrInvalidArgument ), "got %08lx\n", hr );
++    VariantInit(&val);
++    hr = _Stream_Write(stream, val);
++    ok(hr == MAKE_ADO_HRESULT(adErrInvalidArgument), "got %08lx\n", hr);
+ 
+-    hr = str_to_byte_array( "data", &val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    hr = _Stream_Write( stream, val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    VariantClear( &val );
++    hr = str_to_byte_array("data", &val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    hr = _Stream_Write(stream, val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    VariantClear(&val);
+ 
+     pos = -1;
+-    hr = _Stream_get_Position( stream, &pos );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( pos == 4, "got %Id\n", pos );
++    hr = _Stream_get_Position(stream, &pos);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(pos == 4, "got %Id\n", pos);
+ 
+-    hr = _Stream_put_Position( stream, 0 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Stream_put_Position(stream, 0);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    VariantInit( &val );
+-    hr = _Stream_Read( stream, adReadAll, &val );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( V_VT( &val ) == (VT_ARRAY | VT_UI1), "got %04x\n", V_VT( &val ) );
+-    VariantClear( &val );
++    VariantInit(&val);
++    hr = _Stream_Read(stream, adReadAll, &val);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(V_VT(&val) == (VT_ARRAY | VT_UI1), "got %04x\n", V_VT(&val));
++    VariantClear(&val);
+ 
+     pos = -1;
+-    hr = _Stream_get_Position( stream, &pos );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( pos == 4, "got %Id\n", pos );
++    hr = _Stream_get_Position(stream, &pos);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(pos == 4, "got %Id\n", pos);
+ 
+-    refs = _Stream_Release( stream );
+-    ok( !refs, "got %ld\n", refs );
++    refs = _Stream_Release(stream);
++    ok(!refs, "got %ld\n", refs);
+ }
+ 
+ static void test_Connection(void)
+ {
+     HRESULT hr;
+-    _Connection *connection;
+-    IRunnableObject *runtime;
+-    ISupportErrorInfo *errorinfo;
+-    IConnectionPointContainer *pointcontainer;
+-    ADOConnectionConstruction15 *construct;
++    _Connection* connection;
++    IRunnableObject* runtime;
++    ISupportErrorInfo* errorinfo;
++    IConnectionPointContainer* pointcontainer;
++    ADOConnectionConstruction15* construct;
+     LONG state, timeout;
+     BSTR str, str2, str3;
+     ConnectModeEnum mode;
+     CursorLocationEnum location;
+ 
+     hr = CoCreateInstance(&CLSID_Connection, NULL, CLSCTX_INPROC_SERVER, &IID__Connection, (void**)&connection);
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     hr = _Connection_QueryInterface(connection, &IID_IRunnableObject, (void**)&runtime);
+     ok(hr == E_NOINTERFACE, "Unexpected IRunnableObject interface\n");
+@@ -1202,11 +1202,11 @@ static void test_Connection(void)
+     if (hr == S_OK)
+         ADOConnectionConstruction15_Release(construct);
+ 
+-if (0)   /* Crashes on windows */
+-{
+-    hr = _Connection_get_State(connection, NULL);
+-    ok(hr == E_INVALIDARG, "Unexpected hr 0x%08lx\n", hr);
+-}
++    if (0)   /* Crashes on windows */
++    {
++        hr = _Connection_get_State(connection, NULL);
++        ok(hr == E_INVALIDARG, "Unexpected hr 0x%08lx\n", hr);
++    }
+ 
+     state = -1;
+     hr = _Connection_get_State(connection, &state);
+@@ -1305,11 +1305,11 @@ if (0)   /* Crashes on windows */
+     todo_wine ok(!wcscmp(str3, L"MSDASQL.1"), "wrong string %s\n", wine_dbgstr_w(str3));
+     SysFreeString(str3);
+ 
+-if (0) /* Crashes on windows */
+-{
+-    hr = _Connection_get_ConnectionString(connection, NULL);
+-    ok(hr == E_POINTER, "Failed, hr 0x%08lx\n", hr);
+-}
++    if (0) /* Crashes on windows */
++    {
++        hr = _Connection_get_ConnectionString(connection, NULL);
++        ok(hr == E_POINTER, "Failed, hr 0x%08lx\n", hr);
++    }
+ 
+     str2 = NULL;
+     hr = _Connection_get_ConnectionString(connection, &str2);
+@@ -1355,113 +1355,113 @@ if (0) /* Crashes on windows */
+ static void test_Command(void)
+ {
+     HRESULT hr;
+-    _Command *command;
+-    _ADO *ado;
+-    Command15 *command15;
+-    Command25 *command25;
++    _Command* command;
++    _ADO* ado;
++    Command15* command15;
++    Command25* command25;
+     CommandTypeEnum cmd_type = adCmdUnspecified;
+     BSTR cmd_text = (BSTR)"test";
+-    _Connection *connection;
+-    ADOCommandConstruction *adocommand;
+-    Parameters *parameters, *parameters2;
+-    _Parameter *parameter = NULL;
+-    IDispatch *disp;
++    _Connection* connection;
++    ADOCommandConstruction* adocommand;
++    Parameters* parameters, * parameters2;
++    _Parameter* parameter = NULL;
++    IDispatch* disp;
+     BSTR str;
+     VARIANT value;
+ 
+-    hr = CoCreateInstance( &CLSID_Command, NULL, CLSCTX_INPROC_SERVER, &IID__Command, (void **)&command );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = CoCreateInstance(&CLSID_Command, NULL, CLSCTX_INPROC_SERVER, &IID__Command, (void**)&command);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    hr = _Command_QueryInterface( command, &IID__ADO, (void **)&ado );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    _ADO_Release( ado );
++    hr = _Command_QueryInterface(command, &IID__ADO, (void**)&ado);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    _ADO_Release(ado);
+ 
+-    hr = _Command_QueryInterface( command, &IID_Command15, (void **)&command15 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    Command15_Release( command15 );
++    hr = _Command_QueryInterface(command, &IID_Command15, (void**)&command15);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    Command15_Release(command15);
+ 
+-    hr = _Command_QueryInterface( command, &IID_Command25, (void **)&command25 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    Command25_Release( command25 );
++    hr = _Command_QueryInterface(command, &IID_Command25, (void**)&command25);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    Command25_Release(command25);
+ 
+-    hr = _Command_QueryInterface( command, &IID_ADOCommandConstruction, (void **)&adocommand );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ADOCommandConstruction_Release( adocommand );
++    hr = _Command_QueryInterface(command, &IID_ADOCommandConstruction, (void**)&adocommand);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ADOCommandConstruction_Release(adocommand);
+ 
+-    hr = _Command_QueryInterface( command, &IID_Parameters, (void **)&parameters );
+-    ok( hr == E_NOINTERFACE, "got %08lx\n", hr );
++    hr = _Command_QueryInterface(command, &IID_Parameters, (void**)&parameters);
++    ok(hr == E_NOINTERFACE, "got %08lx\n", hr);
+ 
+-    hr = _Command_get_CommandType( command, &cmd_type );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( cmd_type == adCmdUnknown, "got %08x\n", cmd_type );
++    hr = _Command_get_CommandType(command, &cmd_type);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(cmd_type == adCmdUnknown, "got %08x\n", cmd_type);
+ 
+-    _Command_put_CommandType( command, adCmdText );
+-    hr = _Command_get_CommandType( command, &cmd_type );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( cmd_type == adCmdText, "got %08x\n", cmd_type );
++    _Command_put_CommandType(command, adCmdText);
++    hr = _Command_get_CommandType(command, &cmd_type);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(cmd_type == adCmdText, "got %08x\n", cmd_type);
+ 
+-    hr = _Command_put_CommandType( command, 0xdeadbeef );
+-    ok( hr == MAKE_ADO_HRESULT( adErrInvalidArgument ), "got %08lx\n", hr );
++    hr = _Command_put_CommandType(command, 0xdeadbeef);
++    ok(hr == MAKE_ADO_HRESULT(adErrInvalidArgument), "got %08lx\n", hr);
+ 
+-    hr = _Command_get_CommandText( command, &cmd_text );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !cmd_text, "got %s\n", wine_dbgstr_w( cmd_text ));
++    hr = _Command_get_CommandText(command, &cmd_text);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!cmd_text, "got %s\n", wine_dbgstr_w(cmd_text));
+ 
+-    hr = _Command_put_CommandText( command, NULL );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Command_put_CommandText(command, NULL);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+-    cmd_text = SysAllocString( L"" );
+-    hr = _Command_put_CommandText( command, cmd_text );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    SysFreeString( cmd_text );
++    cmd_text = SysAllocString(L"");
++    hr = _Command_put_CommandText(command, cmd_text);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    SysFreeString(cmd_text);
+ 
+-    hr = _Command_get_CommandText( command,  &cmd_text );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( cmd_text && !*cmd_text, "got %p\n", cmd_text );
++    hr = _Command_get_CommandText(command, &cmd_text);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(cmd_text && !*cmd_text, "got %p\n", cmd_text);
+ 
+-    cmd_text = SysAllocString( L"test" );
+-    hr = _Command_put_CommandText( command, cmd_text );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    SysFreeString( cmd_text );
++    cmd_text = SysAllocString(L"test");
++    hr = _Command_put_CommandText(command, cmd_text);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    SysFreeString(cmd_text);
+ 
+-    hr = _Command_get_CommandText( command,  &cmd_text );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( !wcscmp( L"test", cmd_text ), "got %p\n", wine_dbgstr_w( cmd_text ) );
++    hr = _Command_get_CommandText(command, &cmd_text);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(!wcscmp(L"test", cmd_text), "got %p\n", wine_dbgstr_w(cmd_text));
+ 
+     connection = (_Connection*)0xdeadbeef;
+-    hr = _Command_get_ActiveConnection( command,  &connection );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( connection == NULL, "got %p\n", connection );
++    hr = _Command_get_ActiveConnection(command, &connection);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(connection == NULL, "got %p\n", connection);
+ 
+-    hr = _Command_putref_ActiveConnection( command,  NULL );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Command_putref_ActiveConnection(command, NULL);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     VariantInit(&value);
+     str = SysAllocString(L"_");
+-    hr = _Command_CreateParameter(command, str, adInteger, adParamInput, 0, value, &parameter );
++    hr = _Command_CreateParameter(command, str, adInteger, adParamInput, 0, value, &parameter);
+     SysFreeString(str);
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( parameter != NULL, "Invalid pointer\n");
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(parameter != NULL, "Invalid pointer\n");
+ 
+-    hr = _Command_get_Parameters( command,  &parameters );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = _Command_get_Parameters(command, &parameters);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     hr = _Parameter_QueryInterface(parameter, &IID_IDispatch, (void**)&disp);
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     hr = Parameters_Append(parameters, disp);
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     IDispatch_Release(disp);
+     _Parameter_Release(parameter);
+ 
+-    hr = _Command_get_Parameters( command,  &parameters2 );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( parameters == parameters2, "got %08lx\n", hr );
++    hr = _Command_get_Parameters(command, &parameters2);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(parameters == parameters2, "got %08lx\n", hr);
+     Parameters_Release(parameters);
+     Parameters_Release(parameters2);
+ 
+-    ok( !_Command_Release( command ), "_Command not released\n" );
++    ok(!_Command_Release(command), "_Command not released\n");
+ }
+ 
+ struct conn_event {
+@@ -1469,85 +1469,85 @@ struct conn_event {
+     LONG refs;
+ };
+ 
+-static HRESULT WINAPI conneventvt_QueryInterface( ConnectionEventsVt *iface, REFIID riid, void **obj )
++static HRESULT WINAPI conneventvt_QueryInterface(ConnectionEventsVt* iface, REFIID riid, void** obj)
+ {
+-    struct conn_event *conn_event = CONTAINING_RECORD( iface, struct conn_event, conn_event_sink );
++    struct conn_event* conn_event = CONTAINING_RECORD(iface, struct conn_event, conn_event_sink);
+ 
+-    if (IsEqualGUID( &IID_ConnectionEventsVt, riid ))
++    if (IsEqualGUID(&IID_ConnectionEventsVt, riid))
+     {
+-        InterlockedIncrement( &conn_event->refs );
++        InterlockedIncrement(&conn_event->refs);
+         *obj = iface;
+         return S_OK;
+     }
+ 
+-    ok( 0, "unexpected call\n" );
++    ok(0, "unexpected call\n");
+     return E_NOINTERFACE;
+ }
+ 
+-static ULONG WINAPI conneventvt_AddRef( ConnectionEventsVt *iface )
++static ULONG WINAPI conneventvt_AddRef(ConnectionEventsVt* iface)
+ {
+-    struct conn_event *conn_event = CONTAINING_RECORD( iface, struct conn_event, conn_event_sink );
+-    return InterlockedIncrement( &conn_event->refs );
++    struct conn_event* conn_event = CONTAINING_RECORD(iface, struct conn_event, conn_event_sink);
++    return InterlockedIncrement(&conn_event->refs);
+ }
+ 
+-static ULONG WINAPI conneventvt_Release( ConnectionEventsVt *iface )
++static ULONG WINAPI conneventvt_Release(ConnectionEventsVt* iface)
+ {
+-    struct conn_event *conn_event = CONTAINING_RECORD( iface, struct conn_event, conn_event_sink );
+-    return InterlockedDecrement( &conn_event->refs );
++    struct conn_event* conn_event = CONTAINING_RECORD(iface, struct conn_event, conn_event_sink);
++    return InterlockedDecrement(&conn_event->refs);
+ }
+ 
+-static HRESULT WINAPI conneventvt_InfoMessage( ConnectionEventsVt *iface, Error *error,
+-        EventStatusEnum *status, _Connection *Connection )
++static HRESULT WINAPI conneventvt_InfoMessage(ConnectionEventsVt* iface, Error* error,
++    EventStatusEnum* status, _Connection* Connection)
+ {
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI conneventvt_BeginTransComplete( ConnectionEventsVt *iface, LONG TransactionLevel,
+-        Error *error, EventStatusEnum *status, _Connection *connection )
++static HRESULT WINAPI conneventvt_BeginTransComplete(ConnectionEventsVt* iface, LONG TransactionLevel,
++    Error* error, EventStatusEnum* status, _Connection* connection)
+ {
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI conneventvt_CommitTransComplete( ConnectionEventsVt *iface, Error *error,
+-        EventStatusEnum *status, _Connection *connection )
++static HRESULT WINAPI conneventvt_CommitTransComplete(ConnectionEventsVt* iface, Error* error,
++    EventStatusEnum* status, _Connection* connection)
+ {
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI conneventvt_RollbackTransComplete( ConnectionEventsVt *iface, Error *error,
+-        EventStatusEnum *status, _Connection *connection )
++static HRESULT WINAPI conneventvt_RollbackTransComplete(ConnectionEventsVt* iface, Error* error,
++    EventStatusEnum* status, _Connection* connection)
+ {
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI conneventvt_WillExecute( ConnectionEventsVt *iface, BSTR *source,
+-        CursorTypeEnum *cursor_type, LockTypeEnum *lock_type, LONG *options, EventStatusEnum *status,
+-        _Command *command, _Recordset *record_set, _Connection *connection )
++static HRESULT WINAPI conneventvt_WillExecute(ConnectionEventsVt* iface, BSTR* source,
++    CursorTypeEnum* cursor_type, LockTypeEnum* lock_type, LONG* options, EventStatusEnum* status,
++    _Command* command, _Recordset* record_set, _Connection* connection)
+ {
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI conneventvt_ExecuteComplete( ConnectionEventsVt *iface, LONG records_affected,
+-        Error *error, EventStatusEnum *status, _Command *command, _Recordset *record_set,
+-        _Connection *connection )
++static HRESULT WINAPI conneventvt_ExecuteComplete(ConnectionEventsVt* iface, LONG records_affected,
++    Error* error, EventStatusEnum* status, _Command* command, _Recordset* record_set,
++    _Connection* connection)
+ {
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI conneventvt_WillConnect( ConnectionEventsVt *iface, BSTR *string, BSTR *userid,
+-        BSTR *password, LONG *options, EventStatusEnum *status, _Connection *connection )
++static HRESULT WINAPI conneventvt_WillConnect(ConnectionEventsVt* iface, BSTR* string, BSTR* userid,
++    BSTR* password, LONG* options, EventStatusEnum* status, _Connection* connection)
+ {
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI conneventvt_ConnectComplete( ConnectionEventsVt *iface, Error *error,
+-        EventStatusEnum *status, _Connection *connection )
++static HRESULT WINAPI conneventvt_ConnectComplete(ConnectionEventsVt* iface, Error* error,
++    EventStatusEnum* status, _Connection* connection)
+ {
+     return E_NOTIMPL;
+ }
+ 
+-static HRESULT WINAPI conneventvt_Disconnect( ConnectionEventsVt *iface, EventStatusEnum *status,
+-        _Connection *connection )
++static HRESULT WINAPI conneventvt_Disconnect(ConnectionEventsVt* iface, EventStatusEnum* status,
++    _Connection* connection)
+ {
+     return E_NOTIMPL;
+ }
+@@ -1567,9 +1567,9 @@ static const ConnectionEventsVtVtbl conneventvt_vtbl = {
+     conneventvt_Disconnect
+ };
+ 
+-static HRESULT WINAPI supporterror_QueryInterface( ISupportErrorInfo *iface, REFIID riid, void **obj )
++static HRESULT WINAPI supporterror_QueryInterface(ISupportErrorInfo* iface, REFIID riid, void** obj)
+ {
+-    if (IsEqualGUID( &IID_ISupportErrorInfo, riid ))
++    if (IsEqualGUID(&IID_ISupportErrorInfo, riid))
+     {
+         *obj = iface;
+         return S_OK;
+@@ -1578,17 +1578,17 @@ static HRESULT WINAPI supporterror_QueryInterface( ISupportErrorInfo *iface, REF
+     return E_NOINTERFACE;
+ }
+ 
+-static ULONG WINAPI supporterror_AddRef( ISupportErrorInfo *iface )
++static ULONG WINAPI supporterror_AddRef(ISupportErrorInfo* iface)
+ {
+     return 2;
+ }
+ 
+-static ULONG WINAPI supporterror_Release( ISupportErrorInfo *iface )
++static ULONG WINAPI supporterror_Release(ISupportErrorInfo* iface)
+ {
+     return 1;
+ }
+ 
+-static HRESULT WINAPI supporterror_InterfaceSupportsErrorInfo( ISupportErrorInfo *iface, REFIID riid )
++static HRESULT WINAPI supporterror_InterfaceSupportsErrorInfo(ISupportErrorInfo* iface, REFIID riid)
+ {
+     return E_NOTIMPL;
+ }
+@@ -1606,78 +1606,78 @@ static void test_ConnectionPoint(void)
+     HRESULT hr;
+     ULONG refs;
+     DWORD cookie;
+-    IConnectionPoint *point;
+-    IConnectionPointContainer *pointcontainer;
++    IConnectionPoint* point;
++    IConnectionPointContainer* pointcontainer;
+     struct conn_event conn_event = { { &conneventvt_vtbl }, 0 };
+     ISupportErrorInfo support_err_sink = { &support_error_vtbl };
+ 
+-    hr = CoCreateInstance( &CLSID_Connection, NULL, CLSCTX_INPROC_SERVER,
+-            &IID_IConnectionPointContainer, (void**)&pointcontainer );
++    hr = CoCreateInstance(&CLSID_Connection, NULL, CLSCTX_INPROC_SERVER,
++        &IID_IConnectionPointContainer, (void**)&pointcontainer);
+ 
+-    hr = IConnectionPointContainer_FindConnectionPoint( pointcontainer, &DIID_ConnectionEvents, NULL );
+-    ok( hr == E_POINTER, "got %08lx\n", hr );
++    hr = IConnectionPointContainer_FindConnectionPoint(pointcontainer, &DIID_ConnectionEvents, NULL);
++    ok(hr == E_POINTER, "got %08lx\n", hr);
+ 
+-    hr = IConnectionPointContainer_FindConnectionPoint( pointcontainer, &DIID_RecordsetEvents, &point );
+-    ok( hr == CONNECT_E_NOCONNECTION, "got %08lx\n", hr );
++    hr = IConnectionPointContainer_FindConnectionPoint(pointcontainer, &DIID_RecordsetEvents, &point);
++    ok(hr == CONNECT_E_NOCONNECTION, "got %08lx\n", hr);
+ 
+-    hr = IConnectionPointContainer_FindConnectionPoint( pointcontainer, &DIID_ConnectionEvents, &point );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = IConnectionPointContainer_FindConnectionPoint(pointcontainer, &DIID_ConnectionEvents, &point);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     /* nothing advised yet */
+-    hr = IConnectionPoint_Unadvise( point, 3 );
+-    ok( hr == E_FAIL, "got %08lx\n", hr );
++    hr = IConnectionPoint_Unadvise(point, 3);
++    ok(hr == E_FAIL, "got %08lx\n", hr);
+ 
+-    hr = IConnectionPoint_Advise( point, NULL, NULL );
+-    ok( hr == E_FAIL, "got %08lx\n", hr );
++    hr = IConnectionPoint_Advise(point, NULL, NULL);
++    ok(hr == E_FAIL, "got %08lx\n", hr);
+ 
+-    hr = IConnectionPoint_Advise( point, (void*)&conn_event.conn_event_sink, NULL );
+-    ok( hr == E_FAIL, "got %08lx\n", hr );
++    hr = IConnectionPoint_Advise(point, (void*)&conn_event.conn_event_sink, NULL);
++    ok(hr == E_FAIL, "got %08lx\n", hr);
+ 
+     cookie = 0xdeadbeef;
+-    hr = IConnectionPoint_Advise( point, NULL, &cookie );
+-    ok( hr == E_FAIL, "got %08lx\n", hr );
+-    ok( cookie == 0xdeadbeef, "got %08lx\n", cookie );
++    hr = IConnectionPoint_Advise(point, NULL, &cookie);
++    ok(hr == E_FAIL, "got %08lx\n", hr);
++    ok(cookie == 0xdeadbeef, "got %08lx\n", cookie);
+ 
+     /* unsupported sink */
+     cookie = 0xdeadbeef;
+-    hr = IConnectionPoint_Advise( point, (void*)&support_err_sink, &cookie );
+-    ok( hr == E_FAIL, "got %08lx\n", hr );
+-    ok( !cookie, "got %08lx\n", cookie );
++    hr = IConnectionPoint_Advise(point, (void*)&support_err_sink, &cookie);
++    ok(hr == E_FAIL, "got %08lx\n", hr);
++    ok(!cookie, "got %08lx\n", cookie);
+ 
+     cookie = 0;
+-    hr = IConnectionPoint_Advise( point, (void*)&conn_event.conn_event_sink, &cookie );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( cookie, "got %08lx\n", cookie );
++    hr = IConnectionPoint_Advise(point, (void*)&conn_event.conn_event_sink, &cookie);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(cookie, "got %08lx\n", cookie);
+ 
+     /* invalid cookie */
+-    hr = IConnectionPoint_Unadvise( point, 0 );
+-    ok( hr == E_FAIL, "got %08lx\n", hr );
++    hr = IConnectionPoint_Unadvise(point, 0);
++    ok(hr == E_FAIL, "got %08lx\n", hr);
+ 
+     /* wrong cookie */
+-    hr = IConnectionPoint_Unadvise( point, cookie + 1 );
+-    ok( hr == E_FAIL, "got %08lx\n", hr );
++    hr = IConnectionPoint_Unadvise(point, cookie + 1);
++    ok(hr == E_FAIL, "got %08lx\n", hr);
+ 
+-    hr = IConnectionPoint_Unadvise( point, cookie );
+-    ok( hr == S_OK, "got %08lx\n", hr );
++    hr = IConnectionPoint_Unadvise(point, cookie);
++    ok(hr == S_OK, "got %08lx\n", hr);
+ 
+     /* sinks are released when the connection is destroyed */
+     cookie = 0;
+-    hr = IConnectionPoint_Advise( point, (void*)&conn_event.conn_event_sink, &cookie );
+-    ok( hr == S_OK, "got %08lx\n", hr );
+-    ok( cookie, "got %08lx\n", cookie );
+-    ok( conn_event.refs == 1, "got %ld\n", conn_event.refs );
++    hr = IConnectionPoint_Advise(point, (void*)&conn_event.conn_event_sink, &cookie);
++    ok(hr == S_OK, "got %08lx\n", hr);
++    ok(cookie, "got %08lx\n", cookie);
++    ok(conn_event.refs == 1, "got %ld\n", conn_event.refs);
+ 
+-    refs = IConnectionPoint_Release( point );
+-    ok( refs == 1, "got %lu", refs );
++    refs = IConnectionPoint_Release(point);
++    ok(refs == 1, "got %lu", refs);
+ 
+-    ok( !IConnectionPointContainer_Release( pointcontainer ), "IConnectionPointContainer not released\n" );
++    ok(!IConnectionPointContainer_Release(pointcontainer), "IConnectionPointContainer not released\n");
+ 
+-    ok( !conn_event.refs, "got %ld\n", conn_event.refs );
++    ok(!conn_event.refs, "got %ld\n", conn_event.refs);
+ }
+ 
+ START_TEST(msado15)
+ {
+-    CoInitialize( NULL );
++    CoInitialize(NULL);
+     test_Connection();
+     test_ADORecordsetConstruction();
+     test_ConnectionPoint();
+diff --git a/dlls/win32u/sysparams.c b/dlls/win32u/sysparams.c
+index d19d2896..9e8f07cd 100755
+--- a/dlls/win32u/sysparams.c
++++ b/dlls/win32u/sysparams.c
+@@ -1989,6 +1989,7 @@ static void monitor_get_info( struct monitor *monitor, MONITORINFO *info, UINT d
+ {
+     info->rcMonitor = monitor_get_rect( monitor, dpi, MDT_DEFAULT );
+     info->rcWork = map_monitor_rect( monitor, monitor->rc_work, 0, MDT_RAW_DPI, dpi, MDT_DEFAULT );
++    intersect_rect(&info->rcWork, &info->rcWork, &info->rcMonitor);
+     info->dwFlags = is_monitor_primary( monitor ) ? MONITORINFOF_PRIMARY : 0;
+ 
+     if (info->cbSize >= sizeof(MONITORINFOEXW))
+diff --git a/dlls/winebus.sys/bus_udev.c b/dlls/winebus.sys/bus_udev.c
+index e35cd9d3..48cd3abc 100755
+--- a/dlls/winebus.sys/bus_udev.c
++++ b/dlls/winebus.sys/bus_udev.c
+@@ -1326,6 +1326,10 @@ static void udev_add_device(struct udev_device *dev, int fd)
+         bus_event_queue_device_created(&event_queue, &impl->unix_device, &desc);
+     }
+ #endif
++    else
++    {
++        close(fd);
++    }
+ }
+ 
+ #ifdef HAVE_SYS_INOTIFY_H
+diff --git a/dlls/winegstreamer/Makefile.in b/dlls/winegstreamer/Makefile.in
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/aac_decoder.c b/dlls/winegstreamer/aac_decoder.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/color_convert.c b/dlls/winegstreamer/color_convert.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/gst_guids.h b/dlls/winegstreamer/gst_guids.h
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/gst_private.h b/dlls/winegstreamer/gst_private.h
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/main.c b/dlls/winegstreamer/main.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/media_sink.c b/dlls/winegstreamer/media_sink.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/media_source.c b/dlls/winegstreamer/media_source.c
+old mode 100755
+new mode 100644
+index ab842b3e..05166d78
+--- a/dlls/winegstreamer/media_source.c
++++ b/dlls/winegstreamer/media_source.c
+@@ -174,15 +174,12 @@ struct media_source
+     IMFGetService IMFGetService_iface;
+     IMFRateSupport IMFRateSupport_iface;
+     IMFRateControl IMFRateControl_iface;
+-    IMFMediaShutdownNotify IMFMediaShutdownNotify_iface;
+     IMFAsyncCallback async_commands_callback;
+     LONG ref;
+     DWORD async_commands_queue;
+     IMFMediaEventQueue *event_queue;
+     IMFByteStream *byte_stream;
+ 
+-    IMFAsyncResult *shutdown_result;
+-
+     CRITICAL_SECTION cs;
+ 
+     UINT64 file_size;
+@@ -232,11 +229,6 @@ static inline struct media_source *impl_from_IMFRateControl(IMFRateControl *ifac
+     return CONTAINING_RECORD(iface, struct media_source, IMFRateControl_iface);
+ }
+ 
+-static inline struct media_source *impl_from_IMFMediaShutdownNotify(IMFMediaShutdownNotify *iface)
+-{
+-    return CONTAINING_RECORD(iface, struct media_source, IMFMediaShutdownNotify_iface);
+-}
+-
+ static inline struct media_source *impl_from_async_commands_callback_IMFAsyncCallback(IMFAsyncCallback *iface)
+ {
+     return CONTAINING_RECORD(iface, struct media_source, async_commands_callback);
+@@ -791,6 +783,20 @@ static HRESULT media_stream_send_eos(struct media_source *source, struct media_s
+     return S_OK;
+ }
+ 
++static bool stream_get_buffer(struct media_stream *stream, struct wg_parser_buffer *buffer)
++{
++    struct media_source *source = impl_from_IMFMediaSource(stream->media_source);
++    wg_parser_stream_t wg_stream = stream->wg_stream;
++    wg_parser_t wg_parser = source->wg_parser;
++    bool ret;
++
++    LeaveCriticalSection(&source->cs);
++    ret = wg_parser_stream_get_buffer(wg_parser, wg_stream, buffer);
++    EnterCriticalSection(&source->cs);
++
++    return ret;
++}
++
+ static HRESULT wait_on_sample(struct media_stream *stream, IUnknown *token)
+ {
+     struct media_source *source = impl_from_IMFMediaSource(stream->media_source);
+@@ -798,13 +804,16 @@ static HRESULT wait_on_sample(struct media_stream *stream, IUnknown *token)
+ 
+     TRACE("%p, %p\n", stream, token);
+ 
+-    while (wg_parser_stream_get_buffer(source->wg_parser, stream->wg_stream, &buffer))
++    while (stream_get_buffer(stream, &buffer))
+     {
+         HRESULT hr = media_stream_send_sample(stream, &buffer, token);
+         if (hr != S_FALSE)
+             return hr;
+     }
+ 
++    if (source->state == SOURCE_SHUTDOWN)
++        return S_OK;
++
+     return media_stream_send_eos(source, stream);
+ }
+ 
+@@ -1323,76 +1332,6 @@ static const IMFRateControlVtbl media_source_rate_control_vtbl =
+     media_source_rate_control_GetRate,
+ };
+ 
+-static void media_source_release_shutdown_callback(struct media_source *source)
+-{
+-    if (source->shutdown_result)
+-        IMFAsyncResult_Release(source->shutdown_result);
+-    source->shutdown_result = NULL;
+-}
+-
+-static HRESULT WINAPI media_source_shutdown_notify_QueryInterface(IMFMediaShutdownNotify *iface, REFIID riid, void **obj)
+-{
+-    if (IsEqualIID(riid, &IID_IMFMediaShutdownNotify) ||
+-            IsEqualIID(riid, &IID_IUnknown))
+-    {
+-        *obj = iface;
+-        IUnknown_AddRef(iface);
+-        return S_OK;
+-    }
+-
+-    WARN("Unsupported %s.\n", debugstr_guid(riid));
+-    *obj = NULL;
+-    return E_NOINTERFACE;
+-}
+-
+-static ULONG WINAPI media_source_shutdown_notify_AddRef(IMFMediaShutdownNotify *iface)
+-{
+-    struct media_source *source = impl_from_IMFMediaShutdownNotify(iface);
+-    return IMFMediaSource_AddRef(&source->IMFMediaSource_iface);
+-}
+-
+-static ULONG WINAPI media_source_shutdown_notify_Release(IMFMediaShutdownNotify *iface)
+-{
+-    struct media_source *source = impl_from_IMFMediaShutdownNotify(iface);
+-    return IMFMediaSource_Release(&source->IMFMediaSource_iface);
+-}
+-
+-static HRESULT WINAPI media_source_shutdown_notify_set_notification_callback(IMFMediaShutdownNotify *iface,
+-        IMFAsyncCallback *callback, IUnknown *state)
+-{
+-    struct media_source *source = impl_from_IMFMediaShutdownNotify(iface);
+-    IMFAsyncResult *result = NULL;
+-    HRESULT hr = S_OK;
+-
+-    EnterCriticalSection(&source->cs);
+-
+-    if (source->state == SOURCE_SHUTDOWN)
+-        hr = MF_E_SHUTDOWN;
+-    else
+-    {
+-        if (callback && FAILED(hr = MFCreateAsyncResult(NULL, callback, state, &result)))
+-        {
+-            LeaveCriticalSection(&source->cs);
+-            return hr;
+-        }
+-
+-        media_source_release_shutdown_callback(source);
+-        source->shutdown_result = result;
+-    }
+-
+-    LeaveCriticalSection(&source->cs);
+-
+-    return hr;
+-}
+-
+-static const IMFMediaShutdownNotifyVtbl media_source_shutdown_notify_vtbl =
+-{
+-    media_source_shutdown_notify_QueryInterface,
+-    media_source_shutdown_notify_AddRef,
+-    media_source_shutdown_notify_Release,
+-    media_source_shutdown_notify_set_notification_callback,
+-};
+-
+ static HRESULT WINAPI media_source_QueryInterface(IMFMediaSource *iface, REFIID riid, void **out)
+ {
+     struct media_source *source = impl_from_IMFMediaSource(iface);
+@@ -1409,10 +1348,6 @@ static HRESULT WINAPI media_source_QueryInterface(IMFMediaSource *iface, REFIID
+     {
+         *out = &source->IMFGetService_iface;
+     }
+-    else if (IsEqualIID(riid, &IID_IMFMediaShutdownNotify))
+-    {
+-        *out = &source->IMFMediaShutdownNotify_iface;
+-    }
+     else
+     {
+         FIXME("%s, %p.\n", debugstr_guid(riid), out);
+@@ -1443,7 +1378,6 @@ static ULONG WINAPI media_source_Release(IMFMediaSource *iface)
+ 
+     if (!ref)
+     {
+-        media_source_release_shutdown_callback(source);
+         IMFMediaSource_Shutdown(iface);
+         IMFMediaEventQueue_Release(source->event_queue);
+         IMFByteStream_Release(source->byte_stream);
+@@ -1629,7 +1563,6 @@ static HRESULT WINAPI media_source_Pause(IMFMediaSource *iface)
+ static HRESULT WINAPI media_source_Shutdown(IMFMediaSource *iface)
+ {
+     struct media_source *source = impl_from_IMFMediaSource(iface);
+-    HRESULT hr;
+ 
+     TRACE("%p.\n", iface);
+ 
+@@ -1649,6 +1582,7 @@ static HRESULT WINAPI media_source_Shutdown(IMFMediaSource *iface)
+     WaitForSingleObject(source->read_thread, INFINITE);
+     CloseHandle(source->read_thread);
+ 
++    IMFMediaEventQueue_QueueEventParamVar(source->event_queue, MEError, &GUID_NULL, MF_E_SHUTDOWN, NULL);
+     IMFMediaEventQueue_Shutdown(source->event_queue);
+     IMFByteStream_Close(source->byte_stream);
+ 
+@@ -1656,19 +1590,13 @@ static HRESULT WINAPI media_source_Shutdown(IMFMediaSource *iface)
+     {
+         struct media_stream *stream = source->streams[source->stream_count];
+         IMFStreamDescriptor_Release(source->descriptors[source->stream_count]);
++        IMFMediaEventQueue_QueueEventParamVar(stream->event_queue, MEError, &GUID_NULL, MF_E_SHUTDOWN, NULL);
+         IMFMediaEventQueue_Shutdown(stream->event_queue);
+         IMFMediaStream_Release(&stream->IMFMediaStream_iface);
+     }
+     free(source->descriptors);
+     free(source->streams);
+ 
+-    if (source->shutdown_result)
+-    {
+-        if (FAILED(hr = MFPutWorkItemEx(MFASYNC_CALLBACK_QUEUE_STANDARD, source->shutdown_result)))
+-            WARN("Failed to put shutdown notification, hr %#lx.\n", hr);
+-        media_source_release_shutdown_callback(source);
+-    }
+-
+     LeaveCriticalSection(&source->cs);
+ 
+     MFUnlockWorkQueue(source->async_commands_queue);
+@@ -1727,7 +1655,6 @@ static HRESULT media_source_create(struct object_context *context, IMFMediaSourc
+     object->IMFGetService_iface.lpVtbl = &media_source_get_service_vtbl;
+     object->IMFRateSupport_iface.lpVtbl = &media_source_rate_support_vtbl;
+     object->IMFRateControl_iface.lpVtbl = &media_source_rate_control_vtbl;
+-    object->IMFMediaShutdownNotify_iface.lpVtbl = &media_source_shutdown_notify_vtbl;
+     object->async_commands_callback.lpVtbl = &source_async_commands_callback_vtbl;
+     object->ref = 1;
+     object->byte_stream = context->stream;
+diff --git a/dlls/winegstreamer/mfplat.c b/dlls/winegstreamer/mfplat.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/quartz_parser.c b/dlls/winegstreamer/quartz_parser.c
+old mode 100755
+new mode 100644
+index 67aaaa3e..abfe4763
+--- a/dlls/winegstreamer/quartz_parser.c
++++ b/dlls/winegstreamer/quartz_parser.c
+@@ -37,6 +37,7 @@
+ WINE_DEFAULT_DEBUG_CHANNEL(quartz);
+ 
+ static const GUID MEDIASUBTYPE_CVID = {mmioFOURCC('c','v','i','d'), 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71}};
++static const GUID MEDIASUBTYPE_IV50 = {mmioFOURCC('I','V','5','0'), 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71}};
+ static const GUID MEDIASUBTYPE_VC1S = {mmioFOURCC('V','C','1','S'), 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71}};
+ static const GUID MEDIASUBTYPE_MP3  = {WAVE_FORMAT_MPEGLAYER3, 0x0000, 0x0010, {0x80, 0x00, 0x00, 0xaa, 0x00, 0x38, 0x9b, 0x71}};
+ static const GUID MEDIASUBTYPE_WMV_Unknown = {0x7ce12ca9, 0xbfbf, 0x43d9, {0x9d, 0x00, 0x82, 0xb8, 0xed, 0x54, 0x31, 0x6b}};
+@@ -397,6 +398,10 @@ unsigned int wg_format_get_max_size(const struct wg_format *format)
+             /* Both ffmpeg's encoder and a Cinepak file seen in the wild report
+              * 24 bpp. ffmpeg sets biSizeImage as below; others may be smaller,
+              * but as long as every sample fits into our allocator, we're fine. */
++        case WG_MAJOR_TYPE_VIDEO_INDEO:
++            /* Similar situation, though we don't even have ffmpeg to comapre.
++             * Files from Close Combat 3 report 24 bpp, but a smaller
++             * biSizeImage. */
+             return format->u.video.width * format->u.video.height * 3;
+ 
+         case WG_MAJOR_TYPE_VIDEO_MPEG1:
+@@ -461,7 +466,6 @@ unsigned int wg_format_get_max_size(const struct wg_format *format)
+ 
+         case WG_MAJOR_TYPE_AUDIO_MPEG4:
+         case WG_MAJOR_TYPE_VIDEO_H264:
+-        case WG_MAJOR_TYPE_VIDEO_INDEO:
+             FIXME("Format %u not implemented!\n", format->major_type);
+             return 0;
+ 
+@@ -558,7 +562,10 @@ static bool amt_from_wg_format_video(AM_MEDIA_TYPE *mt, const struct wg_format *
+     uint32_t frame_time;
+ 
+     if (format->u.video.format == WG_VIDEO_FORMAT_UNKNOWN)
++    {
++        WARN("Unknown video format.\n");
+         return false;
++    }
+ 
+     if (!(video_format = CoTaskMemAlloc(sizeof(*video_format))))
+         return false;
+@@ -634,6 +641,43 @@ static bool amt_from_wg_format_video_cinepak(AM_MEDIA_TYPE *mt, const struct wg_
+     return true;
+ }
+ 
++static bool amt_from_wg_format_video_indeo(AM_MEDIA_TYPE *mt, const struct wg_format *format)
++{
++    VIDEOINFOHEADER *video_format;
++    uint32_t frame_time;
++
++    if (!(video_format = CoTaskMemAlloc(sizeof(*video_format))))
++        return false;
++
++    mt->majortype = MEDIATYPE_Video;
++    if (format->u.video.version == 5)
++    {
++        mt->subtype = MEDIASUBTYPE_IV50;
++    }
++    else
++    {
++        FIXME("Unhandled version %u.\n", format->u.video.version);
++        return false;
++    }
++    mt->lSampleSize = 1;
++    mt->formattype = FORMAT_VideoInfo;
++    mt->cbFormat = sizeof(*video_format);
++    mt->pbFormat = (BYTE *)video_format;
++
++    memset(video_format, 0, sizeof(*video_format));
++    if ((frame_time = MulDiv(10000000, format->u.video.fps_d, format->u.video.fps_n)) != -1)
++        video_format->AvgTimePerFrame = frame_time;
++    video_format->bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
++    video_format->bmiHeader.biWidth = format->u.video.width;
++    video_format->bmiHeader.biHeight = format->u.video.height;
++    video_format->bmiHeader.biPlanes = 1;
++    video_format->bmiHeader.biBitCount = 24;
++    video_format->bmiHeader.biCompression = mt->subtype.Data1;
++    video_format->bmiHeader.biSizeImage = wg_format_get_max_size(format);
++
++    return true;
++}
++
+ static bool amt_from_wg_format_video_wmv(AM_MEDIA_TYPE *mt, const struct wg_format *format, bool wm)
+ {
+     VIDEOINFOHEADER *video_format;
+@@ -732,7 +776,6 @@ bool amt_from_wg_format(AM_MEDIA_TYPE *mt, const struct wg_format *format, bool
+     {
+     case WG_MAJOR_TYPE_AUDIO_MPEG4:
+     case WG_MAJOR_TYPE_VIDEO_H264:
+-    case WG_MAJOR_TYPE_VIDEO_INDEO:
+         FIXME("Format %u not implemented!\n", format->major_type);
+         /* fallthrough */
+     case WG_MAJOR_TYPE_UNKNOWN:
+@@ -753,6 +796,9 @@ bool amt_from_wg_format(AM_MEDIA_TYPE *mt, const struct wg_format *format, bool
+     case WG_MAJOR_TYPE_VIDEO_CINEPAK:
+         return amt_from_wg_format_video_cinepak(mt, format);
+ 
++    case WG_MAJOR_TYPE_VIDEO_INDEO:
++        return amt_from_wg_format_video_indeo(mt, format);
++
+     case WG_MAJOR_TYPE_VIDEO_WMV:
+         return amt_from_wg_format_video_wmv(mt, format, wm);
+ 
+@@ -1008,6 +1054,32 @@ static bool amt_to_wg_format_video_cinepak(const AM_MEDIA_TYPE *mt, struct wg_fo
+     return true;
+ }
+ 
++static bool amt_to_wg_format_video_indeo(const AM_MEDIA_TYPE *mt, struct wg_format *format)
++{
++    const VIDEOINFOHEADER *video_format = (const VIDEOINFOHEADER *)mt->pbFormat;
++
++    if (!IsEqualGUID(&mt->formattype, &FORMAT_VideoInfo))
++    {
++        FIXME("Unknown format type %s.\n", debugstr_guid(&mt->formattype));
++        return false;
++    }
++    if (mt->cbFormat < sizeof(VIDEOINFOHEADER) || !mt->pbFormat)
++    {
++        ERR("Unexpected format size %lu.\n", mt->cbFormat);
++        return false;
++    }
++
++    format->major_type = WG_MAJOR_TYPE_VIDEO_CINEPAK;
++    if (IsEqualGUID(&mt->subtype, &MEDIASUBTYPE_IV50))
++        format->u.video.version = 5;
++    format->u.video.width = video_format->bmiHeader.biWidth;
++    format->u.video.height = video_format->bmiHeader.biHeight;
++    format->u.video.fps_n = 10000000;
++    format->u.video.fps_d = video_format->AvgTimePerFrame;
++
++    return true;
++}
++
+ static bool amt_to_wg_format_video_wmv(const AM_MEDIA_TYPE *mt, struct wg_format *format)
+ {
+     const VIDEOINFOHEADER *video_format = (const VIDEOINFOHEADER *)mt->pbFormat;
+@@ -1084,6 +1156,8 @@ bool amt_to_wg_format(const AM_MEDIA_TYPE *mt, struct wg_format *format)
+     {
+         if (IsEqualGUID(&mt->subtype, &MEDIASUBTYPE_CVID))
+             return amt_to_wg_format_video_cinepak(mt, format);
++        if (IsEqualGUID(&mt->subtype, &MEDIASUBTYPE_IV50))
++            return amt_to_wg_format_video_indeo(mt, format);
+         if (IsEqualGUID(&mt->subtype, &MEDIASUBTYPE_WMV1)
+                 || IsEqualGUID(&mt->subtype, &MEDIASUBTYPE_WMV2)
+                 || IsEqualGUID(&mt->subtype, &MEDIASUBTYPE_WMVA)
+diff --git a/dlls/winegstreamer/quartz_transform.c b/dlls/winegstreamer/quartz_transform.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/resampler.c b/dlls/winegstreamer/resampler.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/rsrc.rc b/dlls/winegstreamer/rsrc.rc
+old mode 100755
+new mode 100644
+index 592bcb01..6019470c
+--- a/dlls/winegstreamer/rsrc.rc
++++ b/dlls/winegstreamer/rsrc.rc
+@@ -16,10 +16,7 @@
+ 
+ #define WINE_FILEDESCRIPTION_STR "Wine GStreamer"
+ #define WINE_FILENAME_STR "winegstreamer.dll"
+-#define WINE_FILEVERSION 0,0,1,0
+-#define WINE_FILEVERSION_STR "0.0.1.0"
+-#define WINE_PRODUCTVERSION 0,0,1,0
+-#define WINE_PRODUCTVERSION_STR "1.0.1.0"
++#define WINE_FILEVERSION 1,0,0,0
+ #define WINE_EXTRAVALUES VALUE "OLESelfRegister",""
+ 
+ #include "wine/wine_common_ver.rc"
+diff --git a/dlls/winegstreamer/unix_private.h b/dlls/winegstreamer/unix_private.h
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/unixlib.c b/dlls/winegstreamer/unixlib.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/unixlib.h b/dlls/winegstreamer/unixlib.h
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/video_decoder.c b/dlls/winegstreamer/video_decoder.c
+old mode 100755
+new mode 100644
+index bee035f1..d571ef72
+--- a/dlls/winegstreamer/video_decoder.c
++++ b/dlls/winegstreamer/video_decoder.c
+@@ -176,10 +176,14 @@ static ULONG WINAPI unknown_Release(IUnknown *iface)
+             IMFMediaType_Release(decoder->input_type);
+         if (decoder->output_type)
+             IMFMediaType_Release(decoder->output_type);
++        if (decoder->stream_type)
++            IMFMediaType_Release(decoder->stream_type);
+         if (decoder->output_attributes)
+             IMFAttributes_Release(decoder->output_attributes);
+         if (decoder->attributes)
+             IMFAttributes_Release(decoder->attributes);
++        FreeMediaType(&decoder->dmo_input_type);
++        FreeMediaType(&decoder->dmo_output_type);
+         wg_sample_queue_destroy(decoder->wg_sample_queue);
+         free(decoder);
+     }
+diff --git a/dlls/winegstreamer/video_encoder.c b/dlls/winegstreamer/video_encoder.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/video_processor.c b/dlls/winegstreamer/video_processor.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/wg_allocator.c b/dlls/winegstreamer/wg_allocator.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/wg_format.c b/dlls/winegstreamer/wg_format.c
+old mode 100755
+new mode 100644
+index 027184e0..bed7ffb2
+--- a/dlls/winegstreamer/wg_format.c
++++ b/dlls/winegstreamer/wg_format.c
+@@ -358,6 +358,45 @@ static void wg_format_from_caps_video_cinepak(struct wg_format *format, const Gs
+     format->u.video.fps_d = fps_d;
+ }
+ 
++static void wg_format_from_caps_video_indeo(struct wg_format *format, const GstCaps *caps)
++{
++    const GstStructure *structure = gst_caps_get_structure(caps, 0);
++    gint version, width, height, fps_n, fps_d;
++
++    if (!gst_structure_get_int(structure, "indeoversion", &version))
++    {
++        GST_WARNING("Missing \"indeoversion\" value.");
++        return;
++    }
++    if (version != 5)
++    {
++        GST_FIXME("Unknown version %d.", version);
++        return;
++    }
++    if (!gst_structure_get_int(structure, "width", &width))
++    {
++        GST_WARNING("Missing \"width\" value.");
++        return;
++    }
++    if (!gst_structure_get_int(structure, "height", &height))
++    {
++        GST_WARNING("Missing \"height\" value.");
++        return;
++    }
++    if (!gst_structure_get_fraction(structure, "framerate", &fps_n, &fps_d))
++    {
++        fps_n = 0;
++        fps_d = 1;
++    }
++
++    format->major_type = WG_MAJOR_TYPE_VIDEO_INDEO;
++    format->u.video.version = version;
++    format->u.video.width = width;
++    format->u.video.height = height;
++    format->u.video.fps_n = fps_n;
++    format->u.video.fps_d = fps_d;
++}
++
+ static void wg_format_from_caps_video_wmv(struct wg_format *format, const GstCaps *caps)
+ {
+     const GstStructure *structure = gst_caps_get_structure(caps, 0);
+@@ -613,6 +652,10 @@ void wg_format_from_caps(struct wg_format *format, const GstCaps *caps)
+     {
+         wg_format_from_caps_video_cinepak(format, caps);
+     }
++    else if (!strcmp(name, "video/x-indeo"))
++    {
++        wg_format_from_caps_video_indeo(format, caps);
++    }
+     else if (!strcmp(name, "video/x-wmv"))
+     {
+         wg_format_from_caps_video_wmv(format, caps);
+@@ -877,7 +920,6 @@ static GstCaps *wg_format_to_caps_video_h264(const struct wg_format *format)
+     if (!(caps = gst_caps_new_empty_simple("video/x-h264")))
+         return NULL;
+     gst_caps_set_simple(caps, "stream-format", G_TYPE_STRING, "byte-stream", NULL);
+-    gst_caps_set_simple(caps, "alignment", G_TYPE_STRING, "au", NULL);
+ 
+     if (format->u.video.width)
+         gst_caps_set_simple(caps, "width", G_TYPE_INT, format->u.video.width, NULL);
+@@ -1094,7 +1136,6 @@ bool wg_format_compare(const struct wg_format *a, const struct wg_format *b)
+         case WG_MAJOR_TYPE_AUDIO_MPEG4:
+         case WG_MAJOR_TYPE_AUDIO_WMA:
+         case WG_MAJOR_TYPE_VIDEO_H264:
+-        case WG_MAJOR_TYPE_VIDEO_INDEO:
+         case WG_MAJOR_TYPE_VIDEO_MPEG1:
+             GST_FIXME("Format %u not implemented!", a->major_type);
+             /* fallthrough */
+@@ -1118,6 +1159,12 @@ bool wg_format_compare(const struct wg_format *a, const struct wg_format *b)
+             return a->u.video.width == b->u.video.width
+                     && a->u.video.height == b->u.video.height;
+ 
++        case WG_MAJOR_TYPE_VIDEO_INDEO:
++            /* Do not compare FPS. */
++            return a->u.video.version == b->u.video.version
++                    && a->u.video.width == b->u.video.width
++                    && a->u.video.height == b->u.video.height;
++
+         case WG_MAJOR_TYPE_VIDEO_WMV:
+             /* Do not compare FPS. */
+             return a->u.video.format == b->u.video.format
+diff --git a/dlls/winegstreamer/wg_media_type.c b/dlls/winegstreamer/wg_media_type.c
+old mode 100755
+new mode 100644
+index 44b39743..b5ce04ef
+--- a/dlls/winegstreamer/wg_media_type.c
++++ b/dlls/winegstreamer/wg_media_type.c
+@@ -296,7 +296,6 @@ static void init_caps_from_video_h264(GstCaps *caps, const MFVIDEOFORMAT *format
+     gst_structure_remove_field(gst_caps_get_structure(caps, 0), "format");
+     gst_structure_set_name(gst_caps_get_structure(caps, 0), "video/x-h264");
+     gst_caps_set_simple(caps, "stream-format", G_TYPE_STRING, "byte-stream", NULL);
+-    gst_caps_set_simple(caps, "alignment", G_TYPE_STRING, "au", NULL);
+ 
+     if (format_size > sizeof(*format) && (buffer = gst_buffer_new_and_alloc(format_size - sizeof(*format))))
+     {
+diff --git a/dlls/winegstreamer/wg_muxer.c b/dlls/winegstreamer/wg_muxer.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/wg_parser.c b/dlls/winegstreamer/wg_parser.c
+old mode 100755
+new mode 100644
+index e806298f..1a290153
+--- a/dlls/winegstreamer/wg_parser.c
++++ b/dlls/winegstreamer/wg_parser.c
+@@ -1792,7 +1792,9 @@ static NTSTATUS wg_parser_disconnect(void *args)
+     for (i = 0; i < parser->stream_count; ++i)
+     {
+         parser->streams[i]->flushing = true;
++        parser->streams[i]->eos = true;
+         pthread_cond_signal(&parser->streams[i]->event_empty_cond);
++        pthread_cond_signal(&parser->streams[i]->event_cond);
+     }
+     pthread_mutex_unlock(&parser->mutex);
+ 
+diff --git a/dlls/winegstreamer/wg_sample.c b/dlls/winegstreamer/wg_sample.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/wg_transform.c b/dlls/winegstreamer/wg_transform.c
+old mode 100755
+new mode 100644
+index 1e666bd7..9ca3368e
+--- a/dlls/winegstreamer/wg_transform.c
++++ b/dlls/winegstreamer/wg_transform.c
+@@ -495,7 +495,15 @@ static GstCaps *transform_get_parsed_caps(GstCaps *caps, const char *media_type)
+     else if (gst_structure_get_int(structure, "wmvversion", &value))
+         gst_caps_set_simple(parsed_caps, "parsed", G_TYPE_BOOLEAN, true, "wmvversion", G_TYPE_INT, value, NULL);
+     else
++    {
++        if (!strcmp(media_type, "video/x-h264"))
++        {
++            gst_caps_set_simple(parsed_caps, "stream-format", G_TYPE_STRING, "byte-stream", NULL);
++            gst_caps_set_simple(parsed_caps, "alignment", G_TYPE_STRING, "au", NULL);
++        }
++
+         gst_caps_set_simple(parsed_caps, "parsed", G_TYPE_BOOLEAN, true, NULL);
++    }
+ 
+     return parsed_caps;
+ }
+@@ -506,6 +514,7 @@ static bool transform_create_decoder_elements(struct wg_transform *transform,
+     GstCaps *parsed_caps = NULL, *sink_caps = NULL;
+     GstElement *element;
+     bool ret = false;
++    char *str;
+ 
+     if (!strcmp(input_mime, "audio/x-raw") || !strcmp(input_mime, "video/x-raw"))
+         return true;
+@@ -526,6 +535,15 @@ static bool transform_create_decoder_elements(struct wg_transform *transform,
+ 
+     if (element)
+     {
++        if (!(element = create_element("capsfilter", "good")) ||
++                !append_element(transform->container, element, first, last))
++            goto done;
++        if ((str = gst_caps_to_string(parsed_caps)))
++        {
++            gst_util_set_object_arg(G_OBJECT(element), "caps", str);
++            free(str);
++        }
++
+         /* We try to intercept buffers produced by the parser, so if we push a large buffer into the
+          * parser, it won't push everything into the decoder all in one go.
+          */
+diff --git a/dlls/winegstreamer/winegstreamer.rgs b/dlls/winegstreamer/winegstreamer.rgs
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/winegstreamer.spec b/dlls/winegstreamer/winegstreamer.spec
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/winegstreamer_classes.idl b/dlls/winegstreamer/winegstreamer_classes.idl
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/wm_reader.c b/dlls/winegstreamer/wm_reader.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winegstreamer/wma_decoder.c b/dlls/winegstreamer/wma_decoder.c
+old mode 100755
+new mode 100644
+diff --git a/dlls/winepulse.drv/pulse.c b/dlls/winepulse.drv/pulse.c
+index e83ef64e..4acdeee5 100755
+--- a/dlls/winepulse.drv/pulse.c
++++ b/dlls/winepulse.drv/pulse.c
+@@ -209,10 +209,10 @@ static BOOL wait_pa_operation_complete(pa_operation *o)
+     if (!o)
+         return FALSE;
+ 
+-    while (pa_operation_get_state(o) == PA_OPERATION_RUNNING)
++    while (pulse_ml && pa_operation_get_state(o) == PA_OPERATION_RUNNING)
+         pulse_cond_wait();
+     pa_operation_unref(o);
+-    return TRUE;
++    return !!pulse_ml;
+ }
+ 
+ /* Following pulseaudio design here, mainloop has the lock taken whenever
+@@ -244,6 +244,7 @@ static NTSTATUS pulse_process_attach(void *args)
+ 
+     pthread_mutexattr_init(&attr);
+     pthread_mutexattr_setprotocol(&attr, PTHREAD_PRIO_INHERIT);
++    pthread_mutexattr_setrobust(&attr, PTHREAD_MUTEX_ROBUST);
+ 
+     if (pthread_mutex_init(&pulse_mutex, &attr) != 0)
+         pthread_mutex_init(&pulse_mutex, NULL);
+@@ -261,6 +262,15 @@ static NTSTATUS pulse_process_attach(void *args)
+     return STATUS_SUCCESS;
+ }
+ 
++
++static void pulse_main_loop_thread_cleanup(void* context)
++{
++    TRACE("Main loop thread is being aborted.\n");
++
++    pulse_ml = NULL;
++    pulse_broadcast();
++}
++
+ static NTSTATUS pulse_process_detach(void *args)
+ {
+     free_phys_device_lists();
+@@ -277,13 +287,15 @@ static NTSTATUS pulse_process_detach(void *args)
+ 
+ static NTSTATUS pulse_main_loop(void *args)
+ {
+-    struct main_loop_params *params = args;
++    struct main_loop_params* params = args;
+     int ret;
+     pulse_lock();
+     pulse_ml = pa_mainloop_new();
+     pa_mainloop_set_poll_func(pulse_ml, pulse_poll_func, NULL);
+     NtSetEvent(params->event, NULL);
++    pthread_cleanup_push(pulse_main_loop_thread_cleanup, NULL);
+     pa_mainloop_run(pulse_ml, &ret);
++    pthread_cleanup_pop(0);
+     pa_mainloop_free(pulse_ml);
+     pulse_unlock();
+     return STATUS_SUCCESS;
+@@ -1247,7 +1259,7 @@ static NTSTATUS pulse_release_stream(void *args)
+     pulse_lock();
+     if (PA_STREAM_IS_GOOD(pa_stream_get_state(stream->stream))) {
+         pa_stream_disconnect(stream->stream);
+-        while (PA_STREAM_IS_GOOD(pa_stream_get_state(stream->stream)))
++        while (pulse_ml && PA_STREAM_IS_GOOD(pa_stream_get_state(stream->stream)))
+             pulse_cond_wait();
+     }
+     pa_stream_unref(stream->stream);
+diff --git a/dlls/winex11.drv/keyboard.c b/dlls/winex11.drv/keyboard.c
+index ba52f002..55dc3fe6 100755
+--- a/dlls/winex11.drv/keyboard.c
++++ b/dlls/winex11.drv/keyboard.c
+@@ -61,7 +61,7 @@ WINE_DECLARE_DEBUG_CHANNEL(key);
+ static const unsigned int ControlMask = 1 << 2;
+ 
+ static int min_keycode, max_keycode, keysyms_per_keycode;
+-static KeySym *key_mapping;
++
+ static WORD keyc2vkey[256], keyc2scan[256];
+ 
+ static int NumLockMask, ScrollLockMask, AltGrMask; /* mask in the XKeyEvent state */
+-- 
+2.34.1
+
