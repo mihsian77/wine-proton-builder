@@ -62,3 +62,6 @@ enhanced/0001-win32u-Avoid-zero-WM_ACTIVATEAPP-lparam-on-first-for.patch	enhance
 enhanced/ddraw-max-game-ticks.patch	enhanced	10.10		no	ddraw 帧节流上限
 enhanced/multi-process-launcher-x11-fallback.patch	enhanced	10.10		no	多进程启动 X11 回退
 enhanced/winex11-cursor-scale.patch	enhanced	10.10		no	winex11 光标缩放
+enhanced/ntdll-dns-resolv-bootstrap.patch	enhanced	10.10		no	无 resolv.conf 时 DNS 兜底防卡死（路径已对 com.winlator）
+enhanced/dinput-gamepad-enum.patch	enhanced	10.10		no	dinput 手柄枚举增量（Bruno 系）
+enhanced/xinput-controller-rework.patch	enhanced	10.10		no	xinput 控制器栈重整（Bruno 系）
