@@ -6,14 +6,14 @@ index 82d3d88..f3657a6 100644
      server_init_process_done();
  }
 +/***********************************************************************
-+ *           init_dns_config
++ *           init_dns_resolv_bootstrap
 + *
 + * Ensure DNS resolution doesn't hang on systems without /etc/resolv.conf
 + * (e.g., Android/Termux where glibc's resolver has no config).
 + * Without this, gethostbyname/getaddrinfo will try 127.0.0.1:53 and
 + * block for 30+ seconds per attempt, causing services.exe to hang.
 + */
-+static void init_dns_config(void)
++static void init_dns_resolv_bootstrap(void)
 +{
 +    static const char *resolv_paths[] = {
 +        "/data/data/com.winlator/files/imagefs/usr/etc/resolv.conf",
@@ -61,7 +61,7 @@ index 82d3d88..f3657a6 100644
 @@ -2119,5 +2119,6 @@ DECLSPEC_EXPORT void __wine_main( int argc, char *argv[] )
      virtual_init();
      init_environment();
-+    init_dns_config();
++    init_dns_resolv_bootstrap();
  
  #ifdef __APPLE__
      apple_main_thread();
