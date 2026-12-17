@@ -1,0 +1,525 @@
+diff --git a/dlls/mf/evr.c b/dlls/mf/evr.c
+index eb366ea5..f13e3959 100755
+--- a/dlls/mf/evr.c
++++ b/dlls/mf/evr.c
+@@ -64,6 +64,7 @@ struct video_stream
+     LONG refcount;
+     unsigned int id;
+     unsigned int flags;
++    unsigned int late_skips;
+     struct video_renderer *parent;
+     IMFMediaEventQueue *event_queue;
+     IMFVideoSampleAllocator *allocator;
+@@ -389,6 +390,30 @@ static HRESULT WINAPI video_stream_sink_GetMediaTypeHandler(IMFStreamSink *iface
+     return S_OK;
+ }
+ 
++/* Catch up before the synchronous mixer performs CPU conversion and upload.
++ * Bound consecutive skips so a clock discontinuity cannot blank the stream. */
++static BOOL video_stream_skip_late_sample(struct video_stream *stream, IMFSample *sample, LONGLONG timestamp)
++{
++    LONGLONG now, duration;
++
++    if (!stream->id && stream->parent->stream_count == 1 && (stream->flags & EVR_STREAM_STARTED)
++            && !(stream->flags & EVR_STREAM_PREROLLING) && stream->parent->state == EVR_STATE_RUNNING
++            && stream->late_skips < 4 && timestamp >= 0
++            && SUCCEEDED(IMFSample_GetSampleDuration(sample, &duration)) && duration > 0
++            && duration <= MFCLOCK_FREQUENCY_HNS / 10
++            && SUCCEEDED(IMFPresentationClock_GetTime(stream->parent->clock, &now))
++            && now > timestamp && now - timestamp > max(2 * duration, MFCLOCK_FREQUENCY_HNS / 20)
++            && SUCCEEDED(IMFMediaEventQueue_QueueEventParamVar(stream->event_queue,
++                    MEStreamSinkRequestSample, &GUID_NULL, S_OK, NULL)))
++    {
++        if (!stream->late_skips) TRACE("Skipping late EVR sample at %s.\n", debugstr_time(timestamp));
++        ++stream->late_skips;
++        return TRUE;
++    }
++    stream->late_skips = 0;
++    return FALSE;
++}
++
+ static HRESULT WINAPI video_stream_sink_ProcessSample(IMFStreamSink *iface, IMFSample *sample)
+ {
+     struct video_stream *stream = impl_from_IMFStreamSink(iface);
+@@ -409,6 +434,12 @@ static HRESULT WINAPI video_stream_sink_ProcessSample(IMFStreamSink *iface, IMFS
+     }
+     else if (stream->parent->state == EVR_STATE_RUNNING || stream->flags & EVR_STREAM_PREROLLING)
+     {
++        if (video_stream_skip_late_sample(stream, sample, timestamp))
++        {
++            LeaveCriticalSection(&stream->cs);
++            return S_OK;
++        }
++
+         if (!(stream->flags & EVR_STREAM_STARTED))
+         {
+             IMFTransform_ProcessMessage(stream->parent->mixer, MFT_MESSAGE_NOTIFY_START_OF_STREAM, stream->id);
+@@ -443,6 +474,7 @@ static void video_stream_end_of_stream(struct video_stream *stream)
+         return;
+ 
+     IMFTransform_ProcessMessage(stream->parent->mixer, MFT_MESSAGE_NOTIFY_END_OF_STREAM, stream->id);
++    stream->late_skips = 0;
+     stream->flags &= ~EVR_STREAM_STARTED;
+ }
+ 
+@@ -476,6 +508,7 @@ static HRESULT WINAPI video_stream_sink_Flush(IMFStreamSink *iface)
+     TRACE("%p.\n", iface);
+ 
+     EnterCriticalSection(&stream->cs);
++    stream->late_skips = 0;
+     if (!stream->parent)
+         hr = MF_E_STREAMSINK_REMOVED;
+     else if (SUCCEEDED(hr = IMFTransform_ProcessMessage(stream->parent->mixer, MFT_MESSAGE_COMMAND_FLUSH, 0)))
+diff --git a/dlls/mf/sar.c b/dlls/mf/sar.c
+index 206960ff..813fbbaf 100755
+--- a/dlls/mf/sar.c
++++ b/dlls/mf/sar.c
+@@ -102,6 +102,7 @@ struct audio_renderer
+     MFWORKITEM_KEY buffer_ready_key;
+     unsigned int frame_size;
+     unsigned int queued_frames;
++    unsigned int pending_samples;
+     unsigned int max_frames;
+     struct list queue;
+     enum stream_state state;
+@@ -254,6 +255,7 @@ static void audio_renderer_release_audio_client(struct audio_renderer *renderer)
+     if (renderer->audio_volume)
+         ISimpleAudioVolume_Release(renderer->audio_volume);
+     renderer->audio_volume = NULL;
++    renderer->pending_samples = 0;
+     renderer->flags &= ~SAR_PREROLLED;
+ }
+ 
+@@ -489,16 +491,34 @@ static const IMFMediaSinkVtbl audio_renderer_sink_vtbl =
+     audio_renderer_sink_Shutdown,
+ };
+ 
+-static void audio_renderer_preroll(struct audio_renderer *renderer)
++/* Called under renderer->cs. Count only requests accepted by the queue. */
++static void audio_renderer_request_ahead(struct audio_renderer *renderer, unsigned int limit)
+ {
+-    unsigned int i;
++    while (!(renderer->flags & SAR_SHUT_DOWN) && renderer->pending_samples < limit)
++    {
++        if (FAILED(IMFMediaEventQueue_QueueEventParamVar(renderer->stream_event_queue,
++                MEStreamSinkRequestSample, &GUID_NULL, S_OK, NULL)))
++            break;
++        ++renderer->pending_samples;
++    }
++}
+ 
+-    if (renderer->flags & SAR_PREROLLED)
+-        return;
++static void audio_renderer_refill_window(struct audio_renderer *renderer)
++{
++    /* Allow several audio packets per video callback, with less read-ahead near capacity. */
++    if (renderer->state == STREAM_STATE_RUNNING && renderer->queued_frames < renderer->max_frames)
++        audio_renderer_request_ahead(renderer, renderer->queued_frames < renderer->max_frames / 2 ? 4 : 1);
++}
+ 
+-    for (i = 0; i < 2; ++i)
+-        IMFMediaEventQueue_QueueEventParamVar(renderer->stream_event_queue, MEStreamSinkRequestSample, &GUID_NULL, S_OK, NULL);
+-    renderer->flags |= SAR_PREROLLED;
++static void audio_renderer_preroll(struct audio_renderer *renderer)
++{
++    EnterCriticalSection(&renderer->cs);
++    if (!(renderer->flags & (SAR_PREROLLED | SAR_SHUT_DOWN)))
++    {
++        audio_renderer_request_ahead(renderer, 2);
++        renderer->flags |= SAR_PREROLLED;
++    }
++    LeaveCriticalSection(&renderer->cs);
+ }
+ 
+ static HRESULT WINAPI audio_renderer_preroll_QueryInterface(IMFMediaSinkPreroll *iface, REFIID riid, void **obj)
+@@ -674,6 +694,7 @@ static HRESULT WINAPI audio_renderer_clock_sink_OnClockStop(IMFClockStateSink *i
+             else
+                 WARN("Failed to stop audio client, hr %#lx.\n", hr);
+             renderer->state = STREAM_STATE_STOPPED;
++            renderer->pending_samples = 0;
+             renderer->flags &= ~SAR_PREROLLED;
+         }
+     }
+@@ -1377,14 +1398,10 @@ static HRESULT WINAPI audio_renderer_stream_ProcessSample(IMFStreamSink *iface,
+     {
+         if (renderer->state == STREAM_STATE_RUNNING)
+             hr = stream_queue_sample(renderer, sample);
+-        renderer->flags &= ~SAR_SAMPLE_REQUESTED;
+-
+-        if (renderer->queued_frames < renderer->max_frames && renderer->state == STREAM_STATE_RUNNING)
+-        {
+-            IMFMediaEventQueue_QueueEventParamVar(renderer->stream_event_queue, MEStreamSinkRequestSample,
+-                    &GUID_NULL, S_OK, NULL);
+-            renderer->flags |= SAR_SAMPLE_REQUESTED;
+-        }
++        if (renderer->pending_samples)
++            --renderer->pending_samples;
++        if (SUCCEEDED(hr))
++            audio_renderer_refill_window(renderer);
+     }
+ 
+     LeaveCriticalSection(&renderer->cs);
+@@ -1458,6 +1475,7 @@ static HRESULT WINAPI audio_renderer_stream_Flush(IMFStreamSink *iface)
+         }
+     }
+     renderer->queued_frames = 0;
++    renderer->pending_samples = 0;
+     if (renderer->audio_client && FAILED(hr = IAudioClient_Reset(renderer->audio_client)))
+         WARN("Failed to reset audio client, hr %#lx.\n", hr);
+     LeaveCriticalSection(&renderer->cs);
+@@ -1816,7 +1834,11 @@ static ULONG WINAPI audio_renderer_render_callback_Release(IMFAsyncCallback *ifa
+ 
+ static HRESULT WINAPI audio_renderer_render_callback_GetParameters(IMFAsyncCallback *iface, DWORD *flags, DWORD *queue)
+ {
+-    return E_NOTIMPL;
++    /* Device buffer events must not wait behind decoding and session work on
++     * the single-threaded standard queue. */
++    *flags = 0;
++    *queue = MFASYNC_CALLBACK_QUEUE_RT;
++    return S_OK;
+ }
+ 
+ static void audio_renderer_render(struct audio_renderer *renderer, IMFAsyncResult *result)
+@@ -1880,11 +1902,7 @@ static void audio_renderer_render(struct audio_renderer *renderer, IMFAsyncResul
+         release_pending_object(obj);
+     }
+ 
+-    if (list_empty(&renderer->queue) && !(renderer->flags & SAR_SAMPLE_REQUESTED))
+-    {
+-        IMFMediaEventQueue_QueueEventParamVar(renderer->stream_event_queue, MEStreamSinkRequestSample, &GUID_NULL, S_OK, NULL);
+-        renderer->flags |= SAR_SAMPLE_REQUESTED;
+-    }
++    audio_renderer_refill_window(renderer);
+ 
+     if (FAILED(hr = MFPutWaitingWorkItem(renderer->buffer_ready_event, 0, result, &renderer->buffer_ready_key)))
+         WARN("Failed to submit wait item, hr %#lx.\n", hr);
+diff --git a/dlls/mf/session.c b/dlls/mf/session.c
+index c420cefd..1067db38 100755
+--- a/dlls/mf/session.c
++++ b/dlls/mf/session.c
+@@ -195,6 +195,7 @@ struct topo_node
+         struct
+         {
+             unsigned int requests;
++            BOOL waiting_for_allocator;
+             IMFVideoSampleAllocatorNotify notify_cb;
+             IMFVideoSampleAllocator *allocator;
+             IMFVideoSampleAllocatorCallback *allocator_cb;
+@@ -688,7 +689,7 @@ static void session_set_caps(struct media_session *session, DWORD caps)
+     IMFMediaEvent_Release(event);
+ }
+ 
+-static HRESULT transform_stream_push_sample(struct transform_stream *stream, IMFSample *sample)
++static HRESULT transform_stream_queue_sample(struct transform_stream *stream, IMFSample *sample, BOOL prepend)
+ {
+     PROPVARIANT value = {.vt = VT_UNKNOWN, .punkVal = (IUnknown *)sample};
+     struct event_entry *entry;
+@@ -702,10 +703,18 @@ static HRESULT transform_stream_push_sample(struct transform_stream *stream, IMF
+         return hr;
+     }
+ 
+-    list_add_tail(&stream->samples, &entry->entry);
++    if (prepend)
++        list_add_head(&stream->samples, &entry->entry);
++    else
++        list_add_tail(&stream->samples, &entry->entry);
+     return S_OK;
+ }
+ 
++static HRESULT transform_stream_push_sample(struct transform_stream *stream, IMFSample *sample)
++{
++    return transform_stream_queue_sample(stream, sample, FALSE);
++}
++
+ static HRESULT transform_stream_push_format_change(struct transform_stream *stream, IMFMediaType *media_type)
+ {
+     PROPVARIANT value = {.vt = VT_UNKNOWN, .punkVal = (IUnknown *)media_type};
+@@ -1013,7 +1022,10 @@ static void session_flush_nodes(struct media_session *session)
+     LIST_FOR_EACH_ENTRY(node, &session->presentation.nodes, struct topo_node, entry)
+     {
+         if (node->type == MF_TOPOLOGY_OUTPUT_NODE)
++        {
++            node->u.sink.waiting_for_allocator = FALSE;
+             IMFStreamSink_Flush(node->object.sink_stream);
++        }
+         else if (node->type == MF_TOPOLOGY_TRANSFORM_NODE)
+             IMFTransform_ProcessMessage(node->object.transform, MFT_MESSAGE_COMMAND_FLUSH, 0);
+     }
+@@ -1826,7 +1838,8 @@ static HRESULT session_request_sample_from_node(struct media_session *session, s
+ static HRESULT WINAPI node_sample_allocator_cb_NotifyRelease(IMFVideoSampleAllocatorNotify *iface)
+ {
+     struct topo_node *topo_node = impl_node_from_IMFVideoSampleAllocatorNotify(iface);
+-    MFPutWorkItem(MFASYNC_CALLBACK_QUEUE_STANDARD, &topo_node->session->sa_ready_callback, (IUnknown *)iface);
++    MFPutWorkItem(MFASYNC_CALLBACK_QUEUE_STANDARD, &topo_node->session->sa_ready_callback,
++            (IUnknown *)topo_node->node);
+     return S_OK;
+ }
+ 
+@@ -2883,19 +2896,26 @@ static HRESULT WINAPI session_sa_ready_callback_GetParameters(IMFAsyncCallback *
+ 
+ static HRESULT WINAPI session_sa_ready_callback_Invoke(IMFAsyncCallback *iface, IMFAsyncResult *result)
+ {
+-    IMFVideoSampleAllocatorNotify *notify = (IMFVideoSampleAllocatorNotify *)IMFAsyncResult_GetStateNoAddRef(result);
+-    struct topo_node *topo_node = impl_node_from_IMFVideoSampleAllocatorNotify(notify), *up_node;
++    IMFTopologyNode *node = (IMFTopologyNode *)IMFAsyncResult_GetStateNoAddRef(result);
+     struct media_session *session = impl_from_sa_ready_callback_IMFAsyncCallback(iface);
++    struct topo_node *topo_node, *up_node;
+     DWORD output;
+ 
+     EnterCriticalSection(&session->cs);
+ 
+-    if (topo_node->u.sink.requests)
++    /* The presentation may have been cleared while this notification was queued. */
++    if ((topo_node = session_get_topo_node(session, node)) && topo_node->node == node
++            && topo_node->type == MF_TOPOLOGY_OUTPUT_NODE && topo_node->u.sink.requests)
+     {
+         if (!(up_node = session_get_topo_node_input(session, topo_node, 0, &output)))
+             WARN("Failed to node %p/%u input\n", topo_node, 0);
+-        else
++        else if (topo_node->u.sink.waiting_for_allocator)
++        {
++            /* ProcessOutput also returns the sample when it needs more input.
++             * Consume a real allocator stall only once, under the session lock. */
++            topo_node->u.sink.waiting_for_allocator = FALSE;
+             session_deliver_pending_samples(session, up_node);
++        }
+     }
+ 
+     LeaveCriticalSection(&session->cs);
+@@ -3428,6 +3448,7 @@ static HRESULT transform_get_external_output_sample(const struct media_session *
+     if (topo_node->type == MF_TOPOLOGY_OUTPUT_NODE && topo_node->u.sink.allocator)
+     {
+         hr = IMFVideoSampleAllocator_AllocateSample(topo_node->u.sink.allocator, sample);
++        topo_node->u.sink.waiting_for_allocator = hr == MF_E_SAMPLEALLOCATOR_EMPTY;
+     }
+     else
+     {
+@@ -3627,10 +3648,9 @@ static HRESULT transform_node_pull_samples(const struct media_session *session,
+         release_output_samples(node, buffers);
+ 
+         memset(buffers, 0, node->u.transform.output_count * sizeof(*buffers));
+-        if (FAILED(hr = allocate_output_samples(session, node, buffers)))
+-            goto done;
+-
+-        hr = IMFTransform_ProcessOutput(node->object.transform, 0, node->u.transform.output_count, buffers, &status);
++        for (i = 0; i < node->u.transform.output_count; ++i)
++            buffers[i].dwStatus = MFT_OUTPUT_DATA_BUFFER_NO_SAMPLE;
++        /* Deliver format events before reallocating downstream samples. */
+     }
+ 
+     /* Collect returned samples for all streams. */
+@@ -3685,18 +3705,22 @@ static BOOL transform_node_has_requests(struct topo_node *topo_node)
+ }
+ 
+ static HRESULT transform_node_push_sample(const struct media_session *session, struct topo_node *topo_node,
+-        UINT input, IMFSample *sample)
++        UINT input, IMFSample *sample, BOOL queued)
+ {
+     struct transform_stream *stream = &topo_node->u.transform.inputs[input];
+     UINT id = transform_node_get_stream_id(topo_node, FALSE, input);
+     IMFTransform *transform = topo_node->object.transform;
+     HRESULT hr;
+ 
++    /* New input, including end of stream, must not bypass queued events. */
++    if (!queued && !list_empty(&stream->samples))
++        return transform_stream_push_sample(stream, sample);
++
+     if (sample)
+     {
+         hr = IMFTransform_ProcessInput(transform, id, sample, 0);
+         if (hr == MF_E_NOTACCEPTING)
+-            hr = transform_stream_push_sample(stream, sample);
++            hr = transform_stream_queue_sample(stream, sample, queued);
+     }
+     else
+     {
+@@ -3710,7 +3734,7 @@ static HRESULT transform_node_push_sample(const struct media_session *session, s
+ }
+ 
+ static void session_deliver_sample_to_node(struct media_session *session, struct topo_node *topo_node, unsigned int input,
+-        IMFSample *sample);
++        IMFSample *sample, BOOL queued);
+ static void transform_node_deliver_samples(struct media_session *session, struct topo_node *topo_node);
+ 
+ static HRESULT transform_node_handle_format_change(struct media_session *session, struct topo_node *topo_node,
+@@ -3762,6 +3786,7 @@ static HRESULT session_handle_format_change(struct media_session *session, struc
+         case MF_TOPOLOGY_OUTPUT_NODE:
+             if (!topo_node->u.sink.allocator)
+                 return S_OK;
++            topo_node->u.sink.waiting_for_allocator = FALSE;
+             if (SUCCEEDED(hr = IMFVideoSampleAllocator_UninitializeSampleAllocator(topo_node->u.sink.allocator)))
+                 hr = IMFVideoSampleAllocator_InitializeSampleAllocator(topo_node->u.sink.allocator, 4, media_type);
+             return hr;
+@@ -3790,7 +3815,8 @@ static HRESULT transform_stream_handle_event(struct media_session *session, stru
+     {
+         case MEMediaSample:
+             if (SUCCEEDED(hr = IMFMediaEvent_GetValue(event, &value)))
+-                session_deliver_sample_to_node(session, topo_node, input, (IMFSample *)value.punkVal);
++                session_deliver_sample_to_node(session, topo_node, input, (IMFSample *)value.punkVal,
++                        topo_node->type == MF_TOPOLOGY_TRANSFORM_NODE && stream == &topo_node->u.transform.inputs[input]);
+             break;
+ 
+         case MEStreamFormatChanged:
+@@ -3849,7 +3875,7 @@ static void transform_node_deliver_samples(struct media_session *session, struct
+ 
+         while (stream->requests && drained)
+         {
+-            session_deliver_sample_to_node(session, down_node, input, NULL);
++            session_deliver_sample_to_node(session, down_node, input, NULL, FALSE);
+             stream->requests--;
+         }
+     }
+@@ -3875,7 +3901,7 @@ static void transform_node_deliver_samples(struct media_session *session, struct
+ }
+ 
+ static void session_deliver_sample_to_node(struct media_session *session, struct topo_node *topo_node, unsigned int input,
+-        IMFSample *sample)
++        IMFSample *sample, BOOL queued)
+ {
+     HRESULT hr;
+ 
+@@ -3904,9 +3930,9 @@ static void session_deliver_sample_to_node(struct media_session *session, struct
+             }
+             break;
+         case MF_TOPOLOGY_TRANSFORM_NODE:
+-            if (FAILED(hr = transform_node_push_sample(session, topo_node, input, sample)))
++            if (FAILED(hr = transform_node_push_sample(session, topo_node, input, sample, queued)))
+                 WARN("Failed to push or queue sample to transform, hr %#lx\n", hr);
+-            transform_node_pull_samples(session, topo_node);
++            /* Output is pulled by downstream demand in the delivery loop. */
+             transform_node_deliver_samples(session, topo_node);
+             break;
+         case MF_TOPOLOGY_TEE_NODE:
+@@ -3922,7 +3948,7 @@ static void session_deliver_pending_samples(struct media_session *session, struc
+     switch (topo_node->type)
+     {
+         case MF_TOPOLOGY_TRANSFORM_NODE:
+-            transform_node_pull_samples(session, topo_node);
++            /* Output is pulled by downstream demand in the delivery loop. */
+             transform_node_deliver_samples(session, topo_node);
+             break;
+         default:
+@@ -4041,7 +4067,7 @@ static void session_deliver_sample(struct media_session *session, IMFMediaStream
+         return;
+     }
+ 
+-    session_deliver_sample_to_node(session, node, input, value ? (IMFSample *)value->punkVal : NULL);
++    session_deliver_sample_to_node(session, node, input, value ? (IMFSample *)value->punkVal : NULL, FALSE);
+ }
+ 
+ static void session_sink_invalidated(struct media_session *session, IMFMediaEvent *event, IMFStreamSink *sink)
+diff --git a/dlls/mfsrcsnk/media_source.c b/dlls/mfsrcsnk/media_source.c
+index 2ea42329..ed206b35 100755
+--- a/dlls/mfsrcsnk/media_source.c
++++ b/dlls/mfsrcsnk/media_source.c
+@@ -238,6 +238,7 @@ struct media_source
+     CRITICAL_SECTION cs;
+     IMFMediaEventQueue *queue;
+     IMFByteStream *stream;
++    DWORD work_queue;
+     WCHAR *url;
+     float rate;
+ 
+@@ -329,7 +330,7 @@ static void queue_media_source_read(struct media_source *source)
+ {
+     HRESULT hr;
+ 
+-    if (FAILED(hr = MFPutWorkItem(MFASYNC_CALLBACK_QUEUE_STANDARD, &source->async_read_iface, NULL)))
++    if (FAILED(hr = MFPutWorkItem(source->work_queue, &source->async_read_iface, NULL)))
+         ERR("Failed to queue async read for source %p, hr %#lx\n", source, hr);
+     source->pending_reads++;
+ }
+@@ -843,7 +844,7 @@ static HRESULT WINAPI media_stream_RequestSample(IMFMediaStream *iface, IUnknown
+     else if (stream->eos)
+         hr = MF_E_END_OF_STREAM;
+     else
+-        hr = MFPutWorkItem(MFASYNC_CALLBACK_QUEUE_STANDARD, &stream->async_request_iface, token);
++        hr = MFPutWorkItem(source->work_queue, &stream->async_request_iface, token);
+ 
+     LeaveCriticalSection(&source->cs);
+ 
+@@ -1273,7 +1274,7 @@ static HRESULT WINAPI media_source_Start(IMFMediaSource *iface, IMFPresentationD
+         hr = MF_E_UNSUPPORTED_TIME_FORMAT;
+     else if (SUCCEEDED(hr = async_start_params_create(descriptor, format, position, &op)))
+     {
+-        hr = MFPutWorkItem(MFASYNC_CALLBACK_QUEUE_STANDARD, &source->async_start_iface, op);
++        hr = MFPutWorkItem(source->work_queue, &source->async_start_iface, op);
+         IUnknown_Release(op);
+     }
+ 
+@@ -1294,7 +1295,7 @@ static HRESULT WINAPI media_source_Stop(IMFMediaSource *iface)
+     if (source->state == SOURCE_SHUTDOWN)
+         hr = MF_E_SHUTDOWN;
+     else
+-        hr = MFPutWorkItem(MFASYNC_CALLBACK_QUEUE_STANDARD, &source->async_stop_iface, NULL);
++        hr = MFPutWorkItem(source->work_queue, &source->async_stop_iface, NULL);
+ 
+     LeaveCriticalSection(&source->cs);
+ 
+@@ -1315,7 +1316,7 @@ static HRESULT WINAPI media_source_Pause(IMFMediaSource *iface)
+     else if (source->state != SOURCE_RUNNING)
+         hr = MF_E_INVALID_STATE_TRANSITION;
+     else
+-        hr = MFPutWorkItem(MFASYNC_CALLBACK_QUEUE_STANDARD, &source->async_pause_iface, NULL);
++        hr = MFPutWorkItem(source->work_queue, &source->async_pause_iface, NULL);
+ 
+     LeaveCriticalSection(&source->cs);
+ 
+@@ -1351,6 +1352,8 @@ static HRESULT WINAPI media_source_Shutdown(IMFMediaSource *iface)
+ 
+     LeaveCriticalSection(&source->cs);
+ 
++    MFUnlockWorkQueue(source->work_queue);
++
+     return S_OK;
+ }
+ 
+@@ -1732,6 +1735,15 @@ static HRESULT media_source_create(const WCHAR *url, IMFByteStream *stream, IMFM
+         return hr;
+     }
+ 
++    /* Keep source commands and reads ordered without waiting for decoding on
++     * the global standard queue. */
++    if (FAILED(hr = MFAllocateWorkQueue(&source->work_queue)))
++    {
++        IMFMediaEventQueue_Release(source->queue);
++        free(source);
++        return hr;
++    }
++
+     source->url = get_byte_stream_url(stream, url);
+     IMFByteStream_AddRef((source->stream = stream));
+ 
+diff --git a/dlls/winegstreamer/gst_private.h b/dlls/winegstreamer/gst_private.h
+index 60e0c3af..b13ca813 100644
+--- a/dlls/winegstreamer/gst_private.h
++++ b/dlls/winegstreamer/gst_private.h
+@@ -175,6 +175,7 @@ HRESULT wg_transform_read_dmo(wg_transform_t transform, DMO_OUTPUT_DATA_BUFFER *
+  * to be queued and zero-copy support, use the helpers below instead.
+  */
+ HRESULT wg_transform_push_data(wg_transform_t transform, struct wg_sample *sample);
++/* A NULL sample probes for pending work without decoding or allocating output. */
+ HRESULT wg_transform_read_data(wg_transform_t transform, struct wg_sample *sample);
+ 
+ HRESULT gstreamer_byte_stream_handler_create(REFIID riid, void **obj);
+diff --git a/dlls/winegstreamer/wg_transform.c b/dlls/winegstreamer/wg_transform.c
+index 9ca3368e..9e9afa9d 100644
+--- a/dlls/winegstreamer/wg_transform.c
++++ b/dlls/winegstreamer/wg_transform.c
+@@ -1179,6 +1179,16 @@ NTSTATUS wg_transform_read_data(void *args)
+     bool discard_data;
+     NTSTATUS status;
+ 
++    /* Probe pending work before mapping the caller's video surface. */
++    if (!sample)
++    {
++        params->result = transform->output_sample || gst_atomic_queue_length(transform->output_queue)
++                || gst_atomic_queue_length(transform->input_queue) || transform->draining
++                || (transform->stepper && gst_atomic_queue_length(transform->stepper->fifo))
++                ? S_OK : MF_E_TRANSFORM_NEED_MORE_INPUT;
++        return STATUS_SUCCESS;
++    }
++
+     if (!transform->output_sample && !get_transform_output(transform, sample))
+     {
+         sample->size = 0;

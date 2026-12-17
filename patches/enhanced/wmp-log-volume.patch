@@ -1,0 +1,21 @@
+diff --git a/dlls/wmp/player.c b/dlls/wmp/player.c
+index 2ed2b685..c0fb9f30 100755
+--- a/dlls/wmp/player.c
++++ b/dlls/wmp/player.c
+@@ -17,6 +17,7 @@
+  */
+ 
+ #include "wmp_private.h"
++#include <math.h>
+ 
+ #include "wine/debug.h"
+ #include <nserror.h>
+@@ -1318,7 +1319,7 @@ static HRESULT WINAPI WMPSettings_put_volume(IWMPSettings *iface, LONG v)
+         return S_OK;
+ 
+     /* IBasicAudio -   [-10000, 0], wmp - [0, 100] */
+-    v = 10000 * v / 100 - 10000;
++    v = v <= 0 ? -10000 : v >= 100 ? 0 : (LONG)(2000.0 * log10(v / 100.0));
+     if (!This->basic_audio)
+         return S_FALSE;
+ 

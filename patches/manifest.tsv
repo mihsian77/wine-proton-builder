@@ -78,3 +78,11 @@ enhanced/backport-10.11-writewatch-execute-write.patch	enhanced	10.10		no	wine10
 enhanced/backport-10.11-kernelbase-trans-underflow.patch	enhanced	10.10		no	wine10.11 回移：kernelbase trans 检查数组下溢修复
 enhanced/backport-10.11-msvcrt-sh-secure.patch	enhanced	10.10		no	wine10.11 回移：msvcrt 支持 _SH_SECURE
 enhanced/backport-10.11-user32-raw-pointer-stub.patch	enhanced	10.10		no	wine10.11 回移：user32 GetRawPointerDeviceData stub
+enhanced/wmp-log-volume.patch	enhanced	10.10		no	as147 私货转补丁：WMP 音量百分比转对数衰减
+enhanced/media-playback-sar-fixes.patch	enhanced	10.10		no	as147 私货转补丁：mf SAR 有界音频预取与播放链修复（evr/session/source/wg_transform）
+enhanced/evr-gl-fence-wait.patch	enhanced	10.10		no	as147 私货转补丁：EVR 预卷前置与 wined3d GL fence 等待
+enhanced/ddraw-gdi-overlay-guard.patch	enhanced	10.10		no	as147 私货转补丁：DDraw overlay 在 GDI 前缓冲路径拒收
+enhanced/vmr-imagesync-register.patch	enhanced	10.10		no	as147 私货转补丁：wine.inf 注册 quartz VMR ImageSync
+enhanced/winegstreamer-videoscale.patch	enhanced	10.10		no	as147 私货转补丁：wg_parser 视频缩放修复
+enhanced/d2d1-stroke-style.patch	enhanced	10.10		no	as147 私货转补丁：d2d1 draw geometry stroke style
+enhanced/d2d1-device-context-options.patch	enhanced	10.10		no	as147 私货转补丁：d2d1 device context options
