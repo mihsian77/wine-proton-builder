@@ -3156,19 +3156,3 @@ index e83ef64e..4acdeee5 100755
              pulse_cond_wait();
      }
      pa_stream_unref(stream->stream);
-diff --git a/dlls/winex11.drv/keyboard.c b/dlls/winex11.drv/keyboard.c
-index ba52f002..55dc3fe6 100755
---- a/dlls/winex11.drv/keyboard.c
-+++ b/dlls/winex11.drv/keyboard.c
-@@ -61,7 +61,7 @@ WINE_DECLARE_DEBUG_CHANNEL(key);
- static const unsigned int ControlMask = 1 << 2;
- 
- static int min_keycode, max_keycode, keysyms_per_keycode;
--static KeySym *key_mapping;
-+
- static WORD keyc2vkey[256], keyc2scan[256];
- 
- static int NumLockMask, ScrollLockMask, AltGrMask; /* mask in the XKeyEvent state */
--- 
-2.34.1
-
