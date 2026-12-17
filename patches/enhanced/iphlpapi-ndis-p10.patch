@@ -1,5 +1,5 @@
 diff --git a/dlls/iphlpapi/iphlpapi_main.c b/dlls/iphlpapi/iphlpapi_main.c
-index 207c2ae20d0..c92e9814207 100644
+index 78000a62..2bbbf646 100755
 --- a/dlls/iphlpapi/iphlpapi_main.c
 +++ b/dlls/iphlpapi/iphlpapi_main.c
 @@ -44,9 +44,18 @@
@@ -389,7 +389,7 @@ index 207c2ae20d0..c92e9814207 100644
  }
  
  static void address_entry_free( void *ptr, ULONG offset, void *ctxt )
-@@ -1322,34 +1438,107 @@ err:
+@@ -1322,34 +1438,114 @@ err:
  ULONG WINAPI DECLSPEC_HOTPATCH GetAdaptersAddresses( ULONG family, ULONG flags, void *reserved,
                                                       IP_ADAPTER_ADDRESSES *aa, ULONG *size )
  {
@@ -402,11 +402,11 @@ index 207c2ae20d0..c92e9814207 100644
      TRACE( "(%ld, %08lx, %p, %p, %p)\n", family, flags, reserved, aa, size );
  
 -    if (!size) return ERROR_INVALID_PARAMETER;
--
--    err = adapters_addresses_alloc( family, flags, &info, &count );
--    if (err) return err;
 +    if (!size) return ERROR_INVALID_PARAMETER;  
  
+-    err = adapters_addresses_alloc( family, flags, &info, &count );
+-    if (err) return err;
+-
 -    needed = adapters_addresses_size( info );
 -    if (!aa || *size < needed)
 +    adapters_info = read_adapters_info_from_file( &adapter_info_size );
@@ -491,22 +491,28 @@ index 207c2ae20d0..c92e9814207 100644
 +    else 
      {
 -        if (!(sorted = adapters_addresses_sort( info, count ))) err = ERROR_OUTOFMEMORY;
--        else
-+        IP_ADAPTER_ADDRESSES *info;
-+        DWORD err, needed;
++        IP_ADAPTER_ADDRESSES *info, **sorted;
++        DWORD err, needed, count;
 +    
-+        err = adapters_addresses_alloc( family, flags, &info );
++        err = adapters_addresses_alloc( family, flags, &info, &count );
 +        if (err) return err;
 +        needed = adapters_addresses_size( info );
 +        if (!aa || *size < needed)
++        {
++            *size = needed;
++            err = ERROR_BUFFER_OVERFLOW;
++        }
+         else
          {
 -            adapters_addresses_copy( aa, sorted, count );
 -            heap_free( sorted );
-+            *size = needed;
-+            err = ERROR_BUFFER_OVERFLOW;
++            if (!(sorted = adapters_addresses_sort( info, count ))) err = ERROR_OUTOFMEMORY;
++            else
++            {
++                adapters_addresses_copy( aa, sorted, count );
++                heap_free( sorted );
++            }
          }
-+        else
-+            adapters_addresses_copy( aa, info );
 +        adapters_addresses_free( info );
 +        return err;
      }
