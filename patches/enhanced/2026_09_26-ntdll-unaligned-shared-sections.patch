@@ -1,7 +1,7 @@
 --- a/dlls/ntdll/unix/virtual.c
 +++ b/dlls/ntdll/unix/virtual.c
 @@ -3168,8 +3168,32 @@
-                             debugstr_us(nt_name), sec[i].Name, ptr + sec[i].VirtualAddress,
+                             debugstr_w(filename), sec[i].Name, ptr + sec[i].VirtualAddress,
                              sec[i].PointerToRawData, (int)pos, file_size, map_size,
                              sec[i].Characteristics );
 +            pos += (sec[i].VirtualAddress - pos) & host_page_mask;
@@ -16,7 +16,7 @@
 +                char *host = ROUND_ADDR( ptr + sec[i].VirtualAddress, host_page_mask );
 +
 +                FIXME_(module)( "%s shared section %.8s is not host page aligned, sharing %#lx of %#lx bytes\n",
-+                                debugstr_us(nt_name), sec[i].Name,
++                                debugstr_w(filename), sec[i].Name,
 +                                shared_end > shared_start ? (unsigned long)(shared_end - shared_start) : 0UL,
 +                                (unsigned long)map_size );
 +                mprotect( host, ROUND_SIZE( ptr + sec[i].VirtualAddress, map_size, host_page_mask ), PROT_READ | PROT_WRITE );
@@ -26,14 +26,14 @@
 +                                        pos + (shared_start - sec[i].VirtualAddress),
 +                                        VPROT_COMMITTED | VPROT_READ | VPROT_WRITE, FALSE ) != STATUS_SUCCESS)
 +                {
-+                    ERR_(module)( "Could not map %s shared section %.8s\n", debugstr_us(nt_name), sec[i].Name );
++                    ERR_(module)( "Could not map %s shared section %.8s\n", debugstr_w(filename), sec[i].Name );
 +                    goto done;
 +                }
 +            }
 +            else if (map_file_into_view( view, shared_fd, sec[i].VirtualAddress, map_size, pos,
 +                                         VPROT_COMMITTED | VPROT_READ | VPROT_WRITE, FALSE ) != STATUS_SUCCESS)
              {
-                 ERR_(module)( "Could not map %s shared section %.8s\n", debugstr_us(nt_name), sec[i].Name );
+                 ERR_(module)( "Could not map %s shared section %.8s\n", debugstr_w(filename), sec[i].Name );
                  goto done;
 --- a/server/mapping.c
 +++ b/server/mapping.c
