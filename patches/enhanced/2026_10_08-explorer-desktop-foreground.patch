@@ -1,10 +1,12 @@
+diff --git a/programs/explorer/desktop.c b/programs/explorer/desktop.c
+index 6ef7cf5a..4603d052 100755
 --- a/programs/explorer/desktop.c
 +++ b/programs/explorer/desktop.c
-@@ -1288,6 +1288,7 @@
+@@ -1294,6 +1294,7 @@ void manage_desktop( WCHAR *arg )
          SetWindowPos( hwnd, 0, GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_YVIRTUALSCREEN),
                        GetSystemMetrics(SM_CXVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN),
                        SWP_SHOWWINDOW );
-+        NtUserSetForegroundWindowInternal( hwnd );
++        NtUserSetForegroundWindow( hwnd );
          thread = CreateThread( NULL, 0, clipboard_thread, NULL, 0, &id );
          if (thread) CloseHandle( thread );
          SystemParametersInfoW( SPI_SETDESKWALLPAPER, 0, NULL, FALSE );
