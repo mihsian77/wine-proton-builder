@@ -1,0 +1,33 @@
+diff --git a/dlls/user32/input.c b/dlls/user32/input.c
+index 709d2f83793..6d26e4feb3b 100644
+--- a/dlls/user32/input.c
++++ b/dlls/user32/input.c
+@@ -772,6 +772,15 @@ BOOL WINAPI GetPointerTouchInfo( UINT32 id, POINTER_TOUCH_INFO *info )
+     return FALSE;
+ }
+ 
++BOOL WINAPI GetRawPointerDeviceData( UINT32 id, UINT32 hist_count, UINT32 prop_count,
++                                     POINTER_DEVICE_PROPERTY *properties, LONG *values )
++{
++    FIXME( "id %u, count %u, prop_count %u, properties %p, values %p stub!\n",
++           id, hist_count, prop_count, properties, values );
++    SetLastError( ERROR_CALL_NOT_IMPLEMENTED );
++    return FALSE;
++}
++
+ BOOL WINAPI GetPointerTouchInfoHistory( UINT32 id, UINT32 *count, POINTER_TOUCH_INFO *info )
+ {
+     FIXME( "id %u, count %p, info %p stub!\n", id, count, info );
+diff --git a/dlls/user32/user32.spec b/dlls/user32/user32.spec
+index 29848b3ea0f..a4680054438 100644
+--- a/dlls/user32/user32.spec
++++ b/dlls/user32/user32.spec
+@@ -660,7 +660,7 @@
+ @ stdcall GetRawInputDeviceInfoA(ptr long ptr ptr)
+ @ stdcall GetRawInputDeviceInfoW(ptr long ptr ptr) NtUserGetRawInputDeviceInfo
+ @ stdcall GetRawInputDeviceList(ptr ptr long) NtUserGetRawInputDeviceList
+-# @ stub GetRawPointerDeviceData
++@ stdcall GetRawPointerDeviceData(long long long ptr ptr)
+ # @ stub GetReasonTitleFromReasonCode
+ @ stdcall GetRegisteredRawInputDevices(ptr ptr long) NtUserGetRegisteredRawInputDevices
+ @ stdcall GetScrollBarInfo(long long ptr) NtUserGetScrollBarInfo

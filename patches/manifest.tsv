@@ -65,3 +65,16 @@ enhanced/winex11-cursor-scale.patch	enhanced	10.10		no	winex11 光标缩放
 enhanced/ntdll-dns-resolv-bootstrap.patch	enhanced	10.10		no	无 resolv.conf 时 DNS 路径兜底，函数名已避开 timeout-guard 同名
 enhanced/dinput-gamepad-enum.patch	enhanced	10.10		no	dinput 手柄枚举增量（Bruno 系）
 enhanced/xinput-controller-rework.patch	enhanced	10.10		no	xinput 控制器栈重整（Bruno 系）
+enhanced/backport-10.11-arm64-exec-faults.patch	enhanced	10.10		no	wine10.11 回移：ARM64 执行故障按 ESR 正确上报（bionic 线受益）
+enhanced/backport-10.11-opengl-memdc-rgb565.patch	enhanced	10.10		no	wine10.11 回移：内存 DC 忽略 RGB565 像素格式
+enhanced/backport-10.11-mfmediaengine-seek-xvp.patch	enhanced	10.10		no	wine10.11 回移：mfmediaengine seek 只转发最新时间；播放拓扑启用 XVP
+enhanced/backport-10.11-mf-thinning-clock.patch	enhanced	10.10		no	wine10.11 回移：mf 节流不转发给 clock
+enhanced/backport-10.11-atom-clamp-maxintatom.patch	enhanced	10.10		no	wine10.11 回移：user32/win32u atom 值钳制到 MAXINTATOM
+enhanced/backport-10.11-lresult-return-truncation.patch	enhanced	10.10		no	wine10.11 回移：CallWindowProc 返回值用 LRESULT 存储防 64 位截断
+enhanced/backport-10.11-clipboard-format-atom-name.patch	enhanced	10.10		no	wine10.11 回移：剪贴板格式名走 get_user_atom_name 新请求
+enhanced/backport-10.11-server-mutex-release-checks.patch	enhanced	10.10		no	wine10.11 回移：server mutex do_release 检查移入锁内
+enhanced/backport-10.11-winex11-managed-stackmode.patch	enhanced	10.10		no	wine10.11 回移：X11 不单独请求 CWStackMode
+enhanced/backport-10.11-writewatch-execute-write.patch	enhanced	10.10		no	wine10.11 回移：写监视页标志修正，修 exec+write 异常处理
+enhanced/backport-10.11-kernelbase-trans-underflow.patch	enhanced	10.10		no	wine10.11 回移：kernelbase trans 检查数组下溢修复
+enhanced/backport-10.11-msvcrt-sh-secure.patch	enhanced	10.10		no	wine10.11 回移：msvcrt 支持 _SH_SECURE
+enhanced/backport-10.11-user32-raw-pointer-stub.patch	enhanced	10.10		no	wine10.11 回移：user32 GetRawPointerDeviceData stub

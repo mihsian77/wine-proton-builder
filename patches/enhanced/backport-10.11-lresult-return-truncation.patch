@@ -1,0 +1,69 @@
+diff --git a/dlls/msi/dialog.c b/dlls/msi/dialog.c
+index 57c9cc9bc9e..bfe494de30d 100644
+--- a/dlls/msi/dialog.c
++++ b/dlls/msi/dialog.c
+@@ -1183,7 +1183,7 @@ struct msi_scrolltext_info
+ static LRESULT WINAPI MSIScrollText_WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+ {
+     struct msi_scrolltext_info *info;
+-    HRESULT r;
++    LRESULT r;
+ 
+     TRACE( "%p %04x %#Ix %#Ix\n", hWnd, msg, wParam, lParam );
+ 
+@@ -1760,7 +1760,7 @@ static void mask_next_control( struct msi_maskedit_info *info, HWND hWnd )
+ static LRESULT WINAPI MSIMaskedEdit_WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
+ {
+     struct msi_maskedit_info *info;
+-    HRESULT r;
++    LRESULT r;
+ 
+     TRACE("%p %04x %#Ix %#Ix\n", hWnd, msg, wParam, lParam);
+ 
+@@ -2383,7 +2383,7 @@ static LRESULT WINAPI MSISelectionTree_WndProc(HWND hWnd, UINT msg, WPARAM wPara
+ {
+     struct msi_selection_tree_info *info;
+     TVHITTESTINFO tvhti;
+-    HRESULT r;
++    LRESULT r;
+ 
+     TRACE("%p %04x %#Ix %#Ix\n", hWnd, msg, wParam, lParam);
+ 
+
+diff --git a/dlls/comctl32/ipaddress.c b/dlls/comctl32/ipaddress.c
+index be7e45def97..af1ae11300e 100644
+--- a/dlls/comctl32/ipaddress.c
++++ b/dlls/comctl32/ipaddress.c
+@@ -529,7 +529,7 @@ IPADDRESS_SubclassProc (HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+  	    if(isdigit(c)) {
+ 		if(len == 2 && startsel==endsel && endsel==len) {
+ 		    /* process the digit press before we check the field */
+-		    int return_val = CallWindowProcW (part->OrigProc, hwnd, uMsg, wParam, lParam);
++		    LRESULT return_val = CallWindowProcW (part->OrigProc, hwnd, uMsg, wParam, lParam);
+ 
+ 		    /* if the field value was changed stay at the current field */
+ 		    if(!IPADDRESS_ConstrainField(infoPtr, index))
+
+diff --git a/dlls/comdlg32/colordlg.c b/dlls/comdlg32/colordlg.c
+index 2ee331bb9ae..041c02fd7f6 100644
+--- a/dlls/comdlg32/colordlg.c
++++ b/dlls/comdlg32/colordlg.c
+@@ -848,7 +848,8 @@ static BOOL CC_HookCallChk( const CHOOSECOLORW *lpcc )
+ static LRESULT CC_WMInitDialog( HWND hDlg, WPARAM wParam, LPARAM lParam )
+ {
+    CHOOSECOLORW *cc = (CHOOSECOLORW*)lParam;
+-   int i, res;
++   int i;
++   LRESULT res;
+    int r, g, b;
+    HWND hwnd;
+    RECT rect;
+@@ -1198,7 +1199,7 @@ static INT_PTR CALLBACK ColorDlgProc( HWND hDlg, UINT message,
+                                    WPARAM wParam, LPARAM lParam )
+ {
+ 
+- int res;
++ INT_PTR res;
+  CCPRIV *lpp = GetPropW( hDlg, L"colourdialogprop" );
+ 
+  if (message != WM_INITDIALOG)

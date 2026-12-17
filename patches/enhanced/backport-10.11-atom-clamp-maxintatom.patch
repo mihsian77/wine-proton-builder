@@ -1,0 +1,27 @@
+diff --git a/dlls/user32/class.c b/dlls/user32/class.c
+index 9c7bd3a5c6b..3ace0d5528f 100644
+--- a/dlls/user32/class.c
++++ b/dlls/user32/class.c
+@@ -52,7 +52,7 @@ ATOM get_int_atom_value( UNICODE_STRING *name )
+     {
+         if (*ptr < '0' || *ptr > '9') return 0;
+         ret = ret * 10 + *ptr++ - '0';
+-        if (ret > 0xffff) return 0;
++        if (ret >= MAXINTATOM) return 0;
+     }
+     return ret;
+ }
+
+diff --git a/dlls/win32u/class.c b/dlls/win32u/class.c
+index c62e920b77e..1180a62d055 100644
+--- a/dlls/win32u/class.c
++++ b/dlls/win32u/class.c
+@@ -297,7 +297,7 @@ ATOM get_int_atom_value( UNICODE_STRING *name )
+     {
+         if (*ptr < '0' || *ptr > '9') return 0;
+         ret = ret * 10 + *ptr++ - '0';
+-        if (ret > 0xffff) return 0;
++        if (ret >= MAXINTATOM) return 0;
+     }
+     return ret;
+ }
