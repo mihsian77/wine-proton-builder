@@ -1,0 +1,106 @@
+From 39ce1f5c6868da43772bf4f617b08bd1e7be396f Mon Sep 17 00:00:00 2001
+From: Akihiro Sagawa <sagawa.aki@gmail.com>
+Date: Tue, 4 Nov 2025 21:14:12 +0900
+Subject: [PATCH] winegstreamer: Add ARGB32 format support for 32 bpp AVI
+ videos.
+
+
+--- a/dlls/winegstreamer/quartz_parser.c
++++ b/dlls/winegstreamer/quartz_parser.c
+@@ -2560,71 +2560,95 @@
+ {
+     wg_parser_t parser = filter->wg_parser;
+     struct parser_source *src;
+     uint32_t i, stream_count;
+     WCHAR source_name[20];
+ 
+     stream_count = wg_parser_get_stream_count(parser);
+     for (i = 0; i < stream_count; ++i)
+     {
+         swprintf(source_name, ARRAY_SIZE(source_name), L"Stream %02u", i);
+         src = create_pin(filter, wg_parser_get_stream(parser, i), source_name);
+         if (!src)
+             return FALSE;
+         src->interpolate_timestamps = TRUE;
+     }
+ 
+     return TRUE;
+ }
+ 
+ static HRESULT avi_splitter_source_query_accept(struct parser_source *pin, const AM_MEDIA_TYPE *mt)
+ {
+     struct wg_format format;
+     AM_MEDIA_TYPE pad_mt;
+     HRESULT hr;
+ 
+     wg_parser_stream_get_current_format(pin->wg_stream, &format);
+     if (!amt_from_wg_format(&pad_mt, &format, false))
+         return E_OUTOFMEMORY;
+     hr = compare_media_types(mt, &pad_mt) ? S_OK : S_FALSE;
+     FreeMediaType(&pad_mt);
++
++    /* For 32 bpp AVI files, also accept ARGB32 format. */
++    if (hr == S_FALSE
++        && format.major_type == WG_MAJOR_TYPE_VIDEO
++        && format.u.video.format == WG_VIDEO_FORMAT_BGRx)
++    {
++        format.u.video.format = WG_VIDEO_FORMAT_BGRA;
++        if (!amt_from_wg_format(&pad_mt, &format, false))
++            return E_OUTOFMEMORY;
++        hr = compare_media_types(mt, &pad_mt) ? S_OK : S_FALSE;
++        FreeMediaType(&pad_mt);
++    }
++
+     return hr;
+ }
+ 
+ static HRESULT avi_splitter_source_get_media_type(struct parser_source *pin,
+         unsigned int index, AM_MEDIA_TYPE *mt)
+ {
+     struct wg_format format;
+ 
+-    if (index > 0)
++    if (index > 1)
+         return VFW_S_NO_MORE_ITEMS;
++
+     wg_parser_stream_get_current_format(pin->wg_stream, &format);
++    if (format.major_type == WG_MAJOR_TYPE_VIDEO
++        && format.u.video.format == WG_VIDEO_FORMAT_BGRx)
++    {
++        /* Offer ARGB32 format as the first candidate for 32 bpp AVI files. */
++        if (index == 0)
++            format.u.video.format = WG_VIDEO_FORMAT_BGRA;
++    }
++    else if (index > 0)
++        return VFW_S_NO_MORE_ITEMS;
++
+     if (!amt_from_wg_format(mt, &format, false))
+         return E_OUTOFMEMORY;
+     return S_OK;
+ }
+ 
+ HRESULT avi_splitter_create(IUnknown *outer, IUnknown **out)
+ {
+     struct parser *object;
+     HRESULT hr;
+ 
+     if (FAILED(hr = parser_create(TRUE, &object)))
+         return hr;
+ 
+     strmbase_filter_init(&object->filter, outer, &CLSID_AviSplitter, &filter_ops);
+     strmbase_sink_init(&object->sink, &object->filter, L"input pin", &avi_splitter_sink_ops, NULL);
+     object->init_gst = avi_splitter_filter_init_gst;
+     object->source_query_accept = avi_splitter_source_query_accept;
+     object->source_get_media_type = avi_splitter_source_get_media_type;
+ 
+     TRACE("Created AVI splitter %p.\n", object);
+     *out = &object->filter.IUnknown_inner;
+     return S_OK;
+ }
+ 
+ static HRESULT mpeg_splitter_sink_query_accept(struct strmbase_pin *iface, const AM_MEDIA_TYPE *mt)
+ {
+     if (!IsEqualGUID(&mt->majortype, &MEDIATYPE_Stream))
+         return S_FALSE;
+     if (IsEqualGUID(&mt->subtype, &MEDIASUBTYPE_MPEG1Audio)
+             || IsEqualGUID(&mt->subtype, &MEDIASUBTYPE_MPEG1System))

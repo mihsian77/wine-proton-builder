@@ -71,6 +71,61 @@ wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-
 | Pipetto-crypto/wine arm64ec「ntdll 拒绝非 4K 页」补丁 | fatal_error 硬拒绝（Hangover 约束），Android 16KB 页场景禁移植 |
 | Madeira 的补丁集 | GPL-3.0，只可参考思路，代码独立实现 |
 
+## 10.10 的 10.15 媒体回移批（enhanced，2026-12-19 收）
+
+从 as14725836/wine10.15 的候选补丁中按组件顺序试叠并通过语义审查选入；全部 `enhanced`、`critical=no`、`since=10.10`、`until=10.10`（10.15 上游已含，避免 11.x 线重复），按 manifest 顺序应用。其中 AVI ARGB32、AVI 自底向上与 MPEG-1 codec data 三件在原 10.15 树依赖不同上下文，已重定位到 10.10 对应函数；mfsrcsnk SetRate 件改用本仓专用 source work_queue。
+
+| 补丁 | 档 | 基线 | 关键 | 用途 |
+|---|---|---|---|---|
+| backport-10.15-01-d8646199.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer WMSyncReader 采样失败返回 NS_E_NO_MORE_SAMPLES |
+| backport-10.15-02-39ce1f5c.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer AVI 32bpp 增加 ARGB32 格式协商（已重定位到 AVI splitter） |
+| backport-10.15-03-0021-winepulse-recover-wrapped-long-run-timing-gaps.patch | enhanced | 10.10 | no | 10.15 回移：winepulse 欠载后重置 started 状态 |
+| backport-10.15-03-d0bd65b0.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer AVI RGB 统一自底向上输出（已重定位到 AVI splitter） |
+| backport-10.15-03-wg-300079ac.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer DMO 数据不足时返回 S_FALSE |
+| backport-10.15-04-0024-mf-call-sample-grabber-callback-outside-sink-lock.patch | enhanced | 10.10 | no | 10.15 回移：mf sample grabber 回调移出 sink 锁 |
+| backport-10.15-05-0027-qasf-decommit-allocators-before-stopping-reader.patch | enhanced | 10.10 | no | 10.15 回移：qasf 异步 reader 停流前先 decommit 分配器 |
+| backport-10.15-05-60d5afc9.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer 仅在 SetOutputType 成功后切换 DMO 输出类型 |
+| backport-10.15-05-mfsrcsnk-de7e5c41.patch | enhanced | 10.10 | no | 10.15 回移：mfsrcsnk 提取 DEFINE_MF_ASYNC_PARAMS 宏 |
+| backport-10.15-06-0031-mfmediaengine-honor-autoplay-on-load.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine Load 时遵守 autoplay |
+| backport-10.15-06-8e555d72.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer SetOutputProps 失败路径补读线程等待 |
+| backport-10.15-06-mfsrcsnk-510defb0.patch | enhanced | 10.10 | no | 10.15 回移：mfsrcsnk 抽出 media_source_request_stream_sample |
+| backport-10.15-07-0037-mfmediaengine-report-live-ranges-correctly.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine 直播源 range 兼容上报 |
+| backport-10.15-07-0fb1762b.patch | enhanced | 10.10 | no | 10.15 回移：修复 wma decoder DMO SetOutputType |
+| backport-10.15-07-mfsrcsnk-ef0c506d.patch | enhanced | 10.10 | no | 10.15 回移：mfsrcsnk 窥视 stream token 不消费 |
+| backport-10.15-08-0038-mfmediaengine-bridge-cross-device-video-frames.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine 跨设备视频帧桥接 |
+| backport-10.15-08-da244ee6.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer 实现 media_object_Get{Input,Output}CurrentType |
+| backport-10.15-09-0039-mfmediaengine-bridge-live-video-frames.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine 系统内存视频帧直传 |
+| backport-10.15-10-0045-mfmediaengine-read-media-type-stream-attributes.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine 读取 media type 流属性 |
+| backport-10.15-10-mfsrcsnk-6da2b713.patch | enhanced | 10.10 | no | 10.15 回移：mfsrcsnk SetRate 改异步（改用 source work_queue） |
+| backport-10.15-11-0046-mfmediaengine-implement-stream-selection-query.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine 实现流选择查询 |
+| backport-10.15-11-de11bd29.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer 拒绝错误 formattype 的 WMA DMO 输出类型 |
+| backport-10.15-11-mfreadwrite-e770966e.patch | enhanced | 10.10 | no | 10.15 回移：mfreadwrite writer 结构增加 attributes 成员 |
+| backport-10.15-12-bce2756e.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer 拒绝声道数不一致的 WMA SetOutput |
+| backport-10.15-12-mfreadwrite-5798d89b.patch | enhanced | 10.10 | no | 10.15 回移：mfreadwrite 为 stream 增加 converter transform |
+| backport-10.15-14-0050-mfmediaengine-use-system-memory-for-live-video.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine 直播视频使用系统内存 sink |
+| backport-10.15-14-aeedb17f.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer resampler SetInputType 不清输出类型 |
+| backport-10.15-14-mfreadwrite-c76796b6.patch | enhanced | 10.10 | no | 10.15 回移：mfreadwrite 实现 IMFSinkWriterEx |
+| backport-10.15-13-mfreadwrite-800d3294.patch | enhanced | 10.10 | no | 10.15 回移：mfreadwrite 实现 sink_writer_SetInputMediaType（须排在 IMFSinkWriterEx 后） |
+| backport-10.15-15-bf444265.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer resampler SetInputType 支持空类型 |
+| backport-10.15-15-mfmediaengine-5ca2c743.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine SAR 会话 ID 用随机 GUID |
+| backport-10.15-16-0056-rtworkq-release-completed-serial-work-items.patch | enhanced | 10.10 | no | 10.15 回移：rtworkq 释放已完成的串行工作项 |
+| backport-10.15-16-79cf2852.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer resampler SetOutputType 支持空类型 |
+| backport-10.15-16-mfmediaengine-4424062e.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine 音量改按 stream 生效 |
+| backport-10.15-17-mfmediaengine-995bc46b.patch | enhanced | 10.10 | no | 10.15 回移：mfmediaengine TransferVideoFrame 支持 IWICBitmap |
+| backport-10.15-18-mf-12e77160.patch | enhanced | 10.10 | no | 10.15 回移：mf 服务缺失时返回 E_NOINTERFACE |
+| backport-10.15-19-534b8a3f.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer ProcessOutput 返回 S_FALSE 时修正 buffer 信息 |
+| backport-10.15-20-24e09df9.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer 修复复制错误 buffer |
+| backport-10.15-21-63d79461.patch | enhanced | 10.10 | no | 10.15 回移：quartz_transform seek 时刷新 wg_transform 缓冲 |
+| backport-10.15-22-c16f1149.patch | enhanced | 10.10 | no | 10.15 回移：winegstreamer MPEG-1 codec data 传给 GStreamer 解码器（已重定位 10.10 落点） |
+| backport-10.15-23-a9df0234.patch | enhanced | 10.10 | no | 10.15 回移：提高 MPEG 视频输出缓冲数，修 seek 后卡住 |
+| backport-10.15-24-42b8735a.patch | enhanced | 10.10 | no | 10.15 回移：wg_parser 把 videoconvert 放在 deinterlace 前 |
+| backport-10.15-26-3f5e40dc.patch | enhanced | 10.10 | no | 10.15 回移：video processor 不设 preferred size |
+| backport-10.15-27-c4f70c7d.patch | enhanced | 10.10 | no | 10.15 回移：wg_parser 初始化确保每流有缓冲或初始 gap |
+| backport-10.15-mf4fix-2720651b.patch | enhanced | 10.10 | no | 10.15 回移：mfsrcsnk EOP 后保持 running 状态 |
+| backport-10.15-mf4fix-7e70075f.patch | enhanced | 10.10 | no | 10.15 回移：mfsrcsnk 绝对字节流 seek 用 SetCurrentPosition |
+| backport-10.15-mf4fix-d2d8fb11.patch | enhanced | 10.10 | no | 10.15 回移：mfsrcsnk Shutdown 时释放 source stream |
+| backport-10.15-mf4fix-fe1911df.patch | enhanced | 10.10 | no | 10.15 回移：mfsrcsnk 忽略不支持的流媒体类型 |
+
 ## 升级纪律（基线从 11.x → 12.x 时）
 
 1. 先跑一次构建（profile=enhanced），看 `patch-log` 里哪件 SKIPPED/FAILED。
