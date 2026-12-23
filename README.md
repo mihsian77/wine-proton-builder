@@ -15,8 +15,8 @@
 
 - PE 侧 i386 + x86_64（WOW64 模式），NLS 中文资源随 PE 编入
 - unix 库按 16KB 页对齐，适配 16KB 页设备
-- prefix 由包内 wine 自身执行 wineboot 生成，注册表版本与产物一致
-- 每个 Release 附 SHA256SUMS.txt
+- prefix 由包内 wine 自身执行 wineboot 生成，注册表版本与产物一致，并注入 Noto CJK 中文字体
+- 每个 Release 附 SHA256SUMS.txt 与 patch-log.txt
 
 ## 补丁
 
@@ -27,14 +27,16 @@
 
 两条线，各自独立工作流。
 
-**glibc 线**（Wine 上游 tag 直编）：GitHub Actions → Build Wine
+**glibc 线**（Wine 基线直编，`sources.tsv` 有映射时走指定树与提交）：GitHub Actions → Build Wine
 
 | 输入 | 说明 |
 |---|---|
-| versions | 上游 tag `wine-<ver>` 的版本号，逗号分隔批量构建 |
+| versions | Wine 版本号，逗号分隔可多版本并行构建（如 `10.10,10.15`）；未映射版本走上游 tag `wine-<ver>` |
 | profile | core：仅路径修正；enhanced：路径修正 + 增强补丁集 |
 | publish | 构建成功后发布 Release |
 | prerelease | 预发布标记（自动构建、未经真机验证时使用） |
+
+多版本会按 `versions` 列表生成矩阵，每个版本在独立 runner 上并行构建。Build Wine 使用 ccache 缓存编译结果（按版本、profile 和补丁/构建脚本哈希区分），重复构建同一组合时跳过未变化的编译单元；编译线程数取 runner 的 `nproc`。
 
 **bionic 线**（GameNative/proton-wine 基底）：GitHub Actions → Build Proton
 - 目标 Android bionic：x86_64 / arm64ec，SDK 28，16KB 页对齐
@@ -77,7 +79,7 @@ release-notes-proton.sh  bionic 线 Release 正文
 
 - bionic Proton 线已接入，arm64ec 架构待首个构建验证
 - glibc 线 arm64 构建（llvm-mingw PE + aarch64 unix 库）
-- 上游 tag 监听，自动触发预发布构建
+- 上游 tag 监听已接入 watch-upstream，自动触发预发布构建
 
 ## 许可
 
