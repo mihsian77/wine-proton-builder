@@ -1,6 +1,8 @@
 # 补丁清单
 
-## 内置补丁
+补丁的分级、适用版本区间和关键性统一登记在 `patches/manifest.tsv`；每次构建实际应用或跳过了哪些补丁，以产物中的 `patch-log.txt` 为准，不在这里写死数量。
+
+## core 档位
 
 `patches/winlator-glibc-paths.patch`
 
@@ -10,19 +12,11 @@
 | `server/unicode.c` | NLS 目录指向 rootfs |
 | `dlls/ntdll/unix/server.c` | z 盘默认映射指向 rootfs |
 
-10.x/11.x 主线全版本 dry-run 通过，最近一版实测 socket 目录落在 rootfs/tmp。
+manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树，已含等价实现，因此在 10.10 构建中按 version_mismatch 跳过。
 
 ## enhanced 档位
 
-`patches/enhanced/`，6 件，主线全版本 dry-run 干净，最近一版编译与运行验证通过。
-
-| 补丁 | 作用 |
-|---|---|
-| `dlls_dnsapi_libresolv.c.patch` | dnsapi 走 libresolv |
-| `dns-timeout-guard.patch` | DNS 解析修正 |
-| `dlls_midimap_midimap.c.patch`、`dlls_midimap_Makefile.in.patch` | MIDI 映射 |
-| `dlls_win32u_clipboard.c.patch` | 剪贴板 |
-| `dlls_user32_Makefile.in.patch` | user32 构建适配 |
+`patches/enhanced/` 下全部由 `patches/manifest.tsv` 登记，含基础增强件（DNS 解析、DNS 超时守护、MIDI 映射、剪贴板、user32 构建适配等）和下面按来源分组的精选回移件。逐件清单与当前适用区间以 manifest 为准。
 
 ### 上游精选回移件（enhanced，失败跳过不阻断）
 
