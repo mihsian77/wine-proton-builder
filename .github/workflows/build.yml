@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       versions:
-        description: 'Wine 版本列表，逗号分隔（上游 tag wine-<ver>）'
+        description: 'Wine 版本列表，逗号分隔并行构建（如 10.10,10.15；未在 sources.tsv 映射的走 wine-mirror/wine tag）'
         required: true
-        default: '11.22'
+        default: '10.10'
       profile:
         description: '补丁档位：core=路径修正；enhanced=路径修正+增强补丁集'
         required: false
@@ -83,7 +83,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential bison flex pkg-config \
+            build-essential bison flex pkg-config ccache \
             gcc-mingw-w64-i686 g++-mingw-w64-i686 \
             gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 mingw-w64 \
             gettext zstd xz-utils unzip xvfb \
@@ -116,18 +116,38 @@ jobs:
       - name: Preflight
         run: |
           fail=0
-          for c in flex bison msgfmt make x86_64-w64-mingw32-gcc i686-w64-mingw32-gcc xvfb-run; do
+          for c in flex bison msgfmt make x86_64-w64-mingw32-gcc i686-w64-mingw32-gcc xvfb-run ccache; do
             command -v "$c" >/dev/null 2>&1 || { echo "MISS $c"; fail=1; }
           done
           exit $fail
 
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.ccache
+          key: ccache-${{ runner.os }}-wine-${{ matrix.version }}-${{ inputs.profile }}-${{ hashFiles('sources.tsv', 'patches/**', 'scripts/build.sh', 'scripts/apply-patches.sh') }}
+          restore-keys: |
+            ccache-${{ runner.os }}-wine-${{ matrix.version }}-${{ inputs.profile }}-
+
       - name: Build Wine
+        env:
+          CCACHE_DIR: ${{ github.workspace }}/.ccache
+          CCACHE_COMPILERCHECK: content
+          CCACHE_MAXSIZE: 3G
         run: |
+          mkdir -p "$RUNNER_TEMP/ccache-shims"
+          for tool in gcc g++ x86_64-w64-mingw32-gcc x86_64-w64-mingw32-g++ i686-w64-mingw32-gcc i686-w64-mingw32-g++; do
+            real="$(command -v "$tool")"
+            printf '#!/bin/sh\nexec ccache "%s" "$@"\n' "$real" > "$RUNNER_TEMP/ccache-shims/$tool"
+            chmod +x "$RUNNER_TEMP/ccache-shims/$tool"
+          done
+          export PATH="$RUNNER_TEMP/ccache-shims:$PATH"
           bash scripts/build.sh \
             --srcdir "${{ github.workspace }}/src" \
             --prefix /tmp/wine_build \
             --builddir /tmp/wine-build-tree \
-            --jobs "4"
+            --jobs "$(nproc)"
+          ccache -s || true
 
       - name: Generate prefixPack
         run: |
