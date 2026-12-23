@@ -83,7 +83,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            build-essential bison flex pkg-config ccache \
+            build-essential bison flex pkg-config ccache fonts-noto-cjk \
             gcc-mingw-w64-i686 g++-mingw-w64-i686 \
             gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 mingw-w64 \
             gettext zstd xz-utils unzip xvfb \
@@ -149,12 +149,23 @@ jobs:
             --jobs "$(nproc)"
           ccache -s || true
 
+      - name: Prepare CJK fonts
+        run: |
+          mkdir -p /tmp/cjk-fonts
+          regular="$(find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit)"
+          [ -n "$regular" ] || { echo "ERROR: fonts-noto-cjk 未安装"; exit 1; }
+          cp "$regular" /tmp/cjk-fonts/
+          bold="$(find /usr/share/fonts -name 'NotoSansCJK-Bold.ttc' -print -quit)"
+          [ -n "$bold" ] && cp "$bold" /tmp/cjk-fonts/ || true
+          ls -lh /tmp/cjk-fonts
+
       - name: Generate prefixPack
         run: |
           bash scripts/gen-prefixpack.sh \
             --wine-prefix /tmp/wine_build \
             --output /tmp/prefixPack.tar \
-            --workdir /tmp/prefixwork
+            --workdir /tmp/prefixwork \
+            --fonts /tmp/cjk-fonts
           tar -tf /tmp/prefixPack.tar | head -5
 
       - name: Package whp + wcp
