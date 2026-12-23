@@ -51,7 +51,7 @@ if [ ! -f "$PPWORK/.wine/.update-timestamp" ]; then
   printf 'disable\n' > "$PPWORK/.wine/.update-timestamp"
   echo "==> [proton] 注入 .wine/.update-timestamp（上游缺失）"
 fi
-tar --owner=0 --group=0 -C "$PPWORK" -cJf "$STAGING/prefixPack.txz" $(ls -A "$PPWORK")
+tar --owner=0 --group=0 -C "$PPWORK" -cJf "$STAGING/prefixPack.txz" .
 
 write_profile() {
   local type="$1"
