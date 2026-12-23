@@ -25,15 +25,19 @@ ISSUE_NUM="$(gh issue list -R "$REPO" --search "in:title ${ISSUE_TITLE}" --state
 if [ -z "$ISSUE_NUM" ]; then
   BODY="上游巡检状态（watch-upstream 工作流维护，仅构建记账，勿手改标记；监控汇报走对话，不写评论）。
 <!-- watch:last_wine=0 -->
-<!-- watch:pending_wine=none -->"
+<!-- watch:pending_wine=none -->
+<!-- watch:pending_run=none -->"
   ISSUE_NUM="$(gh issue create -R "$REPO" --title "$ISSUE_TITLE" --body "$BODY" --json number --jq .number)"
   echo "创建巡检 issue #$ISSUE_NUM"
 fi
 
 get_body() { gh issue view "$ISSUE_NUM" -R "$REPO" --json body --jq .body; }
 BODY="$(get_body)"
-LAST_WINE="$(grep -oP '<!-- watch:last_wine=\K[^ >]+' <<<"$BODY" | head -1)"
-PENDING_WINE="$(grep -oP '<!-- watch:pending_wine=\K[^ >]+' <<<"$BODY" | head -1)"
+get_marker() { grep -oP "<!-- watch:$1=\K[^ >]+" <<<"$BODY" | head -1 || true; }
+LAST_WINE="$(get_marker last_wine)"
+PENDING_WINE="$(get_marker pending_wine)"
+PENDING_RUN="$(get_marker pending_run)"
+PENDING_RUN="${PENDING_RUN:-none}"
 
 set_marker() {  # set_marker <key> <value>
   NEW_BODY="$(CUR="$BODY" KEY="$1" VAL="$2" python3 -c '
@@ -57,23 +61,64 @@ OURS="$(gh release list -R "$REPO" --limit 100 --json tagName --jq '.[].tagName'
 LATEST_TAG="$(gh api --paginate 'repos/wine-mirror/wine/git/matching-refs/tags/wine-1' \
   | grep -oP '"ref":\s*"refs/tags/wine-\K[0-9]+\.[0-9]+(?=")' | sort -uV | tail -1 || true)"
 
-# 待确认构建先结账：成功才落账，失败锁版本报警（防止每天重复烧 CI）
+# 待确认构建先结账：只认触发时记录的 run id，成功才落账；
+# 失败/取消/超时等任何 completed 非 success 终态都锁版本报警（防止每天重复烧 CI）。
+parse_run_json() {
+  python3 -c 'import json, sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+print(d.get("databaseId", ""))
+print(d.get("status", ""))
+print(d.get("conclusion") or "")'
+}
+SKIP_WINE=0
 if [ -n "$PENDING_WINE" ] && [ "$PENDING_WINE" != "none" ]; then
-  RUN_LINE="$(gh run list -R "$REPO" --workflow build.yml --limit 1 | head -1)"
-  RUN_STATUS="$(cut -f1 <<<"$RUN_LINE")"
-  RUN_CONC="$(cut -f2 <<<"$RUN_LINE")"
-  if [ "$RUN_CONC" = "success" ]; then
-    set_marker last_wine "$PENDING_WINE"
-    set_marker pending_wine none
-    echo "wine-${PENDING_WINE} 构建成功，已落账。"
-  elif [ "$RUN_CONC" = "failure" ]; then
-    set_marker last_wine "$PENDING_WINE"
-    set_marker pending_wine none
-    echo "⚠️ wine-${PENDING_WINE} 构建失败，版本已锁定不再自动重试。修好后把标记 last_wine 改回上一成功版本即可解锁。"
-    echo "wine-${PENDING_WINE} 构建失败，锁定报警"
+  RUN_JSON=""
+  RUN_ID=""
+  if [ "$PENDING_RUN" != "none" ]; then
+    RUN_ID="$PENDING_RUN"
+    RUN_JSON="$(gh run view "$PENDING_RUN" -R "$REPO" --json databaseId,status,conclusion 2>/dev/null || true)"
   else
-    echo "wine-${PENDING_WINE} 构建进行中（${RUN_STATUS}），下轮再结账"
+    # 兼容没有 pending_run 标记的旧状态：退回最新 build.yml run，并补绑 run id
+    RUN_JSON="$(gh run list -R "$REPO" --workflow build.yml --limit 1 \
+      --json databaseId,status,conclusion --jq '.[0]' 2>/dev/null || true)"
+    if [ -n "$RUN_JSON" ] && [ "$RUN_JSON" != "null" ]; then
+      readarray -t META < <(parse_run_json <<<"$RUN_JSON")
+      RUN_ID="${META[0]:-}"
+      [ -n "$RUN_ID" ] && set_marker pending_run "$RUN_ID"
+    fi
+  fi
+
+  if [ -z "$RUN_JSON" ] || [ "$RUN_JSON" = "null" ]; then
+    echo "⚠️ 找不到 wine-${PENDING_WINE} 的待结账构建记录（pending_run=${PENDING_RUN}），保持待结账，人工核查"
     SKIP_WINE=1
+  else
+    readarray -t META < <(parse_run_json <<<"$RUN_JSON")
+    RUN_STATUS="${META[1]:-}"
+    RUN_CONC="${META[2]:-}"
+    if [ "$RUN_STATUS" = "completed" ]; then
+      if [ "$RUN_CONC" = "success" ]; then
+        set_marker last_wine "$PENDING_WINE"
+        set_marker pending_wine none
+        set_marker pending_run none
+        LAST_WINE="$PENDING_WINE"
+        SKIP_WINE=1
+        echo "wine-${PENDING_WINE} 构建成功（run #${RUN_ID}），已落账。"
+      else
+        set_marker last_wine "$PENDING_WINE"
+        set_marker pending_wine none
+        set_marker pending_run none
+        LAST_WINE="$PENDING_WINE"
+        SKIP_WINE=1
+        echo "⚠️ wine-${PENDING_WINE} 构建结束但结论为 ${RUN_CONC:-unknown}（run #${RUN_ID}），版本已锁定不再自动重试。修好后把标记 last_wine 改回上一成功版本即可解锁。"
+        echo "wine-${PENDING_WINE} 构建未成功（${RUN_CONC:-unknown}），锁定报警"
+      fi
+    else
+      echo "wine-${PENDING_WINE} 构建进行中（${RUN_STATUS:-unknown}，run #${RUN_ID}），下轮再结账"
+      SKIP_WINE=1
+    fi
   fi
 fi
 
@@ -81,10 +126,27 @@ if [ -n "$LATEST_TAG" ] && [ "${SKIP_WINE:-0}" != "1" ]; then
   BASE="$(printf '%s\n%s\n' "$OURS" "$LAST_WINE" | grep -v '^0$' | sort -uV | tail -1)"
   BASE="${BASE:-0}"
   if [ "$(printf '%s\n%s\n' "$BASE" "$LATEST_TAG" | sort -V | tail -1)" != "$BASE" ]; then
-    echo "wine-mirror 发布 wine-${LATEST_TAG}（基线 ${BASE}），已触发构建（预发布 wine-${LATEST_TAG}-auto）。"
+    echo "wine-mirror 发布 wine-${LATEST_TAG}（基线 ${BASE}），触发构建（预发布 wine-${LATEST_TAG}-auto）..."
+    PREV_RUN_ID="$(gh run list -R "$REPO" --workflow build.yml --limit 1 \
+      --json databaseId --jq '.[0].databaseId // 0' 2>/dev/null || echo 0)"
+    case "$PREV_RUN_ID" in ''|*[!0-9]*) PREV_RUN_ID=0 ;; esac
     gh workflow run build.yml -R "$REPO" \
       -f versions="$LATEST_TAG" -f profile=enhanced -f publish=true -f prerelease=true
+    RUN_ID=""
+    for _ in $(seq 1 15); do
+      sleep 2
+      RUN_ID="$(gh run list -R "$REPO" --workflow build.yml --event workflow_dispatch --limit 20 \
+        --json databaseId,event --jq "map(select(.event == \"workflow_dispatch\" and .databaseId > ${PREV_RUN_ID})) | map(.databaseId) | min // empty" 2>/dev/null || true)"
+      [ -n "$RUN_ID" ] && break
+    done
     set_marker pending_wine "$LATEST_TAG"
+    if [ -n "$RUN_ID" ]; then
+      set_marker pending_run "$RUN_ID"
+      echo "已触发并记录构建 run #${RUN_ID}。"
+    else
+      set_marker pending_run none
+      echo "WARNING: 触发成功但未捕获到新构建 run id，下轮按最新 build.yml run 兜底结账。"
+    fi
   else
     echo "wine-mirror 无新版本（基线 $BASE）"
   fi
