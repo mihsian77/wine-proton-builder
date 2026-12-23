@@ -5,7 +5,7 @@
 # 结构：
 #   根目录: bin/ lib/ share/ profile.json prefixPack.txz
 #   prefixPack.txz: xz -9e
-#   外层: zstd --ultra -22
+#   外层: 默认 xz -9e（WCP_COMPRESS=zstd 时 zstd --ultra -22）
 #
 # 用法：package-wcp.sh <install_prefix> <prefixPack.tar> <输出.wcp> <版本> <架构，默认 x86_64>
 # ==============================================================================
@@ -38,7 +38,7 @@ cat > "${TMP}/profile.json" <<EOF
 {
   "type": "Wine",
   "versionName": "${VERSION}-${ARCH}",
-  "versionCode": 1,
+  "versionCode": 0,
   "description": "Wine ${VERSION} ${ARCH} - NLS multi-language Chinese localized",
   "files": [],
   "wine": {
