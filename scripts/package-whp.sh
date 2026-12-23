@@ -3,7 +3,7 @@
 # package-whp.sh - Winlator whp 格式打包（winlator-pulse）
 #
 # 结构（对第三方 wine-11.8.1.whp 实测得到）：
-#   wine-$version-/    bin/ lib/ share/
+#   wine-$version/     bin/ lib/ share/
 #   container-pattern-$version.tzst    prefixPack 的 zstd 压缩
 #   外层：zstd，magic 28b52ffd
 #
@@ -30,8 +30,10 @@ PREFIX_TAR="$(cd "$(dirname "${PREFIX_TAR}")" && pwd)/$(basename "${PREFIX_TAR}"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
+# 目录名必须与 WineInfo.fromIdentifier 使用的 identifier 一致，不能带尾连字符，
+# 否则导入后容器保存 wine-10.10，下次启动按 wine-10.10 查找会落空。
 echo "==> [whp] 组织目录结构"
-WINE_DIR="${TMP}/wine-${VERSION}-"
+WINE_DIR="${TMP}/wine-${VERSION}"
 mkdir -p "${WINE_DIR}"
 cp -r "${INSTALL_PREFIX}/bin" "${WINE_DIR}/"
 cp -r "${INSTALL_PREFIX}/lib" "${WINE_DIR}/"
@@ -56,5 +58,5 @@ PATTERN_OUT="$(dirname "${OUTPUT}")/wine-${VERSION}-${ARCH}_container_pattern.tz
 cp "${TMP}/container-pattern-${VERSION}.tzst" "${PATTERN_OUT}"
 echo "==> [whp] 独立容器模板: ${PATTERN_OUT} ($(du -h "${PATTERN_OUT}" | cut -f1))"
 cd "${TMP}"
-tar --owner=0 --group=0 -I "zstd -T0 -19" -cf "${OUTPUT}" "wine-${VERSION}-" "container-pattern-${VERSION}.tzst"
+tar --owner=0 --group=0 -I "zstd -T0 -19" -cf "${OUTPUT}" "wine-${VERSION}" "container-pattern-${VERSION}.tzst"
 echo "==> [whp] 完成: ${OUTPUT} ($(du -h "${OUTPUT}" | cut -f1))"
