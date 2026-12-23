@@ -1,5 +1,11 @@
 [
   {
+    "type": "Wine",
+    "verName": "wine-10.10-x86_64",
+    "verCode": "0",
+    "remoteUrl": "https://github.com/mihsian77/wine-proton-builder/releases/download/wine-10.10-auto/wine-10.10-x86_64.wcp"
+  },
+  {
     "type": "Proton",
     "verName": "proton-11.0-3-x86_64",
     "verCode": "1",
