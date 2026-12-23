@@ -51,7 +51,14 @@ if [ ! -f "$PPWORK/.wine/.update-timestamp" ]; then
   printf 'disable\n' > "$PPWORK/.wine/.update-timestamp"
   echo "==> [proton] 注入 .wine/.update-timestamp（上游缺失）"
 fi
-tar --owner=0 --group=0 -C "$PPWORK" -cJf "$STAGING/prefixPack.txz" .
+(
+  shopt -s dotglob nullglob
+  entries=("$PPWORK"/*)
+  names=()
+  for e in "${entries[@]}"; do names+=("${e##*/}"); done
+  [ "${#names[@]}" -gt 0 ] || { echo "ERROR: prefixPack 展开为空"; exit 1; }
+  tar --owner=0 --group=0 -C "$PPWORK" -cJf "$STAGING/prefixPack.txz" "${names[@]}"
+)
 
 write_profile() {
   local type="$1"
