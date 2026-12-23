@@ -86,25 +86,43 @@ p = sys.argv[1]
 with open(p, encoding='utf-8', errors='replace') as f:
     content = f.read()
 
+# wineboot 会按实际写出的系统键名生成 ControlSet001/002 或 CurrentControlSet
+pattern = r'\[System\\+(?:CurrentControlSet|ControlSet\d+)\\+Control\\+Nls\\+Locale\][^\[]*'
+
 def fix_locale(m):
     return m.group(0).replace('@="00000409"', '@="00000804"', 1)
 
-content = re.sub(r'\[System\\\\CurrentControlSet\\\\Control\\\\Nls\\\\Locale\][^\[]*',
-                 fix_locale, content, count=1, flags=re.DOTALL)
+content, n = re.subn(pattern, fix_locale, content, count=1, flags=re.DOTALL)
+if n != 1:
+    print("ERROR: system.reg 未找到 Nls\\Locale 块", file=sys.stderr)
+    sys.exit(1)
 with open(p, 'w', encoding='utf-8') as f:
     f.write(content)
 PYEOF
+sed -i 's/"Locale"="00000409"/"Locale"="00000804"/' "$SYSREG" || true
 
 sed -i 's/"MS Shell Dlg"="Tahoma"/"MS Shell Dlg"="Noto Sans CJK SC"/' "$SYSREG" || true
 sed -i 's/"MS Shell Dlg 2"="Tahoma"/"MS Shell Dlg 2"="Noto Sans CJK SC"/' "$SYSREG" || true
-sed -i 's/"Locale"="00000409"/"Locale"="00000804"/' "$USERREG" || true
+sed -i -E 's/^"Locale"=(dword:[0-9a-fA-F]+|"[^"]*")/"Locale"=dword:00000804/' "$USERREG" || true
 sed -i 's/"LocaleName"="en-US"/"LocaleName"="zh-CN"/' "$USERREG" || true
 sed -i 's/"sLanguage"="ENU"/"sLanguage"="CHS"/' "$USERREG" || true
+grep -q '^"Locale"=dword:00000804' "$USERREG" || echo "  WARNING: user.reg Locale 未改成 00000804"
+
+echo "==> [prefix] 补齐前缀字体与注册表字体路径"
+FONTSDIR="${WINEPREFIX}/drive_c/windows/Fonts"
+mkdir -p "${FONTSDIR}"
+BUILTIN_COUNT=0
+if [ -d "${WINE_PREFIX}/share/wine/fonts" ]; then
+  for f in "${WINE_PREFIX}/share/wine/fonts"/*.ttf "${WINE_PREFIX}/share/wine/fonts"/*.otf "${WINE_PREFIX}/share/wine/fonts"/*.ttc; do
+    [ -f "$f" ] || continue
+    cp "$f" "${FONTSDIR}/"
+    BUILTIN_COUNT=$((BUILTIN_COUNT + 1))
+  done
+fi
+echo "  复制 Wine 自带字体 ${BUILTIN_COUNT} 个文件到前缀"
 
 if [ -n "${FONT_DIR}" ] && [ -d "${FONT_DIR}" ]; then
   echo "==> [prefix] 注入中文字体"
-  FONTSDIR="${WINEPREFIX}/drive_c/windows/Fonts"
-  mkdir -p "${FONTSDIR}"
   COUNT=0
   for f in "${FONT_DIR}"/*.otf "${FONT_DIR}"/*.ttf "${FONT_DIR}"/*.ttc; do
     [ -f "$f" ] || continue
@@ -115,6 +133,25 @@ if [ -n "${FONT_DIR}" ] && [ -d "${FONT_DIR}" ]; then
 else
   echo "  WARNING: 未提供字体目录，中文可能显示为方块"
 fi
+
+# 把 wineboot 写死的构建机字体路径改到前缀 Fonts，并确认没有残留
+python3 - "$SYSREG" "$USERREG" <<'PYEOF'
+import sys
+pairs = [
+    ('\\\\??\\\\unix\\\\tmp\\\\wine_build\\\\share\\\\wine\\\\fonts\\\\', 'C:\\\\windows\\\\Fonts\\\\'),
+    ('\\??\\unix\\tmp\\wine_build\\share\\wine\\fonts\\', 'C:\\windows\\Fonts\\'),
+]
+for p in sys.argv[1:]:
+    with open(p, encoding='utf-8', errors='replace') as f:
+        content = f.read()
+    for old, new in pairs:
+        content = content.replace(old, new)
+    if 'wine_build' in content:
+        print(f"ERROR: {p} 仍有 wine_build 路径残留", file=sys.stderr)
+        sys.exit(1)
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(content)
+PYEOF
 
 rm -rf "${WINEPREFIX}/dosdevices"/* 2>/dev/null || true
 
