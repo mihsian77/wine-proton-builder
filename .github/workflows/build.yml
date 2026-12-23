@@ -167,6 +167,7 @@ jobs:
             wine-${{ matrix.version }}-x86_64.wcp
             notes.md
             SHA256SUMS.txt
+            patch-log.txt
           retention-days: 14
 
       - name: Publish release
@@ -182,11 +183,15 @@ jobs:
             TAG="wine-${V}"
             FLAG=""
           fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "release $TAG 已存在，跳过"
+          ASSETS=("wine-${V}-x86_64.whp" "wine-${V}-x86_64.wcp" "SHA256SUMS.txt" "patch-log.txt")
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release $TAG 已存在，覆盖更新资产与说明"
+            gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "${ASSETS[@]}"
+            gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file notes.md
           else
             gh release create "$TAG" $FLAG \
+              -R "$GITHUB_REPOSITORY" \
               --title "Wine ${V}" \
               --notes-file notes.md \
-              "wine-${V}-x86_64.whp" "wine-${V}-x86_64.wcp" "SHA256SUMS.txt"
+              "${ASSETS[@]}"
           fi
