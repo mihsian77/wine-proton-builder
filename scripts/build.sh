@@ -8,7 +8,7 @@
 #
 # 用法：
 #   build.sh --srcdir <源码目录> [--prefix <安装目录>] [--builddir <构建目录>]
-#                 [--jobs N] [--clean]
+#                 [--jobs N] [--patch-log <日志>] [--clean]
 # ==============================================================================
 set -euo pipefail
 
@@ -16,6 +16,7 @@ SRCDIR=""
 INSTALL_PREFIX="/tmp/wine_build"
 BUILD_DIR=""
 JOBS="$(nproc)"
+PATCH_LOG="patch-log.txt"
 CLEAN=false
 
 while [ $# -gt 0 ]; do
@@ -24,6 +25,7 @@ while [ $# -gt 0 ]; do
     --prefix)   INSTALL_PREFIX="$2"; shift 2 ;;
     --builddir) BUILD_DIR="$2"; shift 2 ;;
     --jobs)     JOBS="$2"; shift 2 ;;
+    --patch-log) PATCH_LOG="$2"; shift 2 ;;
     --clean)    CLEAN=true; shift ;;
     *) echo "未知参数: $1"; exit 2 ;;
   esac
@@ -33,6 +35,12 @@ done
 SRCDIR="$(cd "${SRCDIR}" && pwd)"
 [ -f "${SRCDIR}/configure" ] || { echo "ERROR: ${SRCDIR} 不是 Wine 源码目录"; exit 2; }
 [ -n "${BUILD_DIR}" ] || BUILD_DIR="${SRCDIR}/wine"
+if [ -n "${PATCH_LOG}" ]; then
+  case "${PATCH_LOG}" in
+    /*) ;;
+    *) PATCH_LOG="$(pwd)/${PATCH_LOG}" ;;
+  esac
+fi
 
 if [ "${CLEAN}" = true ]; then
   rm -rf "${BUILD_DIR}" "${INSTALL_PREFIX}"
@@ -42,11 +50,16 @@ cd "${BUILD_DIR}"
 
 echo "==> [0/3] GStreamer 1.20 兼容性补丁"
 # Ubuntu 22.04 的 GStreamer 1.20 没有 GstBufferMapInfo，它是 1.24+ 对 GstMapInfo 的别名
-if grep -rl "GstBufferMapInfo" "${SRCDIR}/dlls/winegstreamer/" 2>/dev/null | grep -q .; then
-  grep -rl "GstBufferMapInfo" "${SRCDIR}/dlls/winegstreamer/" 2>/dev/null | while read -r f; do
+mapfile -t GST_FILES < <(grep -rl "GstBufferMapInfo" "${SRCDIR}/dlls/winegstreamer/" 2>/dev/null || true)
+if [ "${#GST_FILES[@]}" -gt 0 ]; then
+  for f in "${GST_FILES[@]}"; do
     sed -i 's/GstBufferMapInfo/GstMapInfo/g' "$f"
     echo "  已替换: $(basename "$f")"
   done
+  if [ -n "${PATCH_LOG}" ]; then
+    printf 'ADJUSTED|build.sh:GstBufferMapInfo->GstMapInfo|files=%s\n' \
+      "$(printf '%s,' "${GST_FILES[@]}" | sed 's/,$//')" >> "${PATCH_LOG}"
+  fi
 else
   echo "  上游已是 GstMapInfo，无需处理"
 fi
@@ -64,15 +77,14 @@ if [ ! -f "Makefile" ]; then
     --with-freetype --with-fontconfig --with-gstreamer \
     --with-vulkan --with-opengl --with-sdl --with-gnutls \
     --with-xrandr --with-xrender --with-gssapi --with-krb5 \
-    --with-pulse --with-alsa --with-openal --with-mpg123 \
+    --with-pulse --with-alsa \
     --enable-tools --disable-tests --disable-win16 \
     --without-unwind --without-dbus --without-inotify --without-netapi \
     --without-xshape --without-xxf86vm --without-xshm --without-xcomposite \
     --without-xfixes --without-xinerama --without-capi --without-coreaudio \
     --without-cups --without-gphoto --without-sane --without-oss \
     --without-pcap --without-pcsclite --without-udev --without-usb \
-    --without-v4l2 --without-wayland --without-ffmpeg --without-opencl \
-    --without-vosk
+    --without-v4l2 --without-wayland --without-ffmpeg --without-opencl
 else
   echo "==> [0/3] 复用已有配置（Makefile 已存在）"
 fi
