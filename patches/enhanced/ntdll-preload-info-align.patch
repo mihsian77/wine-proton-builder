@@ -1,0 +1,19 @@
+diff --git a/dlls/ntdll/unix/virtual.c b/dlls/ntdll/unix/virtual.c
+--- a/dlls/ntdll/unix/virtual.c
++++ b/dlls/ntdll/unix/virtual.c
+@@ -3538,6 +3538,15 @@
+             size -= (char *)low_64k - (char *)addr;
+             addr = low_64k;
+         }
++        if (!size) continue;
++        /* box64's synthetic preload table may not be aligned to the 64K granularity */
++        if ((UINT_PTR)addr & granularity_mask)
++        {
++            size_t diff = (UINT_PTR)addr & granularity_mask;
++            addr = (char *)addr - diff;
++            size += diff;
++        }
++        size = ROUND_SIZE( 0, size, granularity_mask );
+         set_mem_area_state( addr, size, AREA_RESERVED );
+ 
+         if (addr < high_range.start) low_range.end = max( (char *)low_range.end, (char *)addr + size );

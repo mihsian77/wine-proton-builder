@@ -26,6 +26,7 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | dlls_win32u_clipboard.c.patch | enhanced | ≥10.10 | yes | 剪贴板格式查询修正（NtUserIsClipboardFormatAvailable） |
 | dns-timeout-guard.patch | enhanced | ≥10.10 | yes | ntdll loader 初始化 DNS 配置，防解析超时挂死 |
 | win32u-font-grayscale.patch | enhanced | ≥11.23 | no | GDI 字模掩码强制灰度（只关 subpixel 策略，hinting 不动）；思路参考 as14725836（其仓无许可证），代码为本仓独立实现 |
+| ntdll-preload-info-align.patch | enhanced | ≥11.23 | no | preload_info 未按 64K 粒度对齐时补齐对齐（兼容 Box64 合成预保留表） |
 
 ## 10.10 上游回移件（aresgod70 来源）
 

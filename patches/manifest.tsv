@@ -24,6 +24,7 @@ enhanced/evr-reject-unsupported-input.patch	enhanced	10.10		no	EVR 拒绝不支�
 enhanced/ntdll-imopara2-locale-hook.patch	enhanced	10.10		no	imopara2 locale hook 初始化失败容忍
 enhanced/server-mapping-free-map-p10.patch	enhanced	10.10	10.15	no	64位空闲区下移兼容 box64/FEX 地址空间
 enhanced/ntdll-anon-mmap-alloc-align.patch	enhanced	10.10		no	anon_mmap_alloc 尺寸对齐替代断言
+enhanced/ntdll-preload-info-align.patch	enhanced	11.23		no	Box64 合成 preload_info 未按 64K 粒度对齐时补齐对齐，避免 virtual_init set_mem_area_state 断言
 enhanced/ntdll-drive-reparse-switch.patch	enhanced	10.10	10.15	no	盘符 reparse 解析可关闭开关
 enhanced/iphlpapi-ndis-p10.patch	enhanced	10.10	10.15	no	iphlpapi ndis 兼容
 enhanced/winegstreamer-quartz-mp4-h264-aac.patch	enhanced	10.10		no	quartz MP4 H264/AAC 子类型识别
