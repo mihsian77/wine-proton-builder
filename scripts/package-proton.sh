@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# package-proton.sh - bionic Proton 双格式打包
+# package-proton.sh - bionic Proton WCP 双格式打包（Winlator-Ludashi）
 #
 # 产物：
-#   proton-<ver>-<arch>.wcp      zstd 外层，profile type=Proton（GameNative）
-#   proton-wine-<ver>-<arch>.wcp.xz  xz 外层，profile type=Wine（CMOD/Ludashi）
+# 目标：Winlator-Ludashi（StevenMXZ/Winlator-Ludashi，bionic，x86_64 + arm64ec）
+#   proton-<ver>-<arch>.wcp      zstd 外层，profile type=Proton
+#   proton-wine-<ver>-<arch>.wcp.xz  xz 外层，profile type=Wine
 #
 # 用法：
 #   package-proton.sh --install-dir <安装树> --arch x86_64|arm64ec --version 11.0-2

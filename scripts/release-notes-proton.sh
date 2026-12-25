@@ -18,7 +18,7 @@ echo "### 构建信息"
 echo
 echo "- 版本：\`proton_${VER}\`"
 echo "- 架构：${ARCHS//,/ + }（PE 侧 llvm-mingw 20250920）"
-echo "- 目标环境：Android bionic，SDK 28，16KB 页对齐"
+echo "- 目标环境：Winlator-Ludashi（Android bionic，x86_64 走 Box64、arm64ec 走 FEXCore），SDK 28，16KB 页对齐"
 echo "- 上游提交：[\`${COMMIT:0:10}\`](https://github.com/GameNative/proton-wine/commit/${COMMIT})（GameNative/proton-wine，ref \`${REF}\`）"
 echo "- 构建时间：${BUILT_AT}"
 echo
@@ -34,15 +34,14 @@ echo
 echo "### 文件信息"
 echo
 for a in ${ARCHS//,/ }; do
-  echo "- \`proton-${VER}-${a}.wcp\` — GameNative 系容器（profile type=Proton，zstd 外层）"
-  echo "- \`proton-wine-${VER}-${a}.wcp.xz\` — CMOD / Ludashi 系容器（profile type=Wine，xz 外层）"
+  echo "- \`proton-${VER}-${a}.wcp\` — WCP（profile type=Proton，zstd 外层，Winlator-Ludashi 可导入）"
+  echo "- \`proton-wine-${VER}-${a}.wcp.xz\` — WCP（profile type=Wine，xz 外层，Winlator-Ludashi 可导入）"
 done
 echo "- \`SHA256SUMS.txt\` — 校验和"
 echo
 echo "### 安装"
 echo
-echo "- GameNative 容器：导入 \`proton-${VER}-<arch>.wcp\`"
-echo "- CMOD / Ludashi 系：导入 \`proton-wine-${VER}-<arch>.wcp.xz\`"
-echo "- arm64ec 变体给无 FEX/box64 的容器用；有 FEX 的容器两种都可"
+echo "- Winlator-Ludashi（StevenMXZ/Winlator-Ludashi）：内容页导入 \`proton-${VER}-<arch>.wcp\` 或 \`proton-wine-${VER}-<arch>.wcp.xz\`"
+echo "- arm64ec 变体给支持 FEXCore 的设备/容器，x86_64 变体走 Box64"
 echo
 echo "前缀取自上游 prefixPack，已带禁用更新标记，导入即用。"
