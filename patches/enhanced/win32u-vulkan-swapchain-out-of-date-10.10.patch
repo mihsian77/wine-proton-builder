@@ -1,0 +1,40 @@
+--- a/dlls/win32u/vulkan.c
++++ b/dlls/win32u/vulkan.c
+@@ -374,9 +374,9 @@
+     if (!res && NtUserGetClientRect( surface->hwnd, &client_rect, NtUserGetDpiForWindow( surface->hwnd ) ) &&
+         !extents_equals( &swapchain->extents, &client_rect ))
+     {
+-        WARN( "Swapchain size %dx%d does not match client rect %s, returning VK_SUBOPTIMAL_KHR\n",
++        WARN( "Swapchain size %dx%d does not match client rect %s, returning VK_ERROR_OUT_OF_DATE_KHR\n",
+               swapchain->extents.width, swapchain->extents.height, wine_dbgstr_rect( &client_rect ) );
+-        return VK_SUBOPTIMAL_KHR;
++        return VK_ERROR_OUT_OF_DATE_KHR;
+     }
+ 
+     return res;
+@@ -397,9 +397,9 @@
+     if (!res && NtUserGetClientRect( surface->hwnd, &client_rect, NtUserGetDpiForWindow( surface->hwnd ) ) &&
+         !extents_equals( &swapchain->extents, &client_rect ))
+     {
+-        WARN( "Swapchain size %dx%d does not match client rect %s, returning VK_SUBOPTIMAL_KHR\n",
++        WARN( "Swapchain size %dx%d does not match client rect %s, returning VK_ERROR_OUT_OF_DATE_KHR\n",
+               swapchain->extents.width, swapchain->extents.height, wine_dbgstr_rect( &client_rect ) );
+-        return VK_SUBOPTIMAL_KHR;
++        return VK_ERROR_OUT_OF_DATE_KHR;
+     }
+ 
+     return res;
+@@ -451,10 +451,10 @@
+             WARN( "Present returned status %d for swapchain %p\n", swapchain_res, swapchain );
+         else if (!extents_equals( &swapchain->extents, &client_rect ))
+         {
+-            WARN( "Swapchain size %dx%d does not match client rect %s, returning VK_SUBOPTIMAL_KHR\n",
++            WARN( "Swapchain size %dx%d does not match client rect %s, returning VK_ERROR_OUT_OF_DATE_KHR\n",
+                   swapchain->extents.width, swapchain->extents.height, wine_dbgstr_rect( &client_rect ) );
+-            if (present_info->pResults) present_info->pResults[i] = VK_SUBOPTIMAL_KHR;
+-            if (!res) res = VK_SUBOPTIMAL_KHR;
++            if (present_info->pResults) present_info->pResults[i] = VK_ERROR_OUT_OF_DATE_KHR;
++            if (!res) res = VK_ERROR_OUT_OF_DATE_KHR;
+         }
+     }
+ 

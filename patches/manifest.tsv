@@ -19,7 +19,7 @@ enhanced/backport-10.12-media.patch	enhanced	10.10	10.10	no	winegstreamer/mf/mp3
 enhanced/mmdevapi-audio-session.patch	enhanced	10.10	10.10	no	mmdevapi AudioSessionNotification 音频会话通知（已剔除 configure.lineno 生成物）
 enhanced/backport-misc-ole-quartz-esync.patch	enhanced	10.10	10.10	no	olepicture/quartz presenter/esync 小修合集；须排在 backport-10.12-media 之后
 enhanced/gdiplus-clip.patch	enhanced	10.10	10.10	no	gdiplus 可见区域裁剪修正（已剔除 .vscode 杂项）
-enhanced/wmp-siglus-video.patch	enhanced	10.10		no	wmp Siglus 内嵌视频播放
+enhanced/wmp-siglus-video.patch	enhanced	10.10	10.15	no	wmp Siglus 内嵌视频播放
 enhanced/evr-reject-unsupported-input.patch	enhanced	10.10		no	EVR 拒绝不支持的输入格式避免黑屏
 enhanced/ntdll-imopara2-locale-hook.patch	enhanced	10.10		no	imopara2 locale hook 初始化失败容忍
 enhanced/server-mapping-free-map-p10.patch	enhanced	10.10	10.15	no	64位空闲区下移兼容 box64/FEX 地址空间
@@ -31,7 +31,7 @@ enhanced/quartz-filtergraph-video-playback.patch	enhanced	10.10		no	filtergraph 
 enhanced/mfreadwrite-reader-hang-fix.patch	enhanced	10.10		no	mfreadwrite 过场后卡死修复（atelier-marie）
 enhanced/winmm-legacy-multimedia.patch	enhanced	10.10		no	winmm 老式多媒体兼容（dwproton 系列仅 1/3 在库）
 enhanced/qcap-smart-tee.patch	enhanced	10.10		no	qcap Smart Tee 分配器与 RGB32 协商
-enhanced/ddraw-zink-gdi-playback.patch	enhanced	10.10		no	Zink/Turnip 下 DDraw 前缓冲走 GDI 播放
+enhanced/ddraw-zink-gdi-playback.patch	enhanced	10.10	10.15	no	Zink/Turnip 下 DDraw 前缓冲走 GDI 播放
 enhanced/2026_09_15-msvcrt-idempotent-cxx-unregister.patch	enhanced	10.10		no	msvcrt 幂等反注册
 enhanced/2026_09_15-win32u-unclamped-window-sizes.patch	enhanced	10.10		no	win32u 窗口尺寸不截断
 enhanced/2026_09_16-win32u-monitor-physical-position.patch	enhanced	10.10		no	显示器物理位置
@@ -62,27 +62,27 @@ enhanced/0001-win32u-Avoid-zero-WM_ACTIVATEAPP-lparam-on-first-for.patch	enhance
 enhanced/ddraw-max-game-ticks.patch	enhanced	10.10		no	ddraw 帧节流上限
 enhanced/multi-process-launcher-x11-fallback.patch	enhanced	10.10		no	多进程启动 X11 回退
 enhanced/winex11-cursor-scale.patch	enhanced	10.10		no	winex11 光标缩放
-enhanced/ntdll-dns-resolv-bootstrap.patch	enhanced	10.10		no	无 resolv.conf 时 DNS 路径兜底，函数名已避开 timeout-guard 同名
-enhanced/dinput-gamepad-enum.patch	enhanced	10.10		no	dinput 手柄枚举增量（Bruno 系）
-enhanced/xinput-controller-rework.patch	enhanced	10.10		no	xinput 控制器栈重整（Bruno 系）
-enhanced/backport-10.11-arm64-exec-faults.patch	enhanced	10.10		no	wine10.11 回移：ARM64 执行故障按 ESR 正确上报（bionic 线受益）
-enhanced/backport-10.11-opengl-memdc-rgb565.patch	enhanced	10.10		no	wine10.11 回移：内存 DC 忽略 RGB565 像素格式
-enhanced/backport-10.11-mfmediaengine-seek-xvp.patch	enhanced	10.10		no	wine10.11 回移：mfmediaengine seek 只转发最新时间；播放拓扑启用 XVP
-enhanced/backport-10.11-mf-thinning-clock.patch	enhanced	10.10		no	wine10.11 回移：mf 节流不转发给 clock
-enhanced/backport-10.11-atom-clamp-maxintatom.patch	enhanced	10.10		no	wine10.11 回移：user32/win32u atom 值钳制到 MAXINTATOM
-enhanced/backport-10.11-lresult-return-truncation.patch	enhanced	10.10		no	wine10.11 回移：CallWindowProc 返回值用 LRESULT 存储防 64 位截断
-enhanced/backport-10.11-clipboard-format-atom-name.patch	enhanced	10.10		no	wine10.11 回移：剪贴板格式名走 get_user_atom_name 新请求
-enhanced/backport-10.11-server-mutex-release-checks.patch	enhanced	10.10		no	wine10.11 回移：server mutex do_release 检查移入锁内
-enhanced/backport-10.11-winex11-managed-stackmode.patch	enhanced	10.10		no	wine10.11 回移：X11 不单独请求 CWStackMode
-enhanced/backport-10.11-writewatch-execute-write.patch	enhanced	10.10		no	wine10.11 回移：写监视页标志修正，修 exec+write 异常处理
-enhanced/backport-10.11-kernelbase-trans-underflow.patch	enhanced	10.10		no	wine10.11 回移：kernelbase trans 检查数组下溢修复
-enhanced/backport-10.11-msvcrt-sh-secure.patch	enhanced	10.10		no	wine10.11 回移：msvcrt 支持 _SH_SECURE
-enhanced/backport-10.11-user32-raw-pointer-stub.patch	enhanced	10.10		no	wine10.11 回移：user32 GetRawPointerDeviceData stub
+enhanced/ntdll-dns-resolv-bootstrap.patch	enhanced	10.10	10.15	no	无 resolv.conf 时 DNS 路径兜底，函数名已避开 timeout-guard 同名
+enhanced/dinput-gamepad-enum.patch	enhanced	10.10	10.15	no	dinput 手柄枚举增量（Bruno 系）
+enhanced/xinput-controller-rework.patch	enhanced	10.10	10.15	no	xinput 控制器栈重整（Bruno 系）
+enhanced/backport-10.11-arm64-exec-faults.patch	enhanced	10.10	10.15	no	wine10.11 回移：ARM64 执行故障按 ESR 正确上报（bionic 线受益）
+enhanced/backport-10.11-opengl-memdc-rgb565.patch	enhanced	10.10	10.15	no	wine10.11 回移：内存 DC 忽略 RGB565 像素格式
+enhanced/backport-10.11-mfmediaengine-seek-xvp.patch	enhanced	10.10	10.15	no	wine10.11 回移：mfmediaengine seek 只转发最新时间；播放拓扑启用 XVP
+enhanced/backport-10.11-mf-thinning-clock.patch	enhanced	10.10	10.15	no	wine10.11 回移：mf 节流不转发给 clock
+enhanced/backport-10.11-atom-clamp-maxintatom.patch	enhanced	10.10	10.15	no	wine10.11 回移：user32/win32u atom 值钳制到 MAXINTATOM
+enhanced/backport-10.11-lresult-return-truncation.patch	enhanced	10.10	10.15	no	wine10.11 回移：CallWindowProc 返回值用 LRESULT 存储防 64 位截断
+enhanced/backport-10.11-clipboard-format-atom-name.patch	enhanced	10.10	10.15	no	wine10.11 回移：剪贴板格式名走 get_user_atom_name 新请求
+enhanced/backport-10.11-server-mutex-release-checks.patch	enhanced	10.10	10.15	no	wine10.11 回移：server mutex do_release 检查移入锁内
+enhanced/backport-10.11-winex11-managed-stackmode.patch	enhanced	10.10	10.15	no	wine10.11 回移：X11 不单独请求 CWStackMode
+enhanced/backport-10.11-writewatch-execute-write.patch	enhanced	10.10	10.15	no	wine10.11 回移：写监视页标志修正，修 exec+write 异常处理
+enhanced/backport-10.11-kernelbase-trans-underflow.patch	enhanced	10.10	10.15	no	wine10.11 回移：kernelbase trans 检查数组下溢修复
+enhanced/backport-10.11-msvcrt-sh-secure.patch	enhanced	10.10	10.15	no	wine10.11 回移：msvcrt 支持 _SH_SECURE
+enhanced/backport-10.11-user32-raw-pointer-stub.patch	enhanced	10.10	10.15	no	wine10.11 回移：user32 GetRawPointerDeviceData stub
 enhanced/wmp-log-volume.patch	enhanced	10.10		no	as147 私货转补丁：WMP 音量百分比转对数衰减
-enhanced/media-playback-sar-fixes.patch	enhanced	10.10		no	as147 私货转补丁：mf SAR 有界音频预取与播放链修复（evr/session/source/wg_transform）
+enhanced/media-playback-sar-fixes.patch	enhanced	10.10	10.15	no	as147 私货转补丁：mf SAR 有界音频预取与播放链修复（evr/session/source/wg_transform）
 enhanced/evr-gl-fence-wait.patch	enhanced	10.10		no	as147 私货转补丁：EVR 预卷前置与 wined3d GL fence 等待
-enhanced/ddraw-gdi-overlay-guard.patch	enhanced	10.10		no	as147 私货转补丁：DDraw overlay 在 GDI 前缓冲路径拒收
-enhanced/vmr-imagesync-register.patch	enhanced	10.10		no	as147 私货转补丁：wine.inf 注册 quartz VMR ImageSync
+enhanced/ddraw-gdi-overlay-guard.patch	enhanced	10.10	10.15	no	as147 私货转补丁：DDraw overlay 在 GDI 前缓冲路径拒收
+enhanced/vmr-imagesync-register.patch	enhanced	10.10	10.15	no	as147 私货转补丁：wine.inf 注册 quartz VMR ImageSync
 enhanced/winegstreamer-videoscale.patch	enhanced	10.10		no	as147 私货转补丁：wg_parser 视频缩放修复
 enhanced/d2d1-stroke-style.patch	enhanced	10.10		no	as147 私货转补丁：d2d1 draw geometry stroke style
 enhanced/d2d1-device-context-options.patch	enhanced	10.10		no	as147 私货转补丁：d2d1 device context options
@@ -134,3 +134,14 @@ enhanced/backport-10.15-mf4fix-2720651b.patch	enhanced	10.10	10.10	no	10.15 回�
 enhanced/backport-10.15-mf4fix-7e70075f.patch	enhanced	10.10	10.10	no	10.15 回移：mfsrcsnk 绝对字节流 seek 用 SetCurrentPosition
 enhanced/backport-10.15-mf4fix-d2d8fb11.patch	enhanced	10.10	10.10	no	10.15 回移：mfsrcsnk Shutdown 时释放 source stream
 enhanced/backport-10.15-mf4fix-fe1911df.patch	enhanced	10.10	10.10	no	10.15 回移：mfsrcsnk 忽略不支持的流媒体类型
+
+# 2026-12-25 收编候选（已按 10.10 / 11.23 分别验证，失败不阻塞的非关键件）
+enhanced/win32u-virtual-desktop-edid.patch	enhanced	10.10		no	虚拟桌面显示器生成 EDID（GameNative c5b0080；修 UE 虚拟桌面枚举不到显示器）
+enhanced/ntdll-ddag-include-tail.patch	enhanced	10.10		no	ntdll DDAG 查找包含 Tail，owner 不匹配不再 assert（as147 8d5c74c）
+enhanced/win32u-vulkan-swapchain-out-of-date.patch	enhanced	11.23		no	win32u Vulkan swapchain 尺寸不匹配返回 VK_ERROR_OUT_OF_DATE_KHR（11.23 上下文；as147 1ebfed2）
+enhanced/win32u-vulkan-swapchain-out-of-date-10.10.patch	enhanced	10.10	10.15	no	win32u Vulkan swapchain 尺寸不匹配返回 VK_ERROR_OUT_OF_DATE_KHR（10.10 上下文；as147 1ebfed2）
+enhanced/quartz-colour-converter.patch	enhanced	10.10	10.15	no	quartz 实现 RGB Colour Space Converter（as147 0060；11.23 上游已含 colorconv，跳过）
+enhanced/backport-10.15-19-mf-4f38cf7d.patch	enhanced	10.10	10.10	no	10.15 回移：mf 流 sink 输入类型修正
+enhanced/backport-10.15-20-mf-85bbd702.patch	enhanced	10.10	10.10	no	10.15 回移：mf 已运行状态下 Start 修正
+enhanced/backport-10.15-28-df64bdc1.patch	enhanced	10.10	10.10	no	10.15 回移：winegstreamer wm_reader/quartz_parser 流释放与 parser_create flags 修正
+enhanced/backport-10.15-29-80cb420c-pts-rebase-wine10.10.patch	enhanced	10.10	10.10	no	10.15 回移：winegstreamer PTS rebase（10.10 适配）

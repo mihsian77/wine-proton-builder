@@ -1,0 +1,48 @@
+From 4f38cf7d471dd0c848c5119dc62eeb9b9244e3a3 Mon Sep 17 00:00:00 2001
+From: Conor McCarthy <cmccarthy@codeweavers.com>
+Date: Thu, 16 Oct 2025 14:57:36 +1000
+Subject: [PATCH] mf: Update the stream sink input type when handling an output
+ node format change.
+
+Adapted to wine-10.10: release the type handler after setting it.
+---
+--- a/dlls/mf/session.c
++++ b/dlls/mf/session.c
+@@ -3782,16 +3782,32 @@
+ static HRESULT session_handle_format_change(struct media_session *session, struct topo_node *topo_node,
+         UINT input, IMFMediaType *media_type)
+ {
++    IMFMediaTypeHandler *handler;
+     HRESULT hr;
+ 
+     switch (topo_node->type)
+     {
+         case MF_TOPOLOGY_OUTPUT_NODE:
+-            if (!topo_node->u.sink.allocator)
+-                return S_OK;
+-            topo_node->u.sink.waiting_for_allocator = FALSE;
+-            if (SUCCEEDED(hr = IMFVideoSampleAllocator_UninitializeSampleAllocator(topo_node->u.sink.allocator)))
+-                hr = IMFVideoSampleAllocator_InitializeSampleAllocator(topo_node->u.sink.allocator, 4, media_type);
++            /* For H.264, the sink's input media type must be set to the aligned frame size
++             * before MESessionStarted is sent. The decoder sends MF_E_TRANSFORM_STREAM_CHANGE
++             * to trigger a refresh of its output type once the aligned frame size is known.
++             * This occurs before any call to ProcessOutput() can succeed on the transform.
++             * Satisfactory is known to use the sink frame size. */
++            if (SUCCEEDED(hr = topology_node_get_type_handler(topo_node->node, 0, FALSE, &handler)))
++            {
++                if (FAILED(hr = IMFMediaTypeHandler_SetCurrentMediaType(handler, media_type)))
++                    WARN("Failed to set type, hr %#lx.\n", hr);
++                IMFMediaTypeHandler_Release(handler);
++            }
++            else
++                WARN("Failed to get type handler, hr %#lx.\n", hr);
++
++            if (SUCCEEDED(hr) && topo_node->u.sink.allocator)
++            {
++                topo_node->u.sink.waiting_for_allocator = FALSE;
++                if (SUCCEEDED(hr = IMFVideoSampleAllocator_UninitializeSampleAllocator(topo_node->u.sink.allocator)))
++                    hr = IMFVideoSampleAllocator_InitializeSampleAllocator(topo_node->u.sink.allocator, 4, media_type);
++            }
+             return hr;
+ 
+         case MF_TOPOLOGY_TRANSFORM_NODE:

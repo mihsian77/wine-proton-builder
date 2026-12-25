@@ -1,0 +1,30 @@
+From 85bbd70273976cab87f0f6ce24b064b6f30cece7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Bernhard=20K=C3=B6lbl?= <bkoelbl@codeweavers.com>
+Date: Fri, 8 Aug 2025 17:17:49 +0200
+Subject: [PATCH] mf: Handle start request when session is already running.
+
+Adapted to wine-10.10: keep the early return for a running session without
+a position change; the 10.10 session_start layout differs from 10.15.
+---
+--- a/dlls/mf/session.c
++++ b/dlls/mf/session.c
+@@ -1077,9 +1077,19 @@
+ {
+     struct media_source *source;
+     struct topo_node *topo_node;
++    BOOL keep_position;
+     MFTIME duration;
+     HRESULT hr;
+     UINT i;
++
++    keep_position = IsEqualGUID(time_format, &GUID_NULL) && start_position->vt == VT_EMPTY;
++
++    /* No position change - nothing to do. */
++    if (session->state == SESSION_STATE_STARTED && keep_position)
++    {
++        session_command_complete_with_event(session, MESessionStarted, S_OK, NULL);
++        return;
++    }
+ 
+     switch (session->state)
+     {
