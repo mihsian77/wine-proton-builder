@@ -52,7 +52,7 @@ wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-
 
 11.x 线不受影响，仍走 wine-mirror tag + manifest 补丁。
 
-另有非补丁的可选构建步骤 `scripts/swap-tahoma-bold.sh`（build.yml 里 `Swap Tahoma Bold font`）：构建期把 `fonts/tahomabd.ttf` 换成 Winlator 在用的字模（从 brunodev85/wine-10.10-custom 公开仓库拉取，sha256 比对、失败软降级绝不阻塞构建）。**该字模许可未声明**，对外发布前自行评估，仓库变量 `USE_WINLATOR_TAHOMA_BOLD=false` 可整体关掉。
+另有非补丁的可选构建步骤 `scripts/swap-tahoma-bold.sh`（build.yml 里 `Swap Tahoma Bold font`）：构建期把 `fonts/tahomabd.ttf` 换成 Winlator 在用的字模（从 brunodev85/wine-10.10-custom 公开仓库拉取，sha256 比对、失败软降级绝不阻塞构建）。**该字模许可未声明，默认关闭**；需要时把仓库变量 `USE_WINLATOR_TAHOMA_BOLD=true` 打开。
 
 各补丁来历与改动细节可用 `git log --follow <file>` 查看。基线区间见各行 since/until。
 
@@ -117,3 +117,9 @@ wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-
 2. 冲突件：能重做的重做补丁（保留原用途），做不了的在 manifest 设置 `until` 并记原因。
 3. 登记表与补丁同 commit 提交；不许只改文件不改表。
 4. proton 线（build-proton.yml）当前无自有补丁；新增补丁时按 Valve proton 分支基线单独登记。
+
+
+## 2026-12-25 收编记录
+
+- 新入库：`win32u-virtual-desktop-edid`、`ntdll-ddag-include-tail`、`win32u-vulkan-swapchain-out-of-date`（11.x 上下文）、`win32u-vulkan-swapchain-out-of-date-10.10`、`quartz-colour-converter`、以及 4 件 10.15 媒体回移（`backport-10.15-19-mf-4f38cf7d`、`20-mf-85bbd702`、`28-df64bdc1`、`29-80cb420c-pts-rebase-wine10.10`）。
+- 11.23 上逐件干跑与顺序应用均通过；10.x 专属件已收敛到 `until=10.10/10.15`，11.23 构建不再产生失败跳过。

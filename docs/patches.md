@@ -36,4 +36,11 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 - esync / fsync：钩子分散在 Proton 基树的 event、semaphore、mutex 等处，只带新文件打进 vanilla 是死代码。vanilla 10+ 自带 ntsync（`dlls/ntdll/unix/sync.c`、`server/inproc_sync.c`，走 `/dev/ntsync`），同步加速走这条线。
 - 网络适配器文件适配：依赖外部生成的 adapterinfo，Winlator 不产生该文件，打进包里是死代码。
 - 空的 wow64 补丁与无人引用的 nsi 公共头不产生构建产物差异，未包含。
-- 媒体补丁：语境集中在 11.18 一带，仅适用于 11.18 起版本，使用单独的 media 变体。
+- 媒体补丁：11.18 语境下的 media 专件未整体引入，按 manifest 中的逐件回移和上游 11.23 已有实现处理。
+
+
+## 2026-12-25 整理：基线收敛与新收编件
+
+- 11.23 基线可直接应用并已顺序验证的通用件：`win32u-virtual-desktop-edid`（虚拟桌面 EDID）、`ntdll-ddag-include-tail`（DDAG Tail 查找）、`win32u-vulkan-swapchain-out-of-date`（swapchain 尺寸不匹配返回 OUT_OF_DATE）。
+- 10.10 专用件（`until=10.10` 或 `10.15`，11.23 自动跳过）：`win32u-vulkan-swapchain-out-of-date-10.10`、`quartz-colour-converter`（11.23 上游已含 colorconv）、10.15 媒体回移 `backport-10.15-19-mf-4f38cf7d`、`backport-10.15-20-mf-85bbd702`、`backport-10.15-28-df64bdc1`、`backport-10.15-29-80cb420c-pts-rebase-wine10.10`。
+- 不能再在 11.23 应用或上游已吸收的 10.x 专属件，适用区间统一收敛为 `until=10.15`，避免在 11.23 构建日志里出现无意义的失败跳过。

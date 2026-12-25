@@ -1,27 +1,28 @@
 # wine-proton-builder
 
-面向 Winlator 系 Android 容器应用的 Wine 自动构建仓库。从上游 tag 出发编译，产出可直接导入的容器包，Release 正文记录上游来源、更新摘要与补丁清单。
+面向 Winlator 系 Android 容器应用的 Wine / Proton 自动构建仓库。从上游源码与 tag 出发编译，产出可直接导入的组件包；Release 正文记录上游来源、更新摘要与补丁清单。
 
 ## 产物
 
-| 资产 | 格式 | 适用 |
-|---|---|---|
-| `wine-<版本>-x86_64.whp` | WHIP 容器包 | winlator-pulse |
-| `wine-<版本>-x86_64.wcp` | WCP 容器包 | ludashi_plus |
-| `proton-<版本>-<架构>.wcp` | WCP（zstd） | GameNative（type=Proton） |
-| `proton-wine-<版本>-<架构>.wcp.xz` | WCP（xz） | CMOD / Ludashi（type=Wine） |
+| 资产 | 格式 | 目标 | 架构 |
+|---|---|---|---|
+| `wine-<版本>-x86_64.whp` | WHP 组件包（zstd 外层） | hostei33/winlator-cn | x86_64（Box64） |
+| `proton-<版本>-<架构>.wcp` | WCP（zstd，profile type=Proton） | StevenMXZ/Winlator-Ludashi | x86_64 / arm64ec |
+| `proton-wine-<版本>-<架构>.wcp.xz` | WCP（xz，profile type=Wine） | StevenMXZ/Winlator-Ludashi | x86_64 / arm64ec |
 
-包内构成：
+说明：
 
-- PE 侧 i386 + x86_64（WOW64 模式），NLS 中文资源随 PE 编入
-- unix 库按 16KB 页对齐，适配 16KB 页设备
-- prefix 由包内 wine 自身执行 wineboot 生成，注册表版本与产物一致，并注入 Noto CJK 中文字体
-- 每个 Release 附 SHA256SUMS.txt 与 patch-log.txt
+- WinlatorCN 使用 glibc rootfs + Box64，只接收 `.whp` 组件包，不解析远程内容清单；本仓库 Wine 线只产出 x86_64 WHP。
+- Winlator-Ludashi 是 bionic 运行器（x86_64 走 Box64，arm64ec 走 FEXCore），通过内容页导入 `.wcp` / `.wcp.xz`。
+- Wine 包内为 PE 侧 i386 + x86_64（WOW64）与 x86_64 unix 库，NLS 中文资源随 PE 编入；unix 库按 16KB 页对齐。
+- Wine 的 prefix 由包内 wine 自身执行 wineboot 生成，注册表版本与产物一致，并注入 Noto CJK 中文字体；Proton 的 prefix 来自上游 prefixPack 并补齐禁用更新标记。
+- Wine Release 附 `SHA256SUMS.txt` 与 `patch-log.txt`；Proton 包附 `SHA256SUMS.txt` 与 `build-meta-<arch>.txt`。
 
 ## 补丁
 
-- `patches/winlator-glibc-paths.patch`：路径修正。glibc 环境下 wineserver socket 目录与 NLS 路径指向容器 rootfs，z 盘映射 rootfs。
-- `patches/enhanced/`：增强补丁集，逐件独立、可按需取舍（dnsapi 走 libresolv、midimap 音频映射、win32u 剪贴板等），详见 docs/patches.md。
+- `patches/winlator-glibc-paths.patch`：路径修正。glibc 环境下 wineserver socket 目录与 NLS 路径指向容器 rootfs（`com.winlator`），z 盘映射 rootfs。
+- `patches/enhanced/`：增强补丁集，逐件独立、按 manifest 的基线区间应用，详见 `docs/patches.md` 与 `patches/manifest.tsv`。
+- 补丁分级、适用版本区间和 critical 标记统一登记在 `patches/manifest.tsv`，每次构建实际应用或跳过的明细以 `patch-log.txt` 为准。
 
 ## 构建
 
@@ -31,7 +32,7 @@
 
 | 输入 | 说明 |
 |---|---|
-| versions | Wine 版本号，逗号分隔可多版本并行构建（如 `10.10,10.15`）；未映射版本走上游 tag `wine-<ver>` |
+| versions | Wine 版本号，逗号分隔可多版本并行构建（如 `10.10,11.23`）；未映射版本走上游 tag `wine-<ver>` |
 | profile | core：仅路径修正；enhanced：路径修正 + 增强补丁集 |
 | publish | 构建成功后发布 Release |
 | prerelease | 预发布标记（自动构建、未经真机验证时使用） |
@@ -41,17 +42,18 @@
 **bionic 线**（GameNative/proton-wine 基底）：GitHub Actions → Build Proton
 - 目标 Android bionic：x86_64 / arm64ec，SDK 28，16KB 页对齐
 - 依赖 Termux 前缀库、NDK r27d、llvm-mingw 20250920、用户态 ntsync
-- 同时产出 GameNative 用 zstd `.wcp` 与 CMOD/Ludashi 用 `.wcp.xz`
+- 同时产出 type=Proton 的 zstd `.wcp` 与 type=Wine 的 `.wcp.xz`，均面向 Winlator-Ludashi
+- prefixPack 固定到 GameNative/bionic-prefix-files 的提交并校验 SHA256
 
 ## 在线清单
 
-`contents.json` 提供全部容器的在线拉取地址（schema 与 WinlatorWCPHub / winlator-nightly-wcp 一致）。注意：WinlatorCN 11.2 不解析远程清单，wine 包仅支持本地导入；CMOD 系 app 才消费此清单。
+`contents.json` 提供可由远程内容清单客户端拉取的容器地址（schema 与 WinlatorWCPHub / winlator-nightly-wcp 一致）。WinlatorCN 不解析远程清单，只支持本地导入 `.whp`。
 
 ## 发布策略
 
 - tag `wine-<ver>`：已真机验证的稳定版，Latest 置顶
 - tag `wine-<ver>-auto`：CI 自动构建的预发布
-- tag `proton-<ver>-auto`：bionic/Proton 线预发布；同日多次构建再追加构建号或日期区分。历史两线后缀格式不一，不追溯改动，后续新 Release 统一按 `<线>-<版本>-auto` 起头
+- tag `proton-<ver>-auto-<日期>`：bionic/Proton 线预发布
 - Release 正文含：上游源码 tag 与提交链接、上游更新摘要（ANNOUNCE）、本仓库补丁清单、构建与验证状态
 
 ## 本地构建
@@ -59,13 +61,12 @@
 scripts/ 下各脚本可独立运行，参数见脚本头注释：
 
 ```
-build.sh             glibc 线编译（源码目录 + 安装前缀）
-gen-prefixpack.sh    用包内 wine 生成 prefixPack
-package-whp.sh       打 WHIP 包
-package-wcp.sh       打 WCP 包
-build-proton.sh      bionic 线编译（GameNative/proton-wine 源目录）
-package-proton.sh    bionic 线双格式打包（wcp + wcp.xz）
-release-notes.sh     glibc 线 Release 正文
+build.sh                 glibc 线编译（源码目录 + 安装前缀）
+gen-prefixpack.sh        用包内 wine 生成 prefixPack
+package-whp.sh           打 WinlatorCN WHP 组件包
+build-proton.sh          bionic 线编译（GameNative/proton-wine 源目录）
+package-proton.sh        bionic 线双格式打包（wcp + wcp.xz）
+release-notes.sh         glibc 线 Release 正文
 release-notes-proton.sh  bionic 线 Release 正文
 ```
 
@@ -77,8 +78,9 @@ release-notes-proton.sh  bionic 线 Release 正文
 
 ## 路线图
 
-- bionic Proton 线已接入，arm64ec 架构待首个构建验证
-- glibc 线 arm64 构建（llvm-mingw PE + aarch64 unix 库）
+- bionic Proton 线已支持 x86_64 + arm64ec，WCP 目标为 Winlator-Ludashi
+- 上游 Wine 稳定版 11.23 已纳入 glibc 线构建，WHP 目标为 WinlatorCN
+- glibc 线 arm64 构建（llvm-mingw PE + aarch64 unix 库）与 CN arm64ec WHP 暂未立项
 - 上游 tag 监听已接入 watch-upstream，自动触发预发布构建
 
 ## 许可
