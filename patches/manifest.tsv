@@ -38,7 +38,8 @@ enhanced/2026_09_16-win32u-monitor-physical-position.patch	enhanced	10.10		no	�
 enhanced/2026_09_16-win32u-protect-paint-dc.patch	enhanced	10.10		no	保护 Paint DC
 enhanced/2026_09_17-d2d1-collinear-outline-join.patch	enhanced	10.10		no	d2d1 共线轮廓接合
 enhanced/2026_09_17-win32u-extend-virtual-modes.patch	enhanced	10.10		no	扩展虚拟显示模式
-enhanced/2026_09_26-ntdll-unaligned-shared-sections.patch	enhanced	10.10		no	ntdll 非对齐共享节
+enhanced/2026_09_26-ntdll-unaligned-shared-sections.patch	enhanced	10.10	10.10	no	ntdll 非对齐共享节（10.10 上下文）
+enhanced/2026_09_26-ntdll-unaligned-shared-sections-11.23.patch	enhanced	11.23		no	ntdll 非对齐共享节（11.23 上下文：nt_name）
 enhanced/2026_10_04-mfreadwrite-pass-dxgi-samples.patch	enhanced	10.10		no	mfreadwrite 透传 dxgi sample
 enhanced/2026_10_05-msvcrt-mark-rethrow-in-filter.patch	enhanced	10.10		no	msvcrt filter 标记重抛
 enhanced/2026_10_06-kernelbase-lightroom-cef-in-process-gpu.patch	enhanced	10.10		no	kernelbase CEF 进程内 GPU
