@@ -175,8 +175,13 @@ jobs:
             P=prefixPack-arm64ec-11.txz
             SHA=ade99dc80b17086a269c038c9bc50167902103a9a61df763cba4d613543ff12a
           fi
-          wget -q -O "$GITHUB_WORKSPACE/prefixPack.txz" \
-            "https://raw.githubusercontent.com/GameNative/bionic-prefix-files/${PREFIX_PACK_COMMIT}/${P}"
+          URL1="https://raw.githubusercontent.com/GameNative/bionic-prefix-files/${PREFIX_PACK_COMMIT}/${P}"
+          URL2="https://github.com/GameNative/bionic-prefix-files/raw/${PREFIX_PACK_COMMIT}/${P}"
+          if ! curl -fL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 300 \
+              -o "$GITHUB_WORKSPACE/prefixPack.txz" "$URL1"; then
+            curl -fL --retry 5 --retry-all-errors --retry-delay 3 --connect-timeout 20 --max-time 300 \
+              -o "$GITHUB_WORKSPACE/prefixPack.txz" "$URL2"
+          fi
           echo "${SHA}  $GITHUB_WORKSPACE/prefixPack.txz" | sha256sum -c -
           ls -lh "$GITHUB_WORKSPACE/prefixPack.txz"
 
