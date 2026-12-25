@@ -155,7 +155,7 @@ PYEOF
 
 rm -rf "${WINEPREFIX}/dosdevices"/* 2>/dev/null || true
 
-# WinlatorCN 11.2 打开容器时会读 .wine/.update-timestamp 且不判空，缺失必崩；
+# WinlatorCN 打开容器时会读 .wine/.update-timestamp 且不判空，缺失必崩；
 # 预写 "disable\n"（app 自装 wine 后写入的值），表示跳过前缀更新检查
 printf 'disable\n' > "${WINEPREFIX}/.update-timestamp"
 

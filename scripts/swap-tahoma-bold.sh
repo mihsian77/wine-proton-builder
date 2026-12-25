@@ -4,7 +4,7 @@
 #
 # 软失败语义：下载失败 / 文件缺失 / 校验异常都保留源码自带字模并告警，绝不阻塞构建。
 # 字模文件构建期从外部公开仓库拉取（默认 brunodev85/wine-10.10-custom），
-# 不进本仓；该字模许可未声明，对外发布前自行评估，默认可用 --enable false 关掉。
+# 不进本仓；该字模许可未声明，默认关闭（--enable true 才启用）。
 #
 # 用法：
 #   swap-tahoma-bold.sh --srcdir <wine源码> [--url <字模URL>] [--enable true|false]
@@ -13,7 +13,7 @@ set -uo pipefail
 
 SRC=""
 URL="https://raw.githubusercontent.com/brunodev85/wine-10.10-custom/master/fonts/tahomabd.ttf"
-ENABLE="true"
+ENABLE="false"
 
 while [ $# -gt 0 ]; do
   case "$1" in

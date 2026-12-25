@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# release-notes.sh - 生成 Release 正文
+# release-notes.sh - 生成 Wine Release 正文
 #
 # 素材来源：
 #   - 上游公告：gitlab.winehq.org/wine/wine 的 ANNOUNCE.md（按 tag 取）
 #   - 上游提交信息：构建树 src/（git log -1）
 #   - 本仓库补丁清单：patches/ 目录实况
 #
-# 用法：release-notes.sh <版本> <profile> <格式列表，如 "whp wcp"> [构建树路径] [patch-log]
+# 用法：release-notes.sh <版本> <profile> <格式列表，如 "whp"> [构建树路径] [patch-log]
 # ==============================================================================
 set -euo pipefail
 
@@ -31,7 +31,7 @@ SRC_DATE="$(git -C "$SRCDIR" log -1 --format=%cs 2>/dev/null || echo unknown)"
 SRC_AUTHOR="$(git -C "$SRCDIR" log -1 --format=%an 2>/dev/null || echo unknown)"
 BUILT_AT="$(date -u +%Y-%m-%d\ %H:%M\ UTC)"
 
-# 提交链接优先按 sources.tsv 映射到实际来源仓（10.10 基线是 winlator 定制树）
+# 提交链接优先按 sources.tsv 映射到实际来源仓
 SRC_COMMIT_URL="https://github.com/wine-mirror/wine/commit/${SRC_SHA}"
 SOURCE_NAME="wine-mirror/wine"
 if [ -f "${REPO_ROOT}/sources.tsv" ]; then
@@ -52,7 +52,7 @@ echo "### 构建信息"
 echo
 echo "- 版本：\`wine-${VER}\`"
 echo "- 架构：PE i386 + x86_64（WOW64），unix 库 x86_64"
-echo "- 目标环境：Winlator 类容器（glibc rootfs）"
+echo "- 目标环境：WinlatorCN（glibc rootfs，x86_64 经 Box64 运行）"
 echo "- 上游提交：[\`${SRC_SHORT}\`](${SRC_COMMIT_URL})（${SRC_DATE}，${SRC_AUTHOR}，来源 ${SOURCE_NAME}）"
 echo "- 构建时间：${BUILT_AT}"
 echo
@@ -70,7 +70,7 @@ if [ "$PROFILE" = "core" ]; then
   echo "- ✅ 路径修正补丁（socket 目录、NLS、z 盘映射）"
 else
   echo "- ✅ 路径修正补丁（socket 目录、NLS、z 盘映射）"
-  echo "- ✅ 增强补丁集（DNS 解析、超时守护、剪贴板、midimap 等，清单见 docs/patches.md）"
+  echo "- ✅ 增强补丁集（清单见 docs/patches.md 与 \`patch-log.txt\`）"
 fi
 echo "- ✅ WOW64（32/64 位 PE 同包）"
 echo "- ✅ NLS 汉化随 PE 资源编入"
@@ -81,9 +81,11 @@ if [ -f "${PATCH_LOG}" ]; then
   SKIPPED=$(awk -F'|' '$1=="SKIPPED"{n++} END{print n+0}' "${PATCH_LOG}")
   ALREADY=$(awk -F'|' '$1=="ALREADY"{n++} END{print n+0}' "${PATCH_LOG}")
   ADJUSTED=$(awk -F'|' '$1=="ADJUSTED"{n++} END{print n+0}' "${PATCH_LOG}")
-  echo "- 补丁执行：applied ${APPLIED} / skipped ${SKIPPED} / already ${ALREADY} / adjusted ${ADJUSTED}（明细见 \`patch-log.txt\`）"
-  if [ "${SKIPPED}" -gt 0 ]; then
-    awk -F'|' '$1=="SKIPPED"{printf "- 跳过：%s（%s）\n", $2, ($4==""?"未满足条件":$4)}' "${PATCH_LOG}"
+  SKIPPED_VM=$(awk -F'|' '$1=="SKIPPED" && $4=="version_mismatch"{n++} END{print n+0}' "${PATCH_LOG}")
+  SKIPPED_OTHER=$(awk -F'|' '$1=="SKIPPED" && $4!="version_mismatch"{n++} END{print n+0}' "${PATCH_LOG}")
+  echo "- 补丁执行：applied ${APPLIED} / skipped ${SKIPPED}（其中版本区间外 ${SKIPPED_VM}）/ already ${ALREADY} / adjusted ${ADJUSTED}（明细见 \`patch-log.txt\`）"
+  if [ "${SKIPPED_OTHER}" -gt 0 ]; then
+    awk -F'|' '$1=="SKIPPED" && $4!="version_mismatch"{printf "- 跳过：%s（%s）\n", $2, ($4==""?"未满足条件":$4)}' "${PATCH_LOG}"
   fi
 else
   echo "- 补丁执行明细未找到（缺少 \`patch-log.txt\`）"
@@ -95,8 +97,7 @@ echo "### 文件信息"
 echo
 for f in $FORMATS; do
   case "$f" in
-    whp) printf -- '- \x60wine-%s-%s.whp\x60 — 容器包（whp 结构，含 wine 安装树与前缀模板）\n' "$VER" "$ARCH" ;;
-    wcp) printf -- '- \x60wine-%s-%s.wcp\x60 — 容器包（wcp 结构，xz 外层，含 wine 安装树与前缀模板）\n' "$VER" "$ARCH" ;;
+    whp) printf -- '- \x60wine-%s-%s.whp\x60 — WinlatorCN 组件包（含 wine 安装树与前缀模板）\n' "$VER" "$ARCH" ;;
   esac
 done
 echo "- \`SHA256SUMS.txt\` — 校验和"
@@ -104,8 +105,6 @@ echo "- \`patch-log.txt\` — 补丁执行明细"
 echo
 echo "### 安装"
 echo
-echo "- WinlatorCN 11.2：导入 \`.wcp\`（xz）"
-echo "- winlator-pulse：导入 \`.whp\`"
-echo "- CMOD / Ludashi 系：导入 \`.wcp\`"
+echo "- WinlatorCN（hostei33/winlator-cn）：导入 \`.whp\`（解压到 rootfs/opt/installed-wine）"
 echo
 echo "前缀由本包 wine 生成（wineboot），注册表版本与产物一致；包内已带禁用更新标记，导入即用。"

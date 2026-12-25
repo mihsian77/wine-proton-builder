@@ -103,7 +103,7 @@ jobs:
 
       - name: Swap Tahoma Bold font (optional)
         env:
-          USE_WINLATOR_TAHOMA_BOLD: ${{ vars.USE_WINLATOR_TAHOMA_BOLD || 'true' }}
+          USE_WINLATOR_TAHOMA_BOLD: ${{ vars.USE_WINLATOR_TAHOMA_BOLD || 'false' }}
         run: ./scripts/swap-tahoma-bold.sh --srcdir src --enable "${USE_WINLATOR_TAHOMA_BOLD}"
 
       - name: Upload patch log
@@ -168,25 +168,23 @@ jobs:
             --fonts /tmp/cjk-fonts
           tar -tf /tmp/prefixPack.tar | head -5
 
-      - name: Package whp + wcp
+      - name: Package whp
         run: |
           V="${{ matrix.version }}"
           bash scripts/package-whp.sh /tmp/wine_build /tmp/prefixPack.tar \
             "wine-${V}-x86_64.whp" "$V" x86_64
-          bash scripts/package-wcp.sh /tmp/wine_build /tmp/prefixPack.tar \
-            "wine-${V}-x86_64.wcp" "$V" x86_64
           ls -lh wine-${V}-*
 
       - name: Release notes
         run: |
           bash scripts/release-notes.sh "${{ matrix.version }}" \
-            "${{ inputs.profile }}" "whp wcp" > notes.md
+            "${{ inputs.profile }}" "whp" > notes.md
           echo ".... 摘要 ...."; head -30 notes.md
 
       - name: Checksums
         run: |
           V="${{ matrix.version }}"
-          sha256sum wine-${V}-x86_64.whp wine-${V}-x86_64.wcp > SHA256SUMS.txt
+          sha256sum wine-${V}-x86_64.whp > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload artifact
@@ -195,7 +193,6 @@ jobs:
           name: wine-${{ matrix.version }}-x86_64
           path: |
             wine-${{ matrix.version }}-x86_64.whp
-            wine-${{ matrix.version }}-x86_64.wcp
             notes.md
             SHA256SUMS.txt
             patch-log.txt
@@ -214,7 +211,7 @@ jobs:
             TAG="wine-${V}"
             FLAG=""
           fi
-          ASSETS=("wine-${V}-x86_64.whp" "wine-${V}-x86_64.wcp" "SHA256SUMS.txt" "patch-log.txt")
+          ASSETS=("wine-${V}-x86_64.whp" "SHA256SUMS.txt" "patch-log.txt")
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release $TAG 已存在，覆盖更新资产与说明"
             gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "${ASSETS[@]}"
