@@ -56,4 +56,4 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 - `wine-cjk` 更新：中文字体替换从宿主字体名改到前缀内/目标 rootfs 自带的 Noto CJK 系列，覆盖宋体、黑体、雅黑、楷体、仿宋及日韩常见字体；不再指向包内不存在的 WenQuanYi、VL Gothic、IPAMincho、Nanum 字体。
 - `gen-prefixpack.sh`：wineboot 使用目标用户名 `xuser`，清理构建机用户名/主机名残留；只保留前缀内实际存在的 Noto CJK 字体注册表项，丢弃指向构建机 `/usr/share/fonts` 的死路径；生成时同时复制 Noto Sans CJK 与 Noto Serif CJK（Regular/Bold）。
 - `package-proton.sh`：清理上游 arm64ec prefixPack 的 `._*`/`.DS_Store` 元数据；统一 `ACP/OEMCP=936`、区域 `0804` 与中文字体替换（Ludashi rootfs 的 `Z:\system\fonts` Noto CJK）。
-- `qasf-compressed-delivery`（enhanced，11.23）：收编 as147 11.16 变体，QASF 直接输出压缩 ASF 流，11.23 全 hunk 通过。
+- `qasf-compressed-delivery`（enhanced，11.23）与 `qasf-compressed-delivery-10.10`：收编 as147 11.16 变体，QASF 直接输出压缩 ASF 流；10.10 变体仅保留源码改动（测试文件上下文与 11.23 不同，构建本身也不编译测试）。
