@@ -1,0 +1,24 @@
+--- a/dlls/ntdll/unix/virtual.c
++++ b/dlls/ntdll/unix/virtual.c
+@@ -3665,7 +3665,20 @@
+ 
+     if (preload_info && *preload_info)
+         for (i = 0; (*preload_info)[i].size; i++)
+-            mmap_add_reserved_area( (*preload_info)[i].addr, (*preload_info)[i].size );
++        {
++            void *addr = (*preload_info)[i].addr;
++            size_t len = (*preload_info)[i].size;
++
++            /* box64's synthetic preload table may not be aligned to the 64K granularity */
++            if ((UINT_PTR)addr & granularity_mask)
++            {
++                size_t diff = (UINT_PTR)addr & granularity_mask;
++                addr = (char *)addr - diff;
++                len += diff;
++            }
++            len = ROUND_SIZE( 0, len, granularity_mask );
++            mmap_add_reserved_area( addr, len );
++        }
+ 
+     mmap_init( preload_info ? *preload_info : NULL );
+ 

@@ -48,7 +48,7 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 
 ## 2026-12-26：Box64 预保留表兼容
 
-- `ntdll-preload-info-align`（enhanced，≥11.23）：11.23 的 `virtual_init` 直接用 64K 粒度登记 `preload_info`；Box64 的合成预保留表首项 size=0x8000，会触发 `set_mem_area_state` 断言。补丁在登记前把范围按 64K 粒度补齐对齐。
+- `ntdll-preload-info-align`（enhanced，≥11.23；另有 `-10.10` 变体）：11.23 的 `virtual_init` 直接用 64K 粒度登记 `preload_info`；Box64 的合成预保留表首项 size=0x8000，会触发 `set_mem_area_state` 断言。补丁在登记前把范围按 64K 粒度补齐对齐；10.10 的 `virtual_init` 走 `mmap_add_reserved_area`，变体在登记前做同样的 64K 对齐。
 
 ## 2026-12-26：中文环境与媒体补全
 
