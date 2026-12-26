@@ -30,6 +30,7 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | ntdll-preload-info-align-10.10.patch | enhanced | 10.10 | no | 同上，10.10 的 `mmap_add_reserved_area` 路径 |
 | win32u-font-grayscale-10.10.patch | enhanced | 10.10 | no | 同上，10.10 的 `is_subpixel_rendering_enabled` 变体 |
 | qasf-compressed-delivery-10.10.patch | enhanced | 10.10 | no | QASF 直接输出压缩 ASF 流（10.10 源码变体） |
+| zh-cn-localization-10.10.patch | enhanced | 10.10 | no | 完成 10.10 版 zh_CN.po 的 16 条空翻译，并修正 Start 误译 |
 
 ## 10.10 上游回移件（aresgod70 来源）
 
@@ -130,6 +131,6 @@ wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-
 
 ## 2026-12-26 收编记录
 
-- `zh-cn-localization`（enhanced，11.23）：补齐 `po/zh_CN.po` 47 条空翻译，并修正 `Start` 误译“起点”→“开始”。
+- `zh-cn-localization`（enhanced，11.23）与 `zh-cn-localization-10.10`：分别补齐 11.23 的 47 条 / 10.10 的 16 条空翻译，并修正 `Start` 误译“起点”→“开始”。
 - `wine-cjk`（enhanced，11.23）与 `wine-cjk-10.10`（enhanced，10.10）：字体替换表改用 Noto Sans/Serif CJK，按基线拆成两份。
 - `qasf-compressed-delivery`（enhanced，11.23）与 `qasf-compressed-delivery-10.10`：收编 as147 11.16 变体，QASF 直接输出压缩 ASF 流。

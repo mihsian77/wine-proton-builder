@@ -1,0 +1,134 @@
+--- a/po/zh_CN.po
++++ b/po/zh_CN.po
+@@ -383,12 +383,12 @@
+ 
+ #: dlls/bluetoothapis/bluetoothapis.rc:32
+ msgid "Pair with '%1!s!' using the following PIN/passkey value: %2!lu!?"
+-msgstr ""
++msgstr "使用以下 PIN/配对码与 %1!s! 配对：%2!lu!?"
+ 
+ #: dlls/bluetoothapis/bluetoothapis.rc:33
+ msgid ""
+ "Pair with unnamed device %1!s! using the following PIN/passkey value: %2!lu!?"
+-msgstr ""
++msgstr "使用以下 PIN/配对码与未命名设备 %1!s! 配对：%2!lu!?"
+ 
+ #: dlls/browseui/browseui.rc:28
+ msgid "Canceling..."
+@@ -1372,7 +1372,7 @@
+ 
+ #: dlls/compstui/compstui.rc:34
+ msgid "Bla&ck && White"
+-msgstr ""
++msgstr "黑(&C) && 白"
+ 
+ #: dlls/compstui/compstui.rc:37
+ #, fuzzy
+@@ -1383,11 +1383,11 @@
+ 
+ #: dlls/compstui/compstui.rc:38 dlls/compstui/compstui.rc:41
+ msgid "Flip on Shor&t Edge"
+-msgstr ""
++msgstr "沿短边翻转(&T)"
+ 
+ #: dlls/compstui/compstui.rc:39 dlls/compstui/compstui.rc:40
+ msgid "Flip on Long E&dge"
+-msgstr ""
++msgstr "沿长边翻转(&D)"
+ 
+ #: dlls/credui/credui.rc:45
+ msgid "&User name:"
+@@ -12463,7 +12463,7 @@
+ 
+ #: dlls/urlmon/urlmon.rc:64
+ msgid "Restricted sites"
+-msgstr ""
++msgstr "受限制的站点"
+ 
+ #: dlls/urlmon/urlmon.rc:57
+ #, fuzzy
+@@ -12474,23 +12474,23 @@
+ #: dlls/urlmon/urlmon.rc:59
+ msgid ""
+ "This zone contains all Web sites that are on your organization's intranet."
+-msgstr ""
++msgstr "该区域包含您组织 Intranet 上的所有网站。"
+ 
+ #: dlls/urlmon/urlmon.rc:61
+ msgid ""
+ "This zone contains Web sites that you trust not to damage your computer or "
+ "data."
+-msgstr ""
++msgstr "该区域包含您信任而不会损害计算机或数据的网站。"
+ 
+ #: dlls/urlmon/urlmon.rc:63
+ msgid "This zone contains all Web sites you haven't placed in other zones"
+-msgstr ""
++msgstr "该区域包含尚未放入其他区域的所有网站"
+ 
+ #: dlls/urlmon/urlmon.rc:65
+ msgid ""
+ "This zone contains Web sites that could potentially damage your computer or "
+ "data."
+-msgstr ""
++msgstr "该区域包含可能损害计算机或数据的网站。"
+ 
+ #: dlls/user32/user32.rc:30 dlls/user32/user32.rc:43
+ #: programs/taskmgr/taskmgr.rc:138
+@@ -14676,7 +14676,7 @@
+ 
+ #: programs/explorer/explorer.rc:34
+ msgid "Start"
+-msgstr "起点"
++msgstr "开始"
+ 
+ #: programs/explorer/explorer.rc:35 programs/winefile/winefile.rc:36
+ msgid "&Run..."
+@@ -15205,7 +15205,7 @@
+ 
+ #: programs/notepad/notepad.rc:58
+ msgid "&Word Wrap"
+-msgstr ""
++msgstr "自动换行(&W)"
+ 
+ #: programs/notepad/notepad.rc:63 programs/oleview/oleview.rc:68
+ #: programs/oleview/oleview.rc:90 programs/winefile/winefile.rc:67
+@@ -18122,7 +18122,7 @@
+ 
+ #: programs/timeout/timeout.rc:28
+ msgid "Usage: timeout /T <timeout> [</NOBREAK>]\n"
+-msgstr ""
++msgstr "用法：timeout /T <超时秒数> [</NOBREAK>]\n"
+ 
+ #: programs/timeout/timeout.rc:29
+ #, fuzzy
+@@ -18132,11 +18132,11 @@
+ 
+ #: programs/timeout/timeout.rc:30
+ msgid "waiting since %d sec. "
+-msgstr ""
++msgstr "已等待 %d 秒。"
+ 
+ #: programs/timeout/timeout.rc:31
+ msgid "press CTRL+C..."
+-msgstr ""
++msgstr "按 CTRL+C..."
+ 
+ #: programs/timeout/timeout.rc:32
+ #, fuzzy
+@@ -18146,13 +18146,13 @@
+ 
+ #: programs/timeout/timeout.rc:33
+ msgid "ERROR: not possible to redirect input\n"
+-msgstr ""
++msgstr "错误：无法重定向输入\n"
+ 
+ #: programs/timeout/timeout.rc:34
+ msgid ""
+ "ERROR: Timeout value out of range or invalid number. Valid range is -1 to "
+ "99999.\n"
+-msgstr ""
++msgstr "错误：超时值超出范围或不是有效数字。有效范围为 -1 到 99999。\n"
+ 
+ #: programs/uninstaller/uninstaller.rc:29
+ msgid "Wine Application Uninstaller"

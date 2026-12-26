@@ -42,7 +42,7 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 ## 2026-12-25 整理：基线收敛与新收编件
 
 - 11.23 基线可直接应用并已顺序验证的通用件：`win32u-virtual-desktop-edid`（虚拟桌面 EDID）、`ntdll-ddag-include-tail`（DDAG Tail 查找）、`win32u-vulkan-swapchain-out-of-date`（swapchain 尺寸不匹配返回 OUT_OF_DATE）。
-- 10.10 专用件（`until=10.10` 或 `10.15`，11.23 自动跳过）：`win32u-vulkan-swapchain-out-of-date-10.10`、`quartz-colour-converter`（11.23 上游已含 colorconv）、10.15 媒体回移 `backport-10.15-19-mf-4f38cf7d`、`backport-10.15-20-mf-85bbd702`、`backport-10.15-28-df64bdc1`、`backport-10.15-29-80cb420c-pts-rebase-wine10.10`。
+- 10.10 专用件（`until=10.10` 或 `10.15`，11.23 自动跳过）：`win32u-vulkan-swapchain-out-of-date-10.10`、`quartz-colour-converter`（11.23 上游已含 colorconv）、10.15 媒体回移 `backport-10.15-19-mf-4f38cf7d`、`backport-10.15-20-mf-85bbd702`、`backport-10.15-28-df64bdc1`、`backport-10.15-29-80cb420c-pts-rebase-wine10.10`，以及中文/字体/对齐/QASF 的 10.10 变体。
 - 不能再在 11.23 应用或上游已吸收的 10.x 专属件，适用区间统一收敛为 `until=10.15`，避免在 11.23 构建日志里出现无意义的失败跳过。
 - `2026_09_26-ntdll-unaligned-shared-sections` 在 11.23 的 `map_image_into_view` 签名从 `filename` 改为 `nt_name`，拆出 11.23 专用变体并修正 FIXME 参数，10.10 原件保留并限制为 10.10 专用。
 
@@ -52,7 +52,7 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 
 ## 2026-12-26：中文环境与媒体补全
 
-- `zh-cn-localization`（enhanced，11.23）：补齐 `po/zh_CN.po` 中 47 条空翻译（msxml3、vbscript、kernelbase、wscript、iyuv_32），并修正 `Start` 被误译为“起点”的问题（应为“开始”）。
+- `zh-cn-localization`（enhanced，11.23）与 `zh-cn-localization-10.10`：11.23 补齐 `po/zh_CN.po` 中 47 条空翻译（msxml3、vbscript、kernelbase、wscript、iyuv_32），并修正 `Start` 被误译为“起点”的问题（应为“开始”）；10.10 按同一基线补齐其 16 条空翻译并修正 `Start`。
 - `wine-cjk` 更新：中文字体替换从宿主字体名改到前缀内/目标 rootfs 自带的 Noto CJK 系列，覆盖宋体、黑体、雅黑、楷体、仿宋及日韩常见字体；不再指向包内不存在的 WenQuanYi、VL Gothic、IPAMincho、Nanum 字体。
 - `gen-prefixpack.sh`：wineboot 使用目标用户名 `xuser`，清理构建机用户名/主机名残留；只保留前缀内实际存在的 Noto CJK 字体注册表项，丢弃指向构建机 `/usr/share/fonts` 的死路径；生成时同时复制 Noto Sans CJK 与 Noto Serif CJK（Regular/Bold）。
 - `package-proton.sh`：清理上游 arm64ec prefixPack 的 `._*`/`.DS_Store` 元数据；统一 `ACP/OEMCP=936`、区域 `0804` 与中文字体替换（Ludashi rootfs 的 `Z:\system\fonts` Noto CJK）。
