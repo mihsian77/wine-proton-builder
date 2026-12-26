@@ -124,3 +124,8 @@ wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-
 
 - 新入库：`win32u-virtual-desktop-edid`、`ntdll-ddag-include-tail`、`win32u-vulkan-swapchain-out-of-date`（11.x 上下文）、`win32u-vulkan-swapchain-out-of-date-10.10`、`quartz-colour-converter`、以及 4 件 10.15 媒体回移（`backport-10.15-19-mf-4f38cf7d`、`20-mf-85bbd702`、`28-df64bdc1`、`29-80cb420c-pts-rebase-wine10.10`）。
 - 11.23 上逐件干跑与顺序应用均通过；10.x 专属件已收敛到 `until=10.10/10.15`，11.23 构建不再产生失败跳过。
+
+## 2026-12-26 收编记录
+
+- `zh-cn-localization`（enhanced，11.23）：补齐 `po/zh_CN.po` 47 条空翻译，并修正 `Start` 误译“起点”→“开始”。
+- `wine-cjk`（enhanced，11.23）与 `wine-cjk-10.10`（enhanced，10.10）：字体替换表改用 Noto Sans/Serif CJK，按基线拆成两份。

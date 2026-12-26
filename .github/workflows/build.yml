@@ -152,11 +152,17 @@ jobs:
       - name: Prepare CJK fonts
         run: |
           mkdir -p /tmp/cjk-fonts
-          regular="$(find /usr/share/fonts -name 'NotoSansCJK-Regular.ttc' -print -quit)"
-          [ -n "$regular" ] || { echo "ERROR: fonts-noto-cjk 未安装"; exit 1; }
-          cp "$regular" /tmp/cjk-fonts/
-          bold="$(find /usr/share/fonts -name 'NotoSansCJK-Bold.ttc' -print -quit)"
-          [ -n "$bold" ] && cp "$bold" /tmp/cjk-fonts/ || true
+          # 中文界面用 Sans，宋体/明体回退用 Serif；缺 Serif 时 gen-prefixpack 会跳过对应注册表项
+          for name in NotoSansCJK-Regular NotoSansCJK-Bold NotoSerifCJK-Regular NotoSerifCJK-Bold; do
+            font="$(find /usr/share/fonts -name "${name}.ttc" -print -quit)"
+            if [ -n "$font" ]; then
+              cp "$font" /tmp/cjk-fonts/
+            elif [ "$name" = NotoSansCJK-Regular ]; then
+              echo "ERROR: fonts-noto-cjk 未安装或缺少 ${name}.ttc"; exit 1
+            else
+              echo "WARNING: 未找到 ${name}.ttc，跳过"
+            fi
+          done
           ls -lh /tmp/cjk-fonts
 
       - name: Generate prefixPack

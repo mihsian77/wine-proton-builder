@@ -15,7 +15,7 @@
 - WinlatorCN 使用 glibc rootfs + Box64，只接收 `.whp` 组件包，不解析远程内容清单；本仓库 Wine 线只产出 x86_64 WHP。
 - Winlator-Ludashi 是 bionic 运行器（x86_64 走 Box64，arm64ec 走 FEXCore），通过内容页导入 `.wcp` / `.wcp.xz`。
 - Wine 包内为 PE 侧 i386 + x86_64（WOW64）与 x86_64 unix 库，NLS 中文资源随 PE 编入；unix 库按 16KB 页对齐。
-- Wine 的 prefix 由包内 wine 自身执行 wineboot 生成，注册表版本与产物一致，并注入 Noto CJK 中文字体；Proton 的 prefix 来自上游 prefixPack 并补齐禁用更新标记。
+- Wine 的 prefix 由包内 wine 自身执行 wineboot 生成，注册表版本与产物一致，并注入 Noto Sans/Serif CJK 中文字体、修正中文字体替换；Proton 的 prefix 来自上游 prefixPack，打包时清理 macOS 元数据并统一简体中文代码页、区域和字体替换。
 - Wine Release 附 `SHA256SUMS.txt` 与 `patch-log.txt`；Proton 包附 `SHA256SUMS.txt` 与 `build-meta-<arch>.txt`。
 
 ## 补丁

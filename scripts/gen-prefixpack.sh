@@ -37,6 +37,9 @@ export WINEPREFIX="${WORK}/.wine"
 export WINEDEBUG=-all
 export WINEDLLOVERRIDES="mscoree,mshtml="
 export PATH="${WINE_PREFIX}/bin:${PATH}"
+# 让 wineboot 直接使用目标环境用户名，避免 runners 目录/注册表写入构建机用户名
+export USER=xuser
+export LOGNAME=xuser
 
 echo "==> [prefix] 准备 wineserver socket 目录"
 # 目标源码把 socket 目录写死为 Android rootfs 路径
@@ -134,23 +137,100 @@ else
   echo "  WARNING: 未提供字体目录，中文可能显示为方块"
 fi
 
-# 把 wineboot 写死的构建机字体路径改到前缀 Fonts，并确认没有残留
-python3 - "$SYSREG" "$USERREG" <<'PYEOF'
-import sys
-pairs = [
-    ('\\\\??\\\\unix\\\\tmp\\\\wine_build\\\\share\\\\wine\\\\fonts\\\\', 'C:\\\\windows\\\\Fonts\\\\'),
-    ('\\??\\unix\\tmp\\wine_build\\share\\wine\\fonts\\', 'C:\\windows\\Fonts\\'),
-]
-for p in sys.argv[1:]:
+# 把 wineboot 写入的构建机字体路径改到前缀 Fonts，丢弃前缀中不存在的宿主字体条目，
+# 并清理构建机用户名/主机名，保证 prefix 自包含且不泄漏构建环境路径。
+python3 - "$SYSREG" "$USERREG" "$FONTSDIR" "${WINEPREFIX}/drive_c/users" <<'PYEOF'
+import os, re, shutil, sys
+
+sysreg, userreg, fontsdir, usersdir = sys.argv[1:5]
+
+# wineboot 可能按构建机 passwd 建 users/runner；统一迁移到目标环境的 xuser
+runner = os.path.join(usersdir, 'runner')
+xuser = os.path.join(usersdir, 'xuser')
+if os.path.isdir(runner):
+    if not os.path.exists(xuser):
+        os.rename(runner, xuser)
+    else:
+        for name in os.listdir(runner):
+            src = os.path.join(runner, name)
+            dst = os.path.join(xuser, name)
+            if os.path.isdir(src):
+                shutil.copytree(src, dst, dirs_exist_ok=True)
+            else:
+                shutil.copy2(src, dst)
+        shutil.rmtree(runner)
+
+# 只有真正注入前缀的字体才保留注册表项；其它宿主字体条目是死路径
+allowed = set()
+if os.path.isdir(fontsdir):
+    for fn in os.listdir(fontsdir):
+        if re.fullmatch(r'Noto(?:Sans|Serif)CJK-(?:Regular|Bold)\.ttc', fn):
+            allowed.add(fn)
+
+def fix_font_line(line):
+    m = re.search(r'"([^"]*)"(\r?\n)?$', line)
+    if not m:
+        return line, False
+    val = m.group(1)
+    if 'unix' not in val.lower() or 'fonts' not in val.lower() or '=' not in line:
+        return line, False
+    norm = val.replace('\\\\', '\\')
+    base = norm.rstrip('\\').split('\\')[-1]
+    if base in allowed:
+        newval = ('C:\\windows\\Fonts\\' + base).replace('\\', '\\\\')
+        return line[:m.start(1)] + newval + line[m.end(1):], True
+    return None, False
+
+for p in (sysreg, userreg):
     with open(p, encoding='utf-8', errors='replace') as f:
         content = f.read()
-    for old, new in pairs:
+    # Wine 自带字体路径：wine_build/share/wine/fonts -> C:\windows\Fonts
+    for old, new in [
+        ('\\\\??\\\\unix\\\\tmp\\\\wine_build\\\\share\\\\wine\\\\fonts\\\\', 'C:\\\\windows\\\\Fonts\\\\'),
+        ('\\??\\unix\\tmp\\wine_build\\share\\wine\\fonts\\', 'C:\\windows\\Fonts\\'),
+    ]:
         content = content.replace(old, new)
+    out = []
+    rewritten = dropped = 0
+    for line in content.splitlines(keepends=True):
+        if line.lstrip().startswith('"') and '=' in line:
+            newline, did_rewrite = fix_font_line(line)
+            if newline is None:
+                dropped += 1
+                continue
+            if did_rewrite:
+                rewritten += 1
+            out.append(newline)
+        else:
+            out.append(line)
+    content = ''.join(out)
+    # 构建机路径和身份信息替换为目标环境值
+    content = content.replace('users\\\\runner', 'users\\\\xuser').replace('users/runner', 'users/xuser')
+    if os.path.basename(p) == 'system.reg':
+        content = re.sub(r'"ComputerName"="[^"]*"', '"ComputerName"="WINLATOR-PC"', content)
+        content = re.sub(r'"Hostname"="[^"]*"', '"Hostname"="winlator-pc"', content)
+    else:
+        content = re.sub(r'"USERNAME"="[^"]*"', '"USERNAME"="xuser"', content)
+        content = re.sub(r'"USERDOMAIN"="[^"]*"', '"USERDOMAIN"="WINLATOR-PC"', content)
+        content = re.sub(r'"LOGONSERVER"="[^"]*"', lambda m: '"LOGONSERVER"="' + chr(92) * 2 + 'WINLATOR-PC"', content)
     if 'wine_build' in content:
         print(f"ERROR: {p} 仍有 wine_build 路径残留", file=sys.stderr)
         sys.exit(1)
+    if 'runner' in content.lower():
+        print(f"ERROR: {p} 仍有构建机用户名/主机名残留", file=sys.stderr)
+        sys.exit(1)
+    if 'unix\\\\usr\\\\share\\\\fonts' in content or 'unix/usr/share/fonts' in content:
+        print(f"ERROR: {p} 仍有宿主字体路径残留", file=sys.stderr)
+        sys.exit(1)
     with open(p, 'w', encoding='utf-8') as f:
         f.write(content)
+    print(f"  {os.path.basename(p)}: 字体项重写 {rewritten}，清理宿主字体项 {dropped}")
+
+with open(sysreg, encoding='utf-8', errors='replace') as f:
+    syscontent = f.read()
+if 'C:\\\\windows\\\\Fonts\\\\Noto' not in syscontent:
+    print("ERROR: system.reg 未登记任何前缀内 Noto CJK 字体", file=sys.stderr)
+    sys.exit(1)
 PYEOF
 
 rm -rf "${WINEPREFIX}/dosdevices"/* 2>/dev/null || true

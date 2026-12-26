@@ -49,3 +49,10 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 ## 2026-12-26：Box64 预保留表兼容
 
 - `ntdll-preload-info-align`（enhanced，≥11.23）：11.23 的 `virtual_init` 直接用 64K 粒度登记 `preload_info`；Box64 的合成预保留表首项 size=0x8000，会触发 `set_mem_area_state` 断言。补丁在登记前把范围按 64K 粒度补齐对齐。
+
+## 2026-12-26：中文环境与媒体补全
+
+- `zh-cn-localization`（enhanced，11.23）：补齐 `po/zh_CN.po` 中 47 条空翻译（msxml3、vbscript、kernelbase、wscript、iyuv_32），并修正 `Start` 被误译为“起点”的问题（应为“开始”）。
+- `wine-cjk` 更新：中文字体替换从宿主字体名改到前缀内/目标 rootfs 自带的 Noto CJK 系列，覆盖宋体、黑体、雅黑、楷体、仿宋及日韩常见字体；不再指向包内不存在的 WenQuanYi、VL Gothic、IPAMincho、Nanum 字体。
+- `gen-prefixpack.sh`：wineboot 使用目标用户名 `xuser`，清理构建机用户名/主机名残留；只保留前缀内实际存在的 Noto CJK 字体注册表项，丢弃指向构建机 `/usr/share/fonts` 的死路径；生成时同时复制 Noto Sans CJK 与 Noto Serif CJK（Regular/Bold）。
+- `package-proton.sh`：清理上游 arm64ec prefixPack 的 `._*`/`.DS_Store` 元数据；统一 `ACP/OEMCP=936`、区域 `0804` 与中文字体替换（Ludashi rootfs 的 `Z:\system\fonts` Noto CJK）。

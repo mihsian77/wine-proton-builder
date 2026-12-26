@@ -1,22 +1,35 @@
-Index: wine-1.7.22/loader/wine.inf.in
-===================================================================
---- wine-1.7.22.orig/loader/wine.inf.in
-+++ wine-1.7.22/loader/wine.inf.in
-@@ -568,6 +568,17 @@ HKLM,%FontSubStr%,"Times New Roman CE,23
+--- a/loader/wine.inf.in
++++ b/loader/wine.inf.in
+@@ -523,6 +523,32 @@
  HKLM,%FontSubStr%,"Times New Roman CYR,204",,"Times New Roman,204"
  HKLM,%FontSubStr%,"Times New Roman Greek,161",,"Times New Roman,161"
  HKLM,%FontSubStr%,"Times New Roman TUR,162",,"Times New Roman,162"
-+HKCU,Software\Wine\Fonts\Replacements,"SimSun",,"WenQuanYi Zen Hei Sharp"
-+HKCU,Software\Wine\Fonts\Replacements,"PMingLiU",,"WenQuanYi Zen Hei Sharp"
-+HKCU,Software\Wine\Fonts\Replacements,"MS Gothic",,"VL Gothic"
-+HKCU,Software\Wine\Fonts\Replacements,"MS PGothic",,"VL PGothic"
-+HKCU,Software\Wine\Fonts\Replacements,"MS UI Gothic",,"VL Gothic"
-+HKCU,Software\Wine\Fonts\Replacements,"MS Mincho",,"IPAMincho"
-+HKCU,Software\Wine\Fonts\Replacements,"MS PMincho",,"IPAPMincho"
-+HKCU,Software\Wine\Fonts\Replacements,"Batang",,"NanumMyeongjo"
-+HKCU,Software\Wine\Fonts\Replacements,"Dotum",,"NanumGothic"
-+HKCU,Software\Wine\Fonts\Replacements,"Gulim",,"NanumGothic"
-+HKCU,Software\Wine\Fonts\Replacements,"Arial Unicode MS",,"Droid Sans Fallback"
++HKCU,Software\Wine\Fonts\Replacements,"SimSun",,"Noto Serif CJK SC"
++HKCU,Software\Wine\Fonts\Replacements,"NSimSun",,"Noto Serif CJK SC"
++HKCU,Software\Wine\Fonts\Replacements,"SimHei",,"Noto Sans CJK SC"
++HKCU,Software\Wine\Fonts\Replacements,"Microsoft YaHei",,"Noto Sans CJK SC"
++HKCU,Software\Wine\Fonts\Replacements,"Microsoft YaHei UI",,"Noto Sans CJK SC"
++HKCU,Software\Wine\Fonts\Replacements,"DengXian",,"Noto Sans CJK SC"
++HKCU,Software\Wine\Fonts\Replacements,"KaiTi",,"Noto Serif CJK SC"
++HKCU,Software\Wine\Fonts\Replacements,"FangSong",,"Noto Serif CJK SC"
++HKCU,Software\Wine\Fonts\Replacements,"PMingLiU",,"Noto Serif CJK TC"
++HKCU,Software\Wine\Fonts\Replacements,"MingLiU",,"Noto Serif CJK TC"
++HKCU,Software\Wine\Fonts\Replacements,"Microsoft JhengHei",,"Noto Sans CJK TC"
++HKCU,Software\Wine\Fonts\Replacements,"MS Gothic",,"Noto Sans CJK JP"
++HKCU,Software\Wine\Fonts\Replacements,"MS PGothic",,"Noto Sans CJK JP"
++HKCU,Software\Wine\Fonts\Replacements,"MS UI Gothic",,"Noto Sans CJK JP"
++HKCU,Software\Wine\Fonts\Replacements,"MS Mincho",,"Noto Serif CJK JP"
++HKCU,Software\Wine\Fonts\Replacements,"MS PMincho",,"Noto Serif CJK JP"
++HKCU,Software\Wine\Fonts\Replacements,"Meiryo",,"Noto Sans CJK JP"
++HKCU,Software\Wine\Fonts\Replacements,"Yu Gothic",,"Noto Sans CJK JP"
++HKCU,Software\Wine\Fonts\Replacements,"Batang",,"Noto Serif CJK KR"
++HKCU,Software\Wine\Fonts\Replacements,"BatangChe",,"Noto Serif CJK KR"
++HKCU,Software\Wine\Fonts\Replacements,"Dotum",,"Noto Sans CJK KR"
++HKCU,Software\Wine\Fonts\Replacements,"DotumChe",,"Noto Sans CJK KR"
++HKCU,Software\Wine\Fonts\Replacements,"Gulim",,"Noto Sans CJK KR"
++HKCU,Software\Wine\Fonts\Replacements,"GulimChe",,"Noto Sans CJK KR"
++HKCU,Software\Wine\Fonts\Replacements,"Malgun Gothic",,"Noto Sans CJK KR"
++HKCU,Software\Wine\Fonts\Replacements,"Arial Unicode MS",,"Noto Sans CJK SC"
  HKLM,System\CurrentControlSet\Hardware Profiles\Current\Software\Fonts,"LogPixels",0x10003,0x00000060
  
  [MCI]

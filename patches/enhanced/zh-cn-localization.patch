@@ -1,0 +1,343 @@
+--- a/po/zh_CN.po
++++ b/po/zh_CN.po
+@@ -3755,11 +3755,11 @@
+ 
+ #: dlls/iyuv_32/iyuv_32.rc:28
+ msgid "IYUV codec"
+-msgstr ""
++msgstr "IYUV 编解码器"
+ 
+ #: dlls/iyuv_32/iyuv_32.rc:29
+ msgid "Intel Indeo IYUV codec"
+-msgstr ""
++msgstr "Intel Indeo IYUV 编解码器"
+ 
+ #: dlls/joy.cpl/joy.rc:37
+ msgid "Joysticks"
+@@ -4975,15 +4975,15 @@
+ 
+ #: dlls/kernelbase/winerror.mc:975
+ msgid "File cannot be opened because it is in the process of being deleted.\n"
+-msgstr ""
++msgstr "无法打开文件，因为文件正在被删除。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:980
+ msgid "Short name settings incompatible with global registry setting.\n"
+-msgstr ""
++msgstr "短文件名设置与全局注册表设置不兼容。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:985
+ msgid "Short names are not enabled on this volume.\n"
+-msgstr ""
++msgstr "此卷未启用短文件名。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:990
+ #, fuzzy
+@@ -4993,15 +4993,15 @@
+ 
+ #: dlls/kernelbase/winerror.mc:995
+ msgid "File lock operation cannot be processed due to invalid byte range.\n"
+-msgstr ""
++msgstr "字节范围无效，无法处理文件锁定操作。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1000
+ msgid "Subsystem for supporting image type is not present.\n"
+-msgstr ""
++msgstr "缺少支持该映像类型的子系统。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1005
+ msgid "Notification GUID is already defined.\n"
+-msgstr ""
++msgstr "通知 GUID 已定义。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1010
+ #, fuzzy
+@@ -5029,7 +5029,7 @@
+ 
+ #: dlls/kernelbase/winerror.mc:1030
+ msgid "Disk resources have been exhausted.\n"
+-msgstr ""
++msgstr "磁盘资源已耗尽。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1035
+ #, fuzzy
+@@ -5039,7 +5039,7 @@
+ 
+ #: dlls/kernelbase/winerror.mc:1040
+ msgid "Command feature not supported on the device.\n"
+-msgstr ""
++msgstr "设备不支持该命令功能。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1045
+ msgid "Message 0x%1 not found in file %2.\n"
+@@ -5059,7 +5059,7 @@
+ 
+ #: dlls/kernelbase/winerror.mc:1060
+ msgid "Central Access Policy from Active Directory is invalid.\n"
+-msgstr ""
++msgstr "来自 Active Directory 的中央访问策略无效。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1065
+ #, fuzzy
+@@ -5069,18 +5069,18 @@
+ 
+ #: dlls/kernelbase/winerror.mc:1070
+ msgid "Target device has insufficient resources to complete the operation.\n"
+-msgstr ""
++msgstr "目标设备资源不足，无法完成操作。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1075
+ msgid ""
+ "A data integrity checksum error occurred. Data in the file stream is "
+ "corrupt.\n"
+-msgstr ""
++msgstr "数据完整性校验和错误，文件流中的数据已损坏。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1080
+ msgid ""
+ "Cannot modify both KERNEL and normal Extended Attributes in one operation.\n"
+-msgstr ""
++msgstr "无法在同一次操作中同时修改 KERNEL 和常规扩展属性。\n"
+ 
+ #: dlls/kernelbase/winerror.mc:1085
+ #, fuzzy
+@@ -8932,19 +8932,19 @@
+ 
+ #: dlls/msxml3/msxml.mc:38
+ msgid "Found self-referential entity\n"
+-msgstr ""
++msgstr "发现自引用实体\n"
+ 
+ #: dlls/msxml3/msxml.mc:45
+ msgid "Unparsed entity reference\n"
+-msgstr ""
++msgstr "未解析的实体引用\n"
+ 
+ #: dlls/msxml3/msxml.mc:52
+ msgid "Name text contains colon ':'\n"
+-msgstr ""
++msgstr "名称文本包含冒号 ':'\n"
+ 
+ #: dlls/msxml3/msxml.mc:59
+ msgid "Namespace prefix hasn't been declared\n"
+-msgstr ""
++msgstr "未声明命名空间前缀\n"
+ 
+ #: dlls/msxml3/msxml.mc:66
+ #, fuzzy
+@@ -8960,7 +8960,7 @@
+ 
+ #: dlls/msxml3/msxml.mc:80
+ msgid "Malformed comment\n"
+-msgstr ""
++msgstr "注释格式错误\n"
+ 
+ #: dlls/msxml3/msxml.mc:87
+ #, fuzzy
+@@ -8976,7 +8976,7 @@
+ 
+ #: dlls/msxml3/msxml.mc:101
+ msgid "The '<' character found in attribute value\n"
+-msgstr ""
++msgstr "属性值中发现“<”字符\n"
+ 
+ #: dlls/msxml3/msxml.mc:108
+ #, fuzzy
+@@ -9046,7 +9046,7 @@
+ 
+ #: dlls/msxml3/msxml.mc:185
+ msgid "Multiple colon character found\n"
+-msgstr ""
++msgstr "发现多个冒号字符\n"
+ 
+ #: dlls/msxml3/msxml.mc:192
+ #, fuzzy
+@@ -9056,11 +9056,11 @@
+ 
+ #: dlls/msxml3/msxml.mc:199
+ msgid "Expected whitespace or '?' character\n"
+-msgstr ""
++msgstr "应输入空白或“?”字符\n"
+ 
+ #: dlls/msxml3/msxml.mc:206
+ msgid "Unexpected end tag '>' character\n"
+-msgstr ""
++msgstr "意外的结束标记“>”字符\n"
+ 
+ #: dlls/msxml3/msxml.mc:213
+ #, fuzzy
+@@ -9088,27 +9088,27 @@
+ 
+ #: dlls/msxml3/msxml.mc:241
+ msgid "Unexpected end of input data stream\n"
+-msgstr ""
++msgstr "输入数据流意外结束\n"
+ 
+ #: dlls/msxml3/msxml.mc:248
+ msgid "Found unexpected CDATA closing markup ']]>'\n"
+-msgstr ""
++msgstr "发现意外的 CDATA 结束标记“]]>”\n"
+ 
+ #: dlls/msxml3/msxml.mc:255
+ msgid "Found unterminated PI declaration\n"
+-msgstr ""
++msgstr "发现未终止的 PI 声明\n"
+ 
+ #: dlls/msxml3/msxml.mc:262
+ msgid "Found unterminated end tag\n"
+-msgstr ""
++msgstr "发现未终止的结束标记\n"
+ 
+ #: dlls/msxml3/msxml.mc:269
+ msgid "Found unterminated CDATA block\n"
+-msgstr ""
++msgstr "发现未终止的 CDATA 块\n"
+ 
+ #: dlls/msxml3/msxml.mc:276
+ msgid "Use namespace prefix is reserved\n"
+-msgstr ""
++msgstr "使用的命名空间前缀为保留前缀\n"
+ 
+ #: dlls/msxml3/msxml.mc:283
+ #, fuzzy
+@@ -13135,7 +13135,7 @@
+ 
+ #: dlls/vbscript/vbscript.rc:61
+ msgid "This key is already associated with an element of this collection"
+-msgstr ""
++msgstr "该键已与此集合中的某个元素关联"
+ 
+ #: dlls/vbscript/vbscript.rc:63
+ msgid "Variable uses an Automation type not supported in VBScript"
+@@ -13253,7 +13253,7 @@
+ 
+ #: dlls/vbscript/vbscript.rc:89
+ msgid "Expected 'While', 'Until' or end of statement"
+-msgstr ""
++msgstr "应为“While”、“Until”或语句结尾"
+ 
+ #: dlls/vbscript/vbscript.rc:91
+ #, fuzzy
+@@ -13281,7 +13281,7 @@
+ 
+ #: dlls/vbscript/vbscript.rc:96
+ msgid "'loop' without 'do'"
+-msgstr ""
++msgstr "“loop”前缺少“do”"
+ 
+ #: dlls/vbscript/vbscript.rc:97
+ #, fuzzy
+@@ -13291,7 +13291,7 @@
+ 
+ #: dlls/vbscript/vbscript.rc:98
+ msgid "Invalid 'for' loop control variable"
+-msgstr ""
++msgstr "“for”循环控制变量无效"
+ 
+ #: dlls/vbscript/vbscript.rc:99
+ #, fuzzy
+@@ -13301,11 +13301,11 @@
+ 
+ #: dlls/vbscript/vbscript.rc:100
+ msgid "Must be first statement on the line"
+-msgstr ""
++msgstr "必须是该行中的第一条语句"
+ 
+ #: dlls/vbscript/vbscript.rc:101
+ msgid "Cannot use parentheses when calling a Sub"
+-msgstr ""
++msgstr "调用 Sub 时不能使用括号"
+ 
+ #: dlls/vbscript/vbscript.rc:102
+ #, fuzzy
+@@ -13327,11 +13327,11 @@
+ 
+ #: dlls/vbscript/vbscript.rc:105
+ msgid "Must be defined inside a Class"
+-msgstr ""
++msgstr "必须在 Class 内定义"
+ 
+ #: dlls/vbscript/vbscript.rc:106
+ msgid "Expected Let or Set or Get in property declaration"
+-msgstr ""
++msgstr "属性声明中应使用 Let、Set 或 Get"
+ 
+ #: dlls/vbscript/vbscript.rc:107
+ #, fuzzy
+@@ -13341,19 +13341,19 @@
+ 
+ #: dlls/vbscript/vbscript.rc:108
+ msgid "Number of arguments must be consistent across properties specification"
+-msgstr ""
++msgstr "各属性声明中的参数数量必须一致"
+ 
+ #: dlls/vbscript/vbscript.rc:109
+ msgid "Cannot have multiple default property/method in a Class"
+-msgstr ""
++msgstr "一个 Class 中不能有多个默认属性或方法"
+ 
+ #: dlls/vbscript/vbscript.rc:110
+ msgid "Class initialize or terminate do not have arguments"
+-msgstr ""
++msgstr "Class_Initialize 和 Class_Terminate 不能带参数"
+ 
+ #: dlls/vbscript/vbscript.rc:111
+ msgid "Property set or let must have at least one argument"
+-msgstr ""
++msgstr "Property Set 或 Property Let 至少需要一个参数"
+ 
+ #: dlls/vbscript/vbscript.rc:112
+ #, fuzzy
+@@ -13363,11 +13363,11 @@
+ 
+ #: dlls/vbscript/vbscript.rc:113
+ msgid "'Default' specification must also specify 'Public'"
+-msgstr ""
++msgstr "“Default”声明还必须指定“Public”"
+ 
+ #: dlls/vbscript/vbscript.rc:114
+ msgid "'Default' specification can only be on Property Get"
+-msgstr ""
++msgstr "“Default”只能用于 Property Get"
+ 
+ #: dlls/vbscript/vbscript.rc:116
+ msgid "Microsoft VBScript compilation error"
+@@ -15430,11 +15430,11 @@
+ "//T:nn      Time out in seconds:  Maximum time a script is permitted to run\n"
+ "//X         Execute script in debugger\n"
+ "//U         Use Unicode for redirected I/O from the console\n"
+-msgstr ""
++msgstr "用法：CScript 脚本名.扩展名 [选项...] [参数...]\n\n选项：\n//B         批处理模式：不显示脚本错误和提示\n//D         启用活动调试\n//E:engine  使用指定引擎执行脚本\n//H:CScript 将默认脚本主机设为 CScript.exe\n//H:WScript 将默认脚本主机设为 WScript.exe（默认）\n//I         交互模式（默认，与 //B 相反）\n//Job:xxxx  执行 WSF 作业\n//Logo      显示徽标（默认）\n//Nologo    不显示徽标：执行时不显示横幅\n//S         为当前用户保存命令行选项\n//T:nn      超时秒数：脚本允许运行的最长时间\n//X         在调试器中执行脚本\n//U         控制台重定向 I/O 使用 Unicode\n"
+ 
+ #: programs/wscript/wscript.rc:47
+ msgid "Input Error: There is no script file specified.\n"
+-msgstr ""
++msgstr "输入错误：未指定脚本文件。\n"
+ 
+ #: programs/wscript/wscript.rc:48
+ #, fuzzy
+@@ -15444,13 +15444,13 @@
+ 
+ #: programs/wscript/wscript.rc:49
+ msgid "CScript Error: Loading script \"%1\" failed (%2).\n"
+-msgstr ""
++msgstr "CScript 错误：加载脚本“%1”失败（%2）。\n"
+ 
+ #: programs/wscript/wscript.rc:52
+ msgid ""
+ "Script execution time was exceeded on script \"%1\".\n"
+ "Script execution was terminated.\n"
+-msgstr ""
++msgstr "脚本“%1”执行超时。\n脚本执行已终止。\n"
+ 
+ #: programs/dxdiag/dxdiag.rc:30
+ msgid "DirectX Diagnostic Tool"
+@@ -15466,7 +15466,7 @@
+ 
+ #: programs/explorer/explorer.rc:34
+ msgid "Start"
+-msgstr "起点"
++msgstr "开始"
+ 
+ #: programs/explorer/explorer.rc:35 programs/winefile/winefile.rc:36
+ msgid "&Run..."
