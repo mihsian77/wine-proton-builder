@@ -129,3 +129,4 @@ wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-
 
 - `zh-cn-localization`（enhanced，11.23）：补齐 `po/zh_CN.po` 47 条空翻译，并修正 `Start` 误译“起点”→“开始”。
 - `wine-cjk`（enhanced，11.23）与 `wine-cjk-10.10`（enhanced，10.10）：字体替换表改用 Noto Sans/Serif CJK，按基线拆成两份。
+- `qasf-compressed-delivery`（enhanced，11.23）：收编 as147 11.16 变体，QASF 直接输出压缩 ASF 流。
