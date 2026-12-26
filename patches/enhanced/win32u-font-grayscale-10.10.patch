@@ -1,0 +1,22 @@
+--- a/dlls/win32u/freetype.c
++++ b/dlls/win32u/freetype.c
+@@ -548,15 +548,10 @@
+     static int enabled = -1;
+     if (enabled == -1)
+     {
+-        /* FreeType >= 2.8.1 offers LCD-optimezed rendering without lcd filters. */
+-        if (FT_SimpleVersion >= FT_VERSION_VALUE(2, 8, 1))
+-            enabled = TRUE;
+-#ifdef FT_LCD_FILTER_H
+-        else if (pFT_Library_SetLcdFilter &&
+-                 pFT_Library_SetLcdFilter( NULL, 0 ) != FT_Err_Unimplemented_Feature)
+-            enabled = TRUE;
+-#endif
+-        else enabled = FALSE;
++        /* Force grayscale GDI glyph masks: LCD masks carry per-channel coverage
++         * that plain-mask consumers misread, showing colored fringes and burrs.
++         * Hinting policy is untouched; only the subpixel switch is forced off. */
++        enabled = FALSE;
+ 
+         TRACE("subpixel rendering is %senabled\n", enabled ? "" : "NOT ");
+     }

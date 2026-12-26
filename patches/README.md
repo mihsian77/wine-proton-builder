@@ -27,6 +27,7 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | dns-timeout-guard.patch | enhanced | ≥10.10 | yes | ntdll loader 初始化 DNS 配置，防解析超时挂死 |
 | win32u-font-grayscale.patch | enhanced | ≥11.23 | no | GDI 字模掩码强制灰度（只关 subpixel 策略，hinting 不动）；思路参考 as14725836（其仓无许可证），代码为本仓独立实现 |
 | ntdll-preload-info-align.patch | enhanced | ≥11.23 | no | preload_info 未按 64K 粒度对齐时补齐对齐（兼容 Box64 合成预保留表） |
+| win32u-font-grayscale-10.10.patch | enhanced | 10.10 | no | 同上，10.10 的 `is_subpixel_rendering_enabled` 变体 |
 
 ## 10.10 上游回移件（aresgod70 来源）
 
@@ -48,7 +49,7 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-10.10-custom`（官方 winlator 定制树，48 个定制 commit，含图标/Tahoma Bold 二进制资源）为源码基线（`sources.tsv` 固定 commit），在它之上叠加本目录升级补丁。因此：
 
 - `winlator-glibc-paths`、`dlls_midimap_*` 在 10.10 上自动跳过（基线树已含等价实现）；
-- `win32u-font-grayscale` 仅 ≥11.23；
+- `win32u-font-grayscale` 的 11.23 版用于 11.x；10.10 使用 `win32u-font-grayscale-10.10`。
 - 实际叠加件为 dnsapi/user32_Makefile/clipboard/dns-timeout-guard 四件（since=10.10）。
 
 11.x 线不受影响，仍走 wine-mirror tag + manifest 补丁。
