@@ -107,9 +107,11 @@ sed -i 's/"Locale"="00000409"/"Locale"="00000804"/' "$SYSREG" || true
 sed -i 's/"MS Shell Dlg"="Tahoma"/"MS Shell Dlg"="Noto Sans CJK SC"/' "$SYSREG" || true
 sed -i 's/"MS Shell Dlg 2"="Tahoma"/"MS Shell Dlg 2"="Noto Sans CJK SC"/' "$SYSREG" || true
 sed -i -E 's/^"Locale"=(dword:[0-9a-fA-F]+|"[^"]*")/"Locale"=dword:00000804/' "$USERREG" || true
+sed -i -E 's/^"Codepages"="[^"]*"/"Codepages"="936,437"/' "$USERREG" || true
 sed -i 's/"LocaleName"="en-US"/"LocaleName"="zh-CN"/' "$USERREG" || true
 sed -i 's/"sLanguage"="ENU"/"sLanguage"="CHS"/' "$USERREG" || true
 grep -q '^"Locale"=dword:00000804' "$USERREG" || echo "  WARNING: user.reg Locale 未改成 00000804"
+grep -q '^"Codepages"="936,437"' "$USERREG" || echo "  WARNING: user.reg Codepages 未改成 936,437"
 
 echo "==> [prefix] 补齐前缀字体与注册表字体路径"
 FONTSDIR="${WINEPREFIX}/drive_c/windows/Fonts"
