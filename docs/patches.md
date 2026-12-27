@@ -14,6 +14,15 @@
 
 manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树，已含等价实现，因此在 10.10 构建中按 version_mismatch 跳过。
 
+## Proton 线自有补丁层
+
+Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立清单 `patches/proton/manifest.tsv`。`scripts/build-proton.sh` 在 configure 完成上游 Android/GE 补丁之后、编译之前调用 `apply-patches.sh --manifest ... --strict` 严格应用；应用明细写入源码目录的 `patch-log-proton.txt`，工作流按架构上传为 `patch-log-proton-<arch>.txt`。
+
+- 不进入 Proton 清单的件：glibc 容器路径补丁 `winlator-glibc-paths.patch` 会改写 wineserver/NLS 路径，与 GameNative 现有 Android 路径逻辑冲突；`ntdll-arena-layout-39bit`、线程中止、剪贴板等已由上游 Android/GE 补丁或上下文覆盖的件也不再重复收录。
+- 清单只收在官方 GameNative 与 `The412Banner/proton-wine` GE 分支的 x86_64/arm64ec 树上、在 configure 应用完上游补丁后可零 fuzz 严格命中的通用增强件。
+- 中文补丁 `patches/proton/11.0-zh-cn-localization.patch`：修正 `po/zh_CN.po` 里 `Start` 从“起点”改为“开始”，并补齐 IYUV codec / Intel Indeo IYUV codec 两条空翻译；官方与 GE 分支的 `po/zh_CN.po` 相同，补丁以 `until=11.0` 限定在 Proton 11.0 线。
+- 严格模式要求上下文精确匹配，避免像允许 fuzz 时那样把与新树重复的函数块打进源码；上游更新导致不匹配时，关键性为 `no` 的件记入日志并跳过，不会静默修改构建结果。
+
 ## 场景 profile 与补丁边界
 
 | profile | 组成 | 用途 |

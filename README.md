@@ -16,14 +16,15 @@
 - Winlator-Ludashi 是 bionic 运行器（x86_64 走 Box64，arm64ec 走 FEXCore），通过内容页导入 `.wcp` / `.wcp.xz`。
 - Wine 包内为 PE 侧 i386 + x86_64（WOW64）与 x86_64 unix 库，NLS 中文资源随 PE 编入；unix 库按 16KB 页对齐。
 - Wine 的 prefix 由包内 wine 自身执行 wineboot 生成，注册表版本与产物一致，并注入 Noto Sans/Serif CJK 中文字体、修正中文字体替换；Proton 的 prefix 来自上游 prefixPack，打包时清理 macOS 元数据并统一简体中文代码页、区域和字体替换。
-- Wine Release 附 `SHA256SUMS.txt` 与 `patch-log.txt`；Proton 包附 `SHA256SUMS.txt` 与 `build-meta-<arch>.txt`。
+- Wine Release 附 `SHA256SUMS.txt` 与 `patch-log.txt`；Proton 包附 `SHA256SUMS.txt` 与 `build-meta-<arch>.txt`，Actions 另存各架构 `patch-log-proton-<arch>.txt`。
 
 ## 补丁
 
 - `patches/winlator-glibc-paths.patch`：路径修正。glibc 环境下 wineserver socket 目录与 NLS 路径指向容器 rootfs（`com.winlator`），z 盘映射 rootfs。
 - `patches/enhanced/`：主线增强补丁集，逐件独立、按 manifest 的基线区间应用，详见 `docs/patches.md` 与 `patches/manifest.tsv`。
 - `patches/compat/`：兼容实验档追加补丁（仅 `profile=compat` 应用，非默认主线）。
-- 补丁分级、适用版本区间和 critical 标记统一登记在 `patches/manifest.tsv`，每次构建实际应用或跳过的明细以 `patch-log.txt` 为准。
+- `patches/proton/`：Proton 线独立补丁清单（`patches/proton/manifest.tsv`），在 configure 阶段上游 Android/GE 补丁之后、build 之前以零 fuzz 严格应用；包含跨官方 GameNative 与 proton-GE 分支验证过的增强件和 Proton 11.0 中文翻译补丁，不混入 glibc 专用 core 补丁。
+- 补丁分级、适用版本区间和 critical 标记统一登记在 `patches/manifest.tsv`（Proton 线为 `patches/proton/manifest.tsv`），每次构建实际应用或跳过的明细以 `patch-log.txt` / `patch-log-proton.txt` 为准。
 
 ## 可选运行库包
 
@@ -46,6 +47,7 @@
 
 **bionic 线**（官方 GameNative/proton-wine；proton-GE 分支走同布局的 Android bionic 移植分支）：GitHub Actions → Build Proton
 - `source_repo` 默认 `GameNative/proton-wine`；proton-GE 线填 `The412Banner/proton-wine` + `ref=proton_11.14-GE`（GE 补丁移植到 GameNative bionic 布局的现成分支，官方 GameNative 线不受影响）
+- 两条 Proton 线共用 `patches/proton/manifest.tsv` 自有补丁层：在 configure 完成上游 Android/GE 补丁后严格应用，产出 `patch-log-proton.txt` 并随 Actions patch-log artifact 留存
 - 目标 Android bionic：x86_64 / arm64ec，SDK 28，16KB 页对齐
 - 依赖 Termux 前缀库、NDK r27d、llvm-mingw 20250920、用户态 ntsync
 - 同时产出 type=Proton 的 zstd `.wcp` 与 type=Wine 的 `.wcp.xz`，均面向 Winlator-Ludashi

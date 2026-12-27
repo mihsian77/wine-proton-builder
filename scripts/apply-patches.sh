@@ -14,6 +14,8 @@
 # 用法：
 #   apply-patches.sh --srcdir <wine源码> --patches <patches目录>
 #                    --profile core|enhanced|compat|decode [--version X.Y] [--log 文件]
+#                    [--manifest 清单路径] [--strict]
+#   --manifest 用于 Proton 等独立补丁清单；--strict 使用 --fuzz=0，拒绝靠模糊上下文命中
 # ==============================================================================
 set -euo pipefail
 
@@ -22,6 +24,8 @@ PATCHES=""
 PROFILE="enhanced"
 VERSION=""
 LOG="patch-log.txt"
+MANIFEST_ARG=""
+STRICT=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -30,6 +34,8 @@ while [ $# -gt 0 ]; do
     --profile)  PROFILE="$2"; shift 2 ;;
     --version)  VERSION="$2"; shift 2 ;;
     --log)      LOG="$2"; shift 2 ;;
+    --manifest) MANIFEST_ARG="$2"; shift 2 ;;
+    --strict)   STRICT=1; shift ;;
     *) echo "未知参数: $1"; exit 2 ;;
   esac
 done
@@ -37,7 +43,7 @@ done
 [ -n "${SRC}" ]      || { echo "ERROR: 必须指定 --srcdir"; exit 2; }
 [ -n "${PATCHES}" ]  || { echo "ERROR: 必须指定 --patches"; exit 2; }
 [ -d "${SRC}" ]      || { echo "ERROR: ${SRC} 不是目录"; exit 2; }
-MANIFEST="${PATCHES}/manifest.tsv"
+MANIFEST="${MANIFEST_ARG:-${PATCHES}/manifest.tsv}"
 [ -f "${MANIFEST}" ] || { echo "ERROR: 缺少 ${MANIFEST}"; exit 2; }
 
 case "${PROFILE}" in core|enhanced|compat|decode) ;; *) echo "ERROR: --profile 只能 core/enhanced/compat/decode"; exit 2 ;; esac
@@ -57,11 +63,13 @@ apply_one() {
     echo "ERROR: 登记的补丁文件不存在 ${name}（manifest 与文件不一致）" >&2
     exit 1
   fi
-  if patch -d "${SRC}" -p1 -R --dry-run < "${path}" >/dev/null 2>&1; then
+  local fuzz_args=()
+  [ "${STRICT}" = 1 ] && fuzz_args=(--fuzz=0)
+  if patch -d "${SRC}" -p1 -R --dry-run "${fuzz_args[@]}" < "${path}" >/dev/null 2>&1; then
     echo "ALREADY|${name}|critical=${crit}" >> "${LOG}"; L=$((L+1)); return 0
   fi
-  if patch -d "${SRC}" -p1 --forward --dry-run < "${path}" >/dev/null 2>&1; then
-    patch -d "${SRC}" -p1 --forward < "${path}" >/dev/null
+  if patch -d "${SRC}" -p1 --forward --dry-run "${fuzz_args[@]}" < "${path}" >/dev/null 2>&1; then
+    patch -d "${SRC}" -p1 --forward "${fuzz_args[@]}" < "${path}" >/dev/null
     echo "APPLIED|${name}|critical=${crit}" >> "${LOG}"; A=$((A+1)); return 0
   fi
   if [ "${crit}" = yes ]; then

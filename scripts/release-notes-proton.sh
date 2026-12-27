@@ -12,6 +12,7 @@ BUILT_AT="${3:?缺少构建时间}"
 ARCHS="${4:?缺少架构列表}"
 REF="${5:-proton_${VER}}"
 REPO="${6:-GameNative/proton-wine}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 echo "## Proton ${VER}（bionic）"
 echo
@@ -29,6 +30,9 @@ echo "- ✅ 用户态 ntsync（ntsync-android v0.2.0，内核 /dev/ntsync 优先
 echo "- ✅ fsync / esync（Valve Proton 补丁集）"
 echo "- ✅ ARM64EC + x86_64 双架构（arm64ec 变体含 xtajit64 与 aarch64 unix 库）"
 echo "- ✅ 16KB 页对齐（Android 15+ 兼容）"
+if [ -f "${ROOT}/patches/proton/manifest.tsv" ]; then
+  echo "- ✅ 自有补丁层：\`patches/proton/manifest.tsv\`（在 configure 阶段上游 Android/GE 补丁之后严格应用；中文翻译修正随补丁层编入，明细以构建产物 \`patch-log-proton-<arch>.txt\` 为准）"
+fi
 echo "- ✅ gstreamer / vulkan / pulse / alsa 音视频链路"
 echo "- ⚠️ winedmo 已编入，动态依赖 FFmpeg 8.x ABI（libavcodec.so.62 / libavformat.so.62 / libavutil.so.60）：容器内没有这组 soname 时该组件不加载，视频解码走 winegstreamer，其余功能不受影响"
 echo

@@ -169,6 +169,15 @@ jobs:
             --srcdir "${{ github.workspace }}/proton" \
             --arch ${{ matrix.arch }}
 
+      - name: Upload Proton patch log (${{ matrix.name }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-log-proton-${{ matrix.name }}
+          path: proton/patch-log-proton.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Download prefixPack (${{ matrix.name }})
         env:
           PREFIX_PACK_COMMIT: 6286ac456e4a8376e053ce1ce4f565bd37cc4af4

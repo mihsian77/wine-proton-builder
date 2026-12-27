@@ -19,6 +19,7 @@ set -euo pipefail
 SRCDIR=""
 ARCH=""
 STEPS="all"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -31,6 +32,7 @@ done
 
 [ -n "$SRCDIR" ] || { echo "ERROR: 必须指定 --srcdir"; exit 2; }
 [ -d "$SRCDIR/build-scripts" ] || { echo "ERROR: $SRCDIR 不是 proton-wine 源码目录"; exit 2; }
+SRCDIR="$(cd "$SRCDIR" && pwd)"
 case "$ARCH" in x86_64) STEP="build-step-x86_64.sh" ;; aarch64) STEP="build-step-arm64ec.sh" ;; *) echo "ERROR: arch 必须是 x86_64 或 aarch64"; exit 2 ;; esac
 
 cd "$SRCDIR"
@@ -61,6 +63,18 @@ bash "build-scripts/$STEP" --build-ntsync-android
 
 echo "==> configure"
 bash "build-scripts/$STEP" --configure
+
+echo "==> patches (proton)"
+VER="$(sed -n 's/^Wine version //p' "$SRCDIR/VERSION" 2>/dev/null | head -1 | tr -d '\r')"
+[ -n "$VER" ] || VER="11.0"
+bash "$ROOT/scripts/apply-patches.sh" \
+  --srcdir "$SRCDIR" \
+  --patches "$ROOT/patches" \
+  --manifest "$ROOT/patches/proton/manifest.tsv" \
+  --profile enhanced \
+  --version "$VER" \
+  --strict \
+  --log "$SRCDIR/patch-log-proton.txt"
 
 echo "==> build"
 bash "build-scripts/$STEP" --build
