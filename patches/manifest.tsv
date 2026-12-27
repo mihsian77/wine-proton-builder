@@ -157,3 +157,5 @@ enhanced/zh-cn-localization-10.10.patch	enhanced	10.10	10.10	no	简体中文翻�
 enhanced/notepad-utf8-autodetect.patch	enhanced	10.10		no	记事本自动识别 UTF-8 无 BOM 文本（严格校验后按 UTF-8 解码）
 
 enhanced/ntdll-x86-tls-vector.patch	enhanced	10.10		no	i386 WoW64 TLS vector 保留 2 个指针头并在头 8 字节记 count（AdvHD runtime 兼容；as147 0ae047e/e8531e7）
+enhanced/ntdll-arena-layout-39bit.patch	enhanced	11.23		no	x86_64 39 位地址受限宿主下把游戏 arena 布局按 1/4 缩放（GameNative aa20b30）
+enhanced/ntdll-arena-layout-39bit-10.10.patch	enhanced	10.10	11.22	no	39 位地址受限宿主 arena 布局缩放（10.10 签名变体；GameNative aa20b30）

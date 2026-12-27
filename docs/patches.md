@@ -41,6 +41,7 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 - **输入与手柄**：`ntdll-dns-resolv-bootstrap`（无 resolv.conf 时 DNS 兜底，路径按 `com.winlator` 布局）、`dinput-gamepad-enum`、`xinput-controller-rework`（Bruno 系手柄/xinput 增量）
 - **中文文本**：`notepad-utf8-autodetect`（enhanced，10.10/11.23）：记事本打开无 BOM 文本时先做非 ASCII 判断，再用 `MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS)` 严格校验，合法则按 UTF-8 解码，否则退回 ANSI/GBK；避免中文/日文/韩文混排 UTF-8 文本显示为 CP936 乱码。
 - **TLS 兼容**：`ntdll-x86-tls-vector`（enhanced，10.10/11.23）：i386 WoW64 的 TLS vector 多分配 2 个指针头的空间，头 8 字节记录 slot 数，并在扩容/释放路径保持一致；兼容把 TLS slot 0 前 8 字节当 slot 数读取的旧内核/游戏 runtime（如 AdvHD）。思路与实现来自 as14725836，按本仓两版源码树重新验证并编译。
+- **地址布局**：`ntdll-arena-layout-39bit`（enhanced，≥11.23）与 `ntdll-arena-layout-39bit-10.10`（10.10–11.22）：针对把 256GB/512GB arena 放在 EXE 上方固定偏移的游戏，在映射映像后扫描三处 `mov imm64`；仅当 arena 末尾超出 `host_addr_space_limit` 且三段布局唯一匹配时按 1/4 缩放，正常 47 位地址空间下不改动。移植自 GameNative `aa20b30`，两版 `virtual.c` 均已编译通过。
 
 来源均为各自上游仓库的自有提交（LGPL-2.1 wine 衍生），按件登记在 `patches/manifest.tsv`（since=10.10、critical=no，p10 系 until=10.15）。
 

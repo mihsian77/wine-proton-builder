@@ -37,6 +37,8 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | zh-cn-localization-10.10.patch | enhanced | 10.10 | no | 完成 10.10 版 zh_CN.po 的 16 条空翻译，并修正 Start 误译 |
 | notepad-utf8-autodetect.patch | enhanced | ≥10.10 | no | 记事本自动识别严格合法的 UTF-8 无 BOM 文本（兼容中日韩混排） |
 | ntdll-x86-tls-vector.patch | enhanced | ≥10.10 | no | i386 WoW64 TLS vector 前保留 2 个指针头并写入 count，兼容读取 slot 0 前 8 字节的旧 runtime（思路参考 as14725836） |
+| ntdll-arena-layout-39bit.patch | enhanced | ≥11.23 | no | 宿主地址空间不足 768GB 时缩放游戏 EXE 内 arena 立即数布局（GameNative aa20b30） |
+| ntdll-arena-layout-39bit-10.10.patch | enhanced | 10.10–11.22 | no | 上件的 10.10 签名变体（`map_image_into_view` 的 `filename` 参数） |
 
 ## 10.10 上游回移件（aresgod70 来源）
 
