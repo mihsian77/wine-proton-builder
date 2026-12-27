@@ -14,9 +14,20 @@
 
 manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树，已含等价实现，因此在 10.10 构建中按 version_mismatch 跳过。
 
+## 场景 profile 与补丁边界
+
+| profile | 组成 | 用途 |
+|---|---|---|
+| `core` | core | 只做容器路径修正，最小可启动集 |
+| `enhanced` | core + enhanced | 默认主线（10.10 中文修复线 / 11.23 新修复线） |
+| `compat` | core + enhanced + compat | 兼容实验版；放可能影响全局行为、需要单独回归的老客户端补丁（当前为 legacy i386 字体钩子） |
+| `decode` | core + enhanced + decode | 完美解码版扩展位；媒体补丁面复用 enhanced，decode 专有补丁后续按实测逐件加入 |
+
+完美解码版的边界：主线 enhanced 已包含 GStreamer/MF/QuartZ/EVR/QASF/WMP 等媒体回移补丁；`decode` 档只追加经验证需要单独开关的媒体补丁。FFmpeg 8 ABI 运行库（`libavcodec.so.62`/`libavformat.so.62`/`libavutil.so.60`）需要随包提供或指定 rpath，目前尚未接入构建/打包，不能把 `profile=decode` 当成开箱即用的完整解码包。
+
 ## enhanced 档位
 
-`patches/enhanced/` 下全部由 `patches/manifest.tsv` 登记，含基础增强件（DNS 解析、DNS 超时守护、MIDI 映射、剪贴板、user32 构建适配等）和下面按来源分组的精选回移件。逐件清单与当前适用区间以 manifest 为准。
+`patches/enhanced/` 下由 `patches/manifest.tsv` 登记的主线增强件，含基础增强件（DNS 解析、DNS 超时守护、MIDI 映射、剪贴板、user32 构建适配等）和下面按来源分组的精选回移件。逐件清单与当前适用区间以 manifest 为准。
 
 ### 上游精选回移件（enhanced，失败跳过不阻断）
 

@@ -7,10 +7,14 @@
 ## 分级语义
 
 - **core**：任何 profile 都打（路径修正这类底座补丁）。
-- **enhanced**：仅 `profile=enhanced` 打（增强补丁集）。
+- **enhanced**：所有增强档的公共基线（`enhanced`、`compat`、`decode` 都打）。
+- **compat**：仅 `profile=compat` 追加（兼容实验档）。
+- **decode**：仅 `profile=decode` 追加（完美解码档扩展位；当前尚无条目，FFmpeg 8 ABI 运行库打包待接入）。
 - **critical=yes**：应用失败 = 构建失败。关键补丁跳过=失败，上游上下文变了就去修补丁，不许静默丢。
 - **critical=no**：应用失败记 SKIPPED 跳过（留给实验性补丁用）。
 - **since/until**：适用 wine 基线区间（含端点，空 until=无上界），不匹配记 `SKIPPED|version_mismatch`。
+
+profile 组合：`core` = core；`enhanced`（主线）= core + enhanced；`compat` = core + enhanced + compat；`decode` = core + enhanced + decode。
 
 patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂等）/ `SKIPPED`（可选失败或基线不匹配）/ `FAILED`（关键失败）。
 

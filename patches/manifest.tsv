@@ -1,6 +1,6 @@
 # patches/manifest.tsv — 补丁登记与分级（apply-patches.sh 按此应用）
 # 列（TAB 分隔）：file	tier	since	until	critical	note
-#   tier:    core=任何 profile 都打；enhanced=仅 enhanced profile
+#   tier:    core=任何 profile 都打；enhanced=所有增强档公共基线；compat/decode=对应场景档追加
 #   since/until: 适用 wine 基线版本区间（含端点；空 until=无上界；版本不匹配→跳过该件）
 #   critical: yes=应用失败即构建失败；no=失败记 SKIPPED 跳过
 # 改动纪律：新增/停用补丁必须同步改本表与 README 三分表，一单元一 commit。

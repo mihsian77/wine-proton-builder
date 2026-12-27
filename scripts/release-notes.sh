@@ -72,6 +72,12 @@ else
   echo "- ✅ 路径修正补丁（socket 目录、NLS、z 盘映射）"
   echo "- ✅ 增强补丁集（清单见 docs/patches.md 与 \`patch-log.txt\`）"
 fi
+if [ "$PROFILE" = "compat" ]; then
+  echo "- ✅ 兼容实验档补丁（legacy i386 字体钩子等，见 \`patch-log.txt\`）"
+fi
+if [ "$PROFILE" = "decode" ]; then
+  echo "- ✅ 解码扩展档（decode tier 补丁；FFmpeg 8 ABI 运行库需另配，尚未随包）"
+fi
 echo "- ✅ WOW64（32/64 位 PE 同包）"
 echo "- ✅ NLS 汉化随 PE 资源编入"
 echo "- ✅ unix 库 16KB 页对齐（Android 15+ 设备兼容）"

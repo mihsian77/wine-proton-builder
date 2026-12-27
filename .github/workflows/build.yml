@@ -8,11 +8,11 @@ on:
         required: true
         default: '10.10'
       profile:
-        description: '补丁档位：core=路径修正；enhanced=路径修正+增强补丁集'
+        description: '补丁档位：core=路径修正；enhanced=路径修正+增强补丁集；compat=增强+legacy i386 兼容；decode=增强+解码扩展位'
         required: false
         default: 'enhanced'
         type: choice
-        options: [core, enhanced]
+        options: [core, enhanced, compat, decode]
       publish:
         description: '构建成功后发布 Release（github-actions[bot] 名义）'
         required: false

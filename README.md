@@ -21,7 +21,8 @@
 ## 补丁
 
 - `patches/winlator-glibc-paths.patch`：路径修正。glibc 环境下 wineserver socket 目录与 NLS 路径指向容器 rootfs（`com.winlator`），z 盘映射 rootfs。
-- `patches/enhanced/`：增强补丁集，逐件独立、按 manifest 的基线区间应用，详见 `docs/patches.md` 与 `patches/manifest.tsv`。
+- `patches/enhanced/`：主线增强补丁集，逐件独立、按 manifest 的基线区间应用，详见 `docs/patches.md` 与 `patches/manifest.tsv`。
+- `patches/compat/`：兼容实验档追加补丁（仅 `profile=compat` 应用，非默认主线）。
 - 补丁分级、适用版本区间和 critical 标记统一登记在 `patches/manifest.tsv`，每次构建实际应用或跳过的明细以 `patch-log.txt` 为准。
 
 ## 构建
@@ -33,7 +34,7 @@
 | 输入 | 说明 |
 |---|---|
 | versions | Wine 版本号，逗号分隔可多版本并行构建（如 `10.10,11.23`）；未映射版本走上游 tag `wine-<ver>` |
-| profile | core：仅路径修正；enhanced：路径修正 + 增强补丁集 |
+| profile | core：仅路径修正；enhanced：增强主线；compat：enhanced + legacy i386 兼容；decode：enhanced + 解码扩展位（FFmpeg 8 ABI 运行库尚未随包） |
 | publish | 构建成功后发布 Release |
 | prerelease | 预发布标记（自动构建、未经真机验证时使用） |
 

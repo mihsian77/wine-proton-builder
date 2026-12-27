@@ -3,7 +3,8 @@
 # apply-patches.sh - 按 manifest.tsv 分级应用补丁
 #
 # 行为：
-#   - core 补丁任何 profile 都打；enhanced 补丁仅 profile=enhanced 打
+#   - core 补丁任何 profile 都打；enhanced 是各增强档的公共基线；
+#     compat/decode 为场景扩展档，分别追加 compat/decode tier 补丁
 #   - 每件先 -R --dry-run 判已应用（记 ALREADY），再 --dry-run 预检后应用
 #   - critical=yes 应用失败 → 构建失败（关键补丁跳过=失败，不许静默丢）
 #   - critical=no  应用失败 → 记 SKIPPED 跳过
@@ -12,7 +13,7 @@
 #
 # 用法：
 #   apply-patches.sh --srcdir <wine源码> --patches <patches目录>
-#                    --profile core|enhanced [--version X.Y] [--log 文件]
+#                    --profile core|enhanced|compat|decode [--version X.Y] [--log 文件]
 # ==============================================================================
 set -euo pipefail
 
@@ -39,7 +40,7 @@ done
 MANIFEST="${PATCHES}/manifest.tsv"
 [ -f "${MANIFEST}" ] || { echo "ERROR: 缺少 ${MANIFEST}"; exit 2; }
 
-case "${PROFILE}" in core|enhanced) ;; *) echo "ERROR: --profile 只能 core/enhanced"; exit 2 ;; esac
+case "${PROFILE}" in core|enhanced|compat|decode) ;; *) echo "ERROR: --profile 只能 core/enhanced/compat/decode"; exit 2 ;; esac
 
 # 只取 x.y 做区间比较（versions 入参可能是列表或带后缀，取第一个版本）
 VER="$(printf '%s' "${VERSION}" | grep -oP '^[0-9]+\.[0-9]+' | head -1 || true)"
@@ -77,10 +78,15 @@ apply_one() {
 # 先把 tab 转成 \x1f 再按非空白 IFS 切列，空字段才能保住。
 while IFS=$'\037' read -r file tier since until crit note; do
   case "${file}" in ''|'#'*) continue ;; esac
-  case "${tier}" in core|enhanced) ;; *) echo "ERROR: manifest 列错位或 tier 非法: ${file}"; exit 2 ;; esac
+  case "${tier}" in core|enhanced|compat|decode) ;; *) echo "ERROR: manifest 列错位或 tier 非法: ${file}"; exit 2 ;; esac
   case "${crit}" in yes|no) ;; *) echo "ERROR: manifest 列错位或 critical 非法: ${file}"; exit 2 ;; esac
-  # profile 过滤：core 恒打；enhanced 档只在 enhanced profile 打
-  if [ "${tier}" != core ] && [ "${tier}" != "${PROFILE}" ]; then continue; fi
+  # profile 过滤：core 恒打；enhanced 进所有增强档；compat/decode 仅对应场景档追加
+  case "${PROFILE}" in
+    core)     [ "${tier}" = core ] ;;
+    enhanced) [ "${tier}" = core ] || [ "${tier}" = enhanced ] ;;
+    compat)   [ "${tier}" = core ] || [ "${tier}" = enhanced ] || [ "${tier}" = compat ] ;;
+    decode)   [ "${tier}" = core ] || [ "${tier}" = enhanced ] || [ "${tier}" = decode ] ;;
+  esac || continue
   # 基线区间过滤（--version 未给则不启用 gating）
   if [ -n "${VER}" ]; then
     if [ -n "${since}" ] && [ "$(printf '%s\n%s\n' "${since}" "${VER}" | sort -V | head -1)" != "${since}" ]; then
