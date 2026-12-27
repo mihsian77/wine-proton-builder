@@ -79,10 +79,13 @@ jobs:
           ref: ${{ inputs.ref }}
           path: proton
           fetch-depth: 1
+          submodules: recursive
 
       - name: Record source commit
+        id: meta
         run: |
           echo "SRC_COMMIT=$(git -C proton rev-parse --short HEAD)" >> $GITHUB_ENV
+          echo "sha=$(git -C proton rev-parse HEAD)" >> $GITHUB_OUTPUT
           echo "SRC_REPO=${{ inputs.source_repo }}" >> $GITHUB_ENV
           echo "SRC_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_ENV
 
@@ -159,7 +162,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: proton/wine-tools
-          key: wine-tools-${{ inputs.source_repo }}-${{ inputs.ref }}-${{ hashFiles('proton/build-scripts/build-step0.sh') }}
+          key: wine-tools-${{ inputs.source_repo }}-${{ steps.meta.outputs.sha }}-${{ hashFiles('proton/build-scripts/build-step0.sh') }}
 
       - name: Build Proton (${{ matrix.name }})
         env:
