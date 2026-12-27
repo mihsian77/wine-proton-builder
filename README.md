@@ -25,6 +25,10 @@
 - `patches/compat/`：兼容实验档追加补丁（仅 `profile=compat` 应用，非默认主线）。
 - 补丁分级、适用版本区间和 critical 标记统一登记在 `patches/manifest.tsv`，每次构建实际应用或跳过的明细以 `patch-log.txt` 为准。
 
+## 可选运行库包
+
+`scripts/make-extras-pack.sh` 生成独立的 `wine-runtime-extras.zip`（Wine Mono、Wine Gecko、VC++ 2015–2022、DirectX 9），不随 WHP/WCP 打包，也不改动 Wine 构建；组件版本、固定 SHA-256、安装方式与验证范围见 `docs/extras-pack.md`。
+
 ## 构建
 
 两条线，各自独立工作流。
