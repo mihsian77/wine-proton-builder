@@ -31,6 +31,7 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | win32u-font-grayscale-10.10.patch | enhanced | 10.10 | no | 同上，10.10 的 `is_subpixel_rendering_enabled` 变体 |
 | qasf-compressed-delivery-10.10.patch | enhanced | 10.10 | no | QASF 直接输出压缩 ASF 流（10.10 源码变体） |
 | zh-cn-localization-10.10.patch | enhanced | 10.10 | no | 完成 10.10 版 zh_CN.po 的 16 条空翻译，并修正 Start 误译 |
+| notepad-utf8-autodetect.patch | enhanced | ≥10.10 | no | 记事本自动识别严格合法的 UTF-8 无 BOM 文本（兼容中日韩混排） |
 
 ## 10.10 上游回移件（aresgod70 来源）
 

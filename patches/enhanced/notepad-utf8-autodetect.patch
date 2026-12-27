@@ -1,0 +1,24 @@
+--- a/programs/notepad/dialog.c
++++ b/programs/notepad/dialog.c
+@@ -348,7 +348,21 @@
+         else if (flags & IS_TEXT_UNICODE_REVERSE_SIGNATURE)
+             return ENCODING_UTF16BE;
+         else
++        {
++            const unsigned char *data = buffer;
++            int i, has_non_ascii = 0;
++
++            for (i = 0; i < size; i++)
++                if (data[i] >= 0x80)
++                {
++                    has_non_ascii = 1;
++                    break;
++                }
++            if (has_non_ascii &&
++                MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, buffer, size, NULL, 0))
++                return ENCODING_UTF8;
+             return ENCODING_ANSI;
++        }
+     }
+ }
+ 

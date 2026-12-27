@@ -28,6 +28,7 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 - **aresgod70 系（wine10.11 精选回移）**：`backport-10.11-arm64-exec-faults`（ARM64 执行故障按 ESR 上报，bionic 线受益）、`backport-10.11-opengl-memdc-rgb565`、`backport-10.11-mfmediaengine-seek-xvp`、`backport-10.11-mf-thinning-clock`、`backport-10.11-atom-clamp-maxintatom`、`backport-10.11-lresult-return-truncation`（64 位返回值截断）、`backport-10.11-clipboard-format-atom-name`（剪贴板格式名新请求）、`backport-10.11-server-mutex-release-checks`、`backport-10.11-winex11-managed-stackmode`、`backport-10.11-writewatch-execute-write`（exec+write 异常修复）、`backport-10.11-kernelbase-trans-underflow`、`backport-10.11-msvcrt-sh-secure`、`backport-10.11-user32-raw-pointer-stub`
 - **as14725836 私货转补丁**（2026-12 新提交，注入器跑树取 diff 后收）：`wmp-log-volume`（WMP 对数音量）、`media-playback-sar-fixes`（mf SAR 有界预取与播放链）、`evr-gl-fence-wait`、`ddraw-gdi-overlay-guard`、`vmr-imagesync-register`、`winegstreamer-videoscale`、`d2d1-stroke-style`、`d2d1-device-context-options`；QASF reader 系列与 EVR 窗口转储件经注入器实证 10.10 无对应布局不适用，留 11.x 线
 - **输入与手柄**：`ntdll-dns-resolv-bootstrap`（无 resolv.conf 时 DNS 兜底，路径按 `com.winlator` 布局）、`dinput-gamepad-enum`、`xinput-controller-rework`（Bruno 系手柄/xinput 增量）
+- **中文文本**：`notepad-utf8-autodetect`（enhanced，10.10/11.23）：记事本打开无 BOM 文本时先做非 ASCII 判断，再用 `MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS)` 严格校验，合法则按 UTF-8 解码，否则退回 ANSI/GBK；避免中文/日文/韩文混排 UTF-8 文本显示为 CP936 乱码。
 
 来源均为各自上游仓库的自有提交（LGPL-2.1 wine 衍生），按件登记在 `patches/manifest.tsv`（since=10.10、critical=no，p10 系 until=10.15）。
 
