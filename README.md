@@ -44,7 +44,8 @@
 
 多版本会按 `versions` 列表生成矩阵，每个版本在独立 runner 上并行构建。Build Wine 使用 ccache 缓存编译结果（按版本、profile 和补丁/构建脚本哈希区分），重复构建同一组合时跳过未变化的编译单元；编译线程数取 runner 的 `nproc`。
 
-**bionic 线**（GameNative/proton-wine 基底）：GitHub Actions → Build Proton
+**bionic 线**（官方 GameNative/proton-wine；proton-GE 分支走同布局的 Android bionic 移植分支）：GitHub Actions → Build Proton
+- `source_repo` 默认 `GameNative/proton-wine`；proton-GE 线填 `The412Banner/proton-wine` + `ref=proton_11.14-GE`（GE 补丁移植到 GameNative bionic 布局的现成分支，官方 GameNative 线不受影响）
 - 目标 Android bionic：x86_64 / arm64ec，SDK 28，16KB 页对齐
 - 依赖 Termux 前缀库、NDK r27d、llvm-mingw 20250920、用户态 ntsync
 - 同时产出 type=Proton 的 zstd `.wcp` 与 type=Wine 的 `.wcp.xz`，均面向 Winlator-Ludashi

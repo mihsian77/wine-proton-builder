@@ -2,7 +2,7 @@
 # ==============================================================================
 # release-notes-proton.sh - bionic Proton 线 Release 正文
 #
-# 用法：release-notes-proton.sh <版本> <源码 commit> <构建时间 UTC> <arch 列表> [ref]
+# 用法：release-notes-proton.sh <版本> <源码 commit> <构建时间 UTC> <arch 列表> [ref] [source_repo]
 # ==============================================================================
 set -euo pipefail
 
@@ -11,6 +11,7 @@ COMMIT="${2:?缺少源码 commit}"
 BUILT_AT="${3:?缺少构建时间}"
 ARCHS="${4:?缺少架构列表}"
 REF="${5:-proton_${VER}}"
+REPO="${6:-GameNative/proton-wine}"
 
 echo "## Proton ${VER}（bionic）"
 echo
@@ -19,7 +20,7 @@ echo
 echo "- 版本：\`proton_${VER}\`"
 echo "- 架构：${ARCHS//,/ + }（PE 侧 llvm-mingw 20250920）"
 echo "- 目标环境：Winlator-Ludashi（Android bionic，x86_64 走 Box64、arm64ec 走 FEXCore），SDK 28，16KB 页对齐"
-echo "- 上游提交：[\`${COMMIT:0:10}\`](https://github.com/GameNative/proton-wine/commit/${COMMIT})（GameNative/proton-wine，ref \`${REF}\`）"
+echo "- 上游提交：[\`${COMMIT:0:10}\`](https://github.com/${REPO}/commit/${COMMIT})（${REPO}，ref \`${REF}\`）"
 echo "- 构建时间：${BUILT_AT}"
 echo
 echo "### 构建特性"

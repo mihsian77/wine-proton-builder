@@ -37,8 +37,13 @@ cd "$SRCDIR"
 
 if [ "$STEPS" = "all" ] || [ "$STEPS" = "prepare" ]; then
   if [ ! -f configure ]; then
-    echo "==> autogen.sh"
-    bash autogen.sh
+    if [ -f build-scripts/build-step0-autogen.sh ]; then
+      echo "==> build-step0-autogen.sh"
+      bash build-scripts/build-step0-autogen.sh
+    else
+      echo "==> autogen.sh"
+      bash autogen.sh
+    fi
   fi
   if [ ! -d wine-tools ]; then
     echo "==> wine-tools（step 0）"
