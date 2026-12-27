@@ -93,7 +93,8 @@ jobs:
             libunwind-dev libasound2-dev libpulse-dev libgnutls28-dev libmpg123-dev \
             libopenal-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev liblcms2-dev \
             libxml2-dev libxslt1-dev libx11-dev libxcursor-dev libxi-dev \
-            libxrandr-dev libxrender-dev libkrb5-dev libgssapi-krb5-2 krb5-config
+            libxrandr-dev libxrender-dev libkrb5-dev libgssapi-krb5-2 krb5-config \
+            patchelf nasm
 
       - name: Apply patches
         run: |
@@ -125,9 +126,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.ccache
-          key: ccache-${{ runner.os }}-wine-${{ matrix.version }}-${{ inputs.profile }}-${{ hashFiles('sources.tsv', 'patches/**', 'scripts/build.sh', 'scripts/apply-patches.sh') }}
+          key: ccache-${{ runner.os }}-wine-${{ matrix.version }}-${{ inputs.profile }}-${{ hashFiles('sources.tsv', 'patches/**', 'scripts/build.sh', 'scripts/apply-patches.sh', 'scripts/build-ffmpeg.sh') }}
           restore-keys: |
             ccache-${{ runner.os }}-wine-${{ matrix.version }}-${{ inputs.profile }}-
+
+      - name: Restore FFmpeg 8 runtime
+        if: inputs.profile == 'decode'
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.ffmpeg-runtime
+          key: ffmpeg-8.1.1-${{ hashFiles('scripts/build-ffmpeg.sh') }}
+
+      - name: Build FFmpeg 8 runtime
+        if: inputs.profile == 'decode'
+        env:
+          FFMPEG_PREFIX: ${{ github.workspace }}/.ffmpeg-runtime
+        run: bash scripts/build-ffmpeg.sh --prefix "$FFMPEG_PREFIX" --jobs "$(nproc)"
 
       - name: Build Wine
         env:
@@ -142,11 +156,16 @@ jobs:
             chmod +x "$RUNNER_TEMP/ccache-shims/$tool"
           done
           export PATH="$RUNNER_TEMP/ccache-shims:$PATH"
-          bash scripts/build.sh \
-            --srcdir "${{ github.workspace }}/src" \
-            --prefix /tmp/wine_build \
-            --builddir /tmp/wine-build-tree \
+          BUILD_ARGS=(
+            --srcdir "${{ github.workspace }}/src"
+            --prefix /tmp/wine_build
+            --builddir /tmp/wine-build-tree
             --jobs "$(nproc)"
+          )
+          if [ "${{ inputs.profile }}" = "decode" ]; then
+            BUILD_ARGS+=(--ffmpeg-prefix "${{ github.workspace }}/.ffmpeg-runtime")
+          fi
+          bash scripts/build.sh "${BUILD_ARGS[@]}"
           ccache -s || true
 
       - name: Prepare CJK fonts

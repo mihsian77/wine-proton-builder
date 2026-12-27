@@ -30,9 +30,9 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 | `core` | core | 只做容器路径修正，最小可启动集 |
 | `enhanced` | core + enhanced | 默认主线（10.10 中文修复线 / 11.23 新修复线） |
 | `compat` | core + enhanced + compat | 兼容实验版；放可能影响全局行为、需要单独回归的老客户端补丁（当前为 legacy i386 字体钩子） |
-| `decode` | core + enhanced + decode | 完美解码版扩展位；媒体补丁面复用 enhanced，decode 专有补丁后续按实测逐件加入 |
+| `decode` | core + enhanced + decode | 完美解码版；媒体补丁面复用 enhanced，winedmo 以 `--with-ffmpeg` 链接随包 FFmpeg 8.1.1 共享库，decode 专有补丁按实测逐件加入 |
 
-完美解码版的边界：主线 enhanced 已包含 GStreamer/MF/QuartZ/EVR/QASF/WMP 等媒体回移补丁；`decode` 档只追加经验证需要单独开关的媒体补丁。FFmpeg 8 ABI 运行库（`libavcodec.so.62`/`libavformat.so.62`/`libavutil.so.60`）需要随包提供或指定 rpath，目前尚未接入构建/打包，不能把 `profile=decode` 当成开箱即用的完整解码包。
+完美解码版的边界：主线 enhanced 已包含 GStreamer/MF/QuartZ/EVR/QASF/WMP 等媒体回移补丁；`decode` 档在 enhanced 基础上由 `scripts/build-ffmpeg.sh` 构建 FFmpeg 8.1.1 共享库（`libavcodec.so.62`/`libavformat.so.62`/`libavutil.so.60`），Wine 以 `--with-ffmpeg` 编译 winedmo，并把 FFmpeg 库放进 `lib/wine/x86_64-unix/`，通过 `RUNPATH=$ORIGIN` 解析，避免依赖 rootfs 的 FFmpeg 7.1 ABI。当前 decode 专有补丁仍为空，FFmpeg 构建选项为共享库 + 禁用 avdevice/avfilter/swscale/swresample；无真机播放验证，也不包含额外硬件加速或流媒体协议扩展。`profile=decode` 不应被表述为“完整解码包已验收”。
 
 ## compat 档位（兼容实验）
 

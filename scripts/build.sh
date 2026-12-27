@@ -8,7 +8,7 @@
 #
 # 用法：
 #   build.sh --srcdir <源码目录> [--prefix <安装目录>] [--builddir <构建目录>]
-#                 [--jobs N] [--patch-log <日志>] [--clean]
+#                 [--jobs N] [--patch-log <日志>] [--ffmpeg-prefix <目录>] [--clean]
 # ==============================================================================
 set -euo pipefail
 
@@ -17,6 +17,7 @@ INSTALL_PREFIX="/tmp/wine_build"
 BUILD_DIR=""
 JOBS="$(nproc)"
 PATCH_LOG="patch-log.txt"
+FFMPEG_PREFIX=""
 CLEAN=false
 
 while [ $# -gt 0 ]; do
@@ -26,6 +27,7 @@ while [ $# -gt 0 ]; do
     --builddir) BUILD_DIR="$2"; shift 2 ;;
     --jobs)     JOBS="$2"; shift 2 ;;
     --patch-log) PATCH_LOG="$2"; shift 2 ;;
+    --ffmpeg-prefix) FFMPEG_PREFIX="$2"; shift 2 ;;
     --clean)    CLEAN=true; shift ;;
     *) echo "未知参数: $1"; exit 2 ;;
   esac
@@ -40,6 +42,15 @@ if [ -n "${PATCH_LOG}" ]; then
     /*) ;;
     *) PATCH_LOG="$(pwd)/${PATCH_LOG}" ;;
   esac
+fi
+if [ -n "${FFMPEG_PREFIX}" ]; then
+  [ -d "${FFMPEG_PREFIX}" ] || { echo "ERROR: FFmpeg 前缀不存在: ${FFMPEG_PREFIX}"; exit 2; }
+  FFMPEG_PREFIX="$(cd "${FFMPEG_PREFIX}" && pwd)"
+  for lib in libavutil.so.60 libavformat.so.62 libavcodec.so.62; do
+    [ -e "${FFMPEG_PREFIX}/lib/${lib}" ] || { echo "ERROR: 缺少 FFmpeg 8 库: ${FFMPEG_PREFIX}/lib/${lib}"; exit 2; }
+  done
+  [ -f "${FFMPEG_PREFIX}/include/libavcodec/avcodec.h" ] || { echo "ERROR: 缺少 FFmpeg 8 头文件"; exit 2; }
+  command -v patchelf >/dev/null 2>&1 || { echo "ERROR: 缺少 patchelf"; exit 2; }
 fi
 
 if [ "${CLEAN}" = true ]; then
@@ -64,6 +75,12 @@ else
   echo "  上游已是 GstMapInfo，无需处理"
 fi
 
+FFMPEG_CONFIGURE_OPT="--without-ffmpeg"
+if [ -n "${FFMPEG_PREFIX}" ]; then
+  export FFMPEG_CFLAGS="-I${FFMPEG_PREFIX}/include"
+  export FFMPEG_LIBS="-L${FFMPEG_PREFIX}/lib -lavformat -lavcodec -lavutil"
+  FFMPEG_CONFIGURE_OPT="--with-ffmpeg"
+fi
 if [ ! -f "Makefile" ]; then
   echo "==> [0/3] configure（WOW64: i386 + x86_64，NLS 开启，unix 库 16KB 页对齐）"
   # LDFLAGS 只作用于 unix .so 链接（PE 走 i386/x86_64_LDFLAGS），
@@ -84,9 +101,16 @@ if [ ! -f "Makefile" ]; then
     --without-xfixes --without-xinerama --without-capi --without-coreaudio \
     --without-cups --without-gphoto --without-sane --without-oss \
     --without-pcap --without-pcsclite --without-udev --without-usb \
-    --without-v4l2 --without-wayland --without-ffmpeg --without-opencl
+    --without-v4l2 --without-wayland ${FFMPEG_CONFIGURE_OPT} --without-opencl
 else
   echo "==> [0/3] 复用已有配置（Makefile 已存在）"
+fi
+
+if [ -n "${FFMPEG_PREFIX}" ]; then
+  grep -q '^#define HAVE_FFMPEG 1' include/config.h || {
+    echo "ERROR: decode 档需要 FFmpeg，但当前配置未启用 HAVE_FFMPEG（复用旧构建目录请加 --clean）"
+    exit 1
+  }
 fi
 
 echo "==> [1/3] native tools + NLS"
@@ -121,6 +145,31 @@ find "${INSTALL_PREFIX}/lib/wine/x86_64-unix" -type f -exec sh -c 'file "$1" | g
 echo "  strip PE x86_64 / i386"
 find "${INSTALL_PREFIX}" -path "*x86_64-windows*" \( -name "*.dll" -o -name "*.exe" \) -exec x86_64-w64-mingw32-strip --strip-all {} + 2>/dev/null || true
 find "${INSTALL_PREFIX}" -path "*i386-windows*" \( -name "*.dll" -o -name "*.exe" \) -exec i686-w64-mingw32-strip --strip-all {} + 2>/dev/null || true
+
+check_16k_load() {
+  local bad
+  bad="$(readelf -lW "$1" | awk '$1=="LOAD" && $NF!="0x4000"{print $NF}')"
+  [ -z "${bad}" ] || { echo "ERROR: $1 PT_LOAD 对齐异常（期望 0x4000）: ${bad}"; exit 1; }
+}
+
+if [ -n "${FFMPEG_PREFIX}" ]; then
+  echo "==> [decode] 打包 FFmpeg 8 共享库（RUNPATH=\$ORIGIN）"
+  UNIX_LIBDIR="${INSTALL_PREFIX}/lib/wine/x86_64-unix"
+  cp -a "${FFMPEG_PREFIX}/lib/"libav*.so* "${UNIX_LIBDIR}/"
+  while IFS= read -r -d '' lib; do
+    strip --strip-unneeded "${lib}" 2>/dev/null || true
+    patchelf --page-size 16384 --set-rpath '$ORIGIN' "${lib}"
+    check_16k_load "${lib}"
+  done < <(find "${UNIX_LIBDIR}" -maxdepth 1 -type f -name 'libav*.so.*' -print0)
+  patchelf --page-size 16384 --set-rpath '$ORIGIN' "${UNIX_LIBDIR}/winedmo.so"
+  check_16k_load "${UNIX_LIBDIR}/winedmo.so"
+  for needed in libavcodec.so.62 libavformat.so.62 libavutil.so.60; do
+    readelf -d "${UNIX_LIBDIR}/winedmo.so" | grep -q "NEEDED.*${needed}" || {
+      echo "ERROR: winedmo.so 未动态链接 ${needed}"; exit 1; }
+  done
+  runpath="$(readelf -d "${UNIX_LIBDIR}/winedmo.so" | awk '/RUNPATH|RPATH/{print $NF}')"
+  [ "${runpath}" = '[$ORIGIN]' ] || { echo "ERROR: winedmo.so RUNPATH=${runpath}"; exit 1; }
+fi
 
 echo "==> 校验产物"
 [ -f "${INSTALL_PREFIX}/lib/wine/i386-windows/ntdll.dll" ] || { echo "ERROR: 缺少 i386 ntdll"; exit 1; }

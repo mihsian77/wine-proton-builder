@@ -39,7 +39,7 @@
 | 输入 | 说明 |
 |---|---|
 | versions | Wine 版本号，逗号分隔可多版本并行构建（如 `10.10,11.23`）；未映射版本走上游 tag `wine-<ver>` |
-| profile | core：仅路径修正；enhanced：增强主线；compat：enhanced + legacy i386 兼容；decode：enhanced + 解码扩展位（FFmpeg 8 ABI 运行库尚未随包） |
+| profile | core：仅路径修正；enhanced：增强主线；compat：enhanced + legacy i386 兼容；decode：enhanced + 解码扩展（winedmo 以 `--with-ffmpeg` 链接随包 FFmpeg 8.1.1 共享库） |
 | publish | 构建成功后发布 Release |
 | prerelease | 预发布标记（自动构建、未经真机验证时使用） |
 
@@ -69,7 +69,8 @@
 scripts/ 下各脚本可独立运行，参数见脚本头注释：
 
 ```
-build.sh                 glibc 线编译（源码目录 + 安装前缀）
+build.sh                 glibc 线编译（源码目录 + 安装前缀；decode 档可带 FFmpeg 前缀）
+build-ffmpeg.sh          为 decode 档构建随包 FFmpeg 8.1.1 共享库
 gen-prefixpack.sh        用包内 wine 生成 prefixPack
 package-whp.sh           打 WinlatorCN WHP 组件包
 build-proton.sh          bionic 线编译（GameNative/proton-wine 源目录）

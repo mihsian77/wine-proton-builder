@@ -76,7 +76,7 @@ if [ "$PROFILE" = "compat" ]; then
   echo "- ✅ 兼容实验档补丁（legacy i386 字体钩子等，见 \`patch-log.txt\`）"
 fi
 if [ "$PROFILE" = "decode" ]; then
-  echo "- ✅ 解码扩展档（decode tier 补丁；FFmpeg 8 ABI 运行库需另配，尚未随包）"
+  echo "- ✅ 解码扩展档：winedmo 启用 FFmpeg 8.1.1（--with-ffmpeg），包内自带 libavutil/libavformat/libavcodec 共享库（RUNPATH=\$ORIGIN）"
 fi
 echo "- ✅ WOW64（32/64 位 PE 同包）"
 echo "- ✅ NLS 汉化随 PE 资源编入"
