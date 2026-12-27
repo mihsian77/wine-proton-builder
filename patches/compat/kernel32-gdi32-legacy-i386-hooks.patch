@@ -1,0 +1,34 @@
+--- a/dlls/kernel32/kernel32.spec
++++ b/dlls/kernel32/kernel32.spec
+@@ -1618,7 +1618,10 @@
+ @ stdcall -import VirtualFree(ptr long long)
+ @ stdcall -import VirtualFreeEx(long ptr long long)
+ @ stdcall -import VirtualLock(ptr long)
+-@ stdcall -import VirtualProtect(ptr long long ptr)
++# Keep VirtualProtect callable while an i386 client temporarily makes a
++# kernel32 import thunk page writable and non-executable for patching.
++@ stdcall -arch=i386 VirtualProtect(ptr long long ptr) kernelbase.VirtualProtect
++@ stdcall -arch=!i386 -import VirtualProtect(ptr long long ptr)
+ @ stdcall -import VirtualProtectEx(long ptr long long ptr)
+ @ stdcall -import VirtualQuery(ptr ptr long)
+ @ stdcall -import VirtualQueryEx(long ptr ptr long)
+--- a/dlls/gdi32/text.c
++++ b/dlls/gdi32/text.c
+@@ -889,7 +889,7 @@
+ /*************************************************************************
+  *           CreateFontA    (GDI32.@)
+  */
+-HFONT WINAPI CreateFontA( INT height, INT width, INT esc, INT orient, INT weight,
++HFONT WINAPI DECLSPEC_HOTPATCH CreateFontA( INT height, INT width, INT esc, INT orient, INT weight,
+                           DWORD italic, DWORD underline, DWORD strikeout,
+                           DWORD charset, DWORD outpres, DWORD clippres,
+                           DWORD quality, DWORD pitch, const char *name )
+@@ -921,7 +921,7 @@
+ /*************************************************************************
+  *           CreateFontW    (GDI32.@)
+  */
+-HFONT WINAPI CreateFontW( INT height, INT width, INT esc, INT orient, INT weight,
++HFONT WINAPI DECLSPEC_HOTPATCH CreateFontW( INT height, INT width, INT esc, INT orient, INT weight,
+                           DWORD italic, DWORD underline, DWORD strikeout,
+                           DWORD charset, DWORD outpres, DWORD clippres,
+                           DWORD quality, DWORD pitch, const WCHAR *name )

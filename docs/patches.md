@@ -25,6 +25,10 @@ manifest 中该件从 11.0 起生效；10.10 基线树来自 winlator 定制树�
 
 完美解码版的边界：主线 enhanced 已包含 GStreamer/MF/QuartZ/EVR/QASF/WMP 等媒体回移补丁；`decode` 档只追加经验证需要单独开关的媒体补丁。FFmpeg 8 ABI 运行库（`libavcodec.so.62`/`libavformat.so.62`/`libavutil.so.60`）需要随包提供或指定 rpath，目前尚未接入构建/打包，不能把 `profile=decode` 当成开箱即用的完整解码包。
 
+## compat 档位（兼容实验）
+
+`patches/compat/` 目前只有 `kernel32-gdi32-legacy-i386-hooks`（10.10/11.23，critical=no）：i386 下把 `VirtualProtect` 的导出从 `-import` 改为显式转发到 `kernelbase.VirtualProtect`，并给 `gdi32` 的 `CreateFontA/W` 加 `DECLSPEC_HOTPATCH`。解决老客户端临时改写 kernel32 导入跳板页时的兼容问题；因改变导出/热补丁边界，不进入默认主线，只在 `profile=compat` 应用。两版均已编译出 i386 kernel32.dll 与 gdi32 text.o。
+
 ## enhanced 档位
 
 `patches/enhanced/` 下由 `patches/manifest.tsv` 登记的主线增强件，含基础增强件（DNS 解析、DNS 超时守护、MIDI 映射、剪贴板、user32 构建适配等）和下面按来源分组的精选回移件。逐件清单与当前适用区间以 manifest 为准。

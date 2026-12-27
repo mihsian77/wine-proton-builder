@@ -40,6 +40,14 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | ntdll-arena-layout-39bit.patch | enhanced | ≥11.23 | no | 宿主地址空间不足 768GB 时缩放游戏 EXE 内 arena 立即数布局（GameNative aa20b30） |
 | ntdll-arena-layout-39bit-10.10.patch | enhanced | 10.10–11.22 | no | 上件的 10.10 签名变体（`map_image_into_view` 的 `filename` 参数） |
 
+## 兼容实验档（patches/compat/）
+
+仅 `profile=compat` 应用；用于可能影响全局行为、需要单独回归的旧客户端兼容件。
+
+| 补丁 | 档 | 基线 | 关键 | 用途 |
+|---|---|---|---|---|
+| kernel32-gdi32-legacy-i386-hooks.patch | compat | ≥10.10 | no | legacy i386 客户端兼容：`VirtualProtect` 在 i386 直转 `kernelbase.VirtualProtect` 并保留非 i386 导入；`CreateFontA/W` 加 `DECLSPEC_HOTPATCH`，避免复制热补丁前导指令破坏栈对齐（DWProton b1b81898/d96411cb） |
+
 ## 10.10 上游回移件（aresgod70 来源）
 
 从 `aresgod70/wine-10.10-custom`（LGPL-2.1 系 wine 上游代码回移）挑出的净增件，全部 since=10.10 until=10.10（10.11/10.12 已吸收的上游改动，11.x 线不打）：
