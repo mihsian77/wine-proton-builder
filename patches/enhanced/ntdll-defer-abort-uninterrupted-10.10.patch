@@ -1,38 +1,30 @@
---- a/dlls/ntdll/unix/unix_private.h
-+++ b/dlls/ntdll/unix/unix_private.h
-@@ -116,6 +116,9 @@
-     PRTL_THREAD_START_ROUTINE start;         /* thread entry point */
-     void                     *param;         /* thread entry point parameter */
-     void                     *jmp_buf;       /* setjmp buffer for exception handling */
-+    int                       uninterrupted_depth; /* nested server_enter_uninterrupted_section count */
-+    int                       abort_pending;       /* deferred abort_thread() is pending */
-+    int                       abort_status;        /* status to pass to deferred abort_thread() */
- };
- 
- C_ASSERT( sizeof(struct ntdll_thread_data) <= sizeof(((TEB *)0)->GdiTebBatch) );
 --- a/dlls/ntdll/unix/server.c
 +++ b/dlls/ntdll/unix/server.c
-@@ -106,6 +106,19 @@
- static int initial_cwd = -1;
+@@ -107,6 +107,23 @@
  static pid_t server_pid;
  pthread_mutex_t fd_cache_mutex = PTHREAD_MUTEX_INITIALIZER;
-+
+
 +/* If a server connection dies while this thread holds an uninterrupted section,
 + * defer abort_thread() until the outermost server_leave_uninterrupted_section()
-+ * has released the mutex and restored the signal mask. */
++ * has released the mutex and restored the signal mask.  Keep this per-thread
++ * state out of the TEB: server_enter_uninterrupted_section() can run before
++ * NtCurrentTeb() is available during early startup. */
++static __thread int uninterrupted_depth;
++static __thread int abort_pending;
++static __thread int abort_status;
++
 +static BOOL defer_thread_abort( int status )
 +{
-+    struct ntdll_thread_data *data = ntdll_get_thread_data();
-+
-+    if (!data->uninterrupted_depth) return FALSE;
-+    data->abort_status = status;
-+    data->abort_pending = 1;
++    if (!uninterrupted_depth) return FALSE;
++    abort_status = status;
++    abort_pending = 1;
 +    return TRUE;
 +}
- 
++
  /* atomically exchange a 64-bit value */
  static inline LONG64 interlocked_xchg64( LONG64 *dest, LONG64 val )
-@@ -236,7 +249,11 @@
+ {
+@@ -236,7 +253,11 @@
          }
      }
  
@@ -45,7 +37,7 @@
      if (errno == EFAULT) return STATUS_ACCESS_VIOLATION;
      server_protocol_perror( "write" );
  }
-@@ -247,7 +264,7 @@
+@@ -247,7 +268,7 @@
   *
   * Read data from the reply buffer; helper for wait_reply.
   */
@@ -54,7 +46,7 @@
  {
      int ret;
  
-@@ -255,7 +272,7 @@
+@@ -255,7 +276,7 @@
      {
          if ((ret = read( ntdll_get_thread_data()->reply_fd, buffer, size )) > 0)
          {
@@ -63,7 +55,7 @@
              buffer = (char *)buffer + ret;
              continue;
          }
-@@ -264,7 +281,8 @@
+@@ -264,7 +285,8 @@
          if (errno == EPIPE) break;
          server_protocol_perror("read");
      }
@@ -73,7 +65,7 @@
      abort_thread(0);
  }
  
-@@ -276,9 +294,17 @@
+@@ -276,9 +298,17 @@
   */
  static inline unsigned int wait_reply( struct __server_request_info *req )
  {
@@ -94,7 +86,7 @@
      return req->u.reply.reply_header.error;
  }
  
-@@ -291,7 +317,11 @@
+@@ -291,7 +321,11 @@
      struct __server_request_info * const req = req_ptr;
      unsigned int ret;
  
@@ -107,27 +99,26 @@
      return wait_reply( req );
  }
  
-@@ -331,6 +361,7 @@
+@@ -331,6 +365,7 @@
  {
      pthread_sigmask( SIG_BLOCK, &server_block_set, sigset );
      mutex_lock( mutex );
-+    ntdll_get_thread_data()->uninterrupted_depth++;
++    uninterrupted_depth++;
  }
  
  
-@@ -339,8 +370,19 @@
+@@ -339,8 +374,18 @@
   */
  void server_leave_uninterrupted_section( pthread_mutex_t *mutex, sigset_t *sigset )
  {
-+    struct ntdll_thread_data *data = ntdll_get_thread_data();
 +    BOOL abort = FALSE;
 +    int status = 0;
 +
-+    if (data->uninterrupted_depth > 0 && !--data->uninterrupted_depth && data->abort_pending)
++    if (uninterrupted_depth > 0 && !--uninterrupted_depth && abort_pending)
 +    {
 +        abort = TRUE;
-+        status = data->abort_status;
-+        data->abort_pending = 0;
++        status = abort_status;
++        abort_pending = 0;
 +    }
      mutex_unlock( mutex );
      pthread_sigmask( SIG_SETMASK, sigset, NULL );
@@ -135,7 +126,7 @@
  }
  
  
-@@ -359,7 +401,11 @@
+@@ -359,7 +404,11 @@
          ret = read( ntdll_get_thread_data()->wait_fd[0], &reply, sizeof(reply) );
          if (ret == sizeof(reply))
          {
@@ -148,7 +139,7 @@
              if (wine_server_get_ptr(reply.cookie) == cookie) return reply.signaled;
              /* we stole another reply, wait for the real one */
              signaled = wait_select_reply( cookie );
-@@ -773,6 +819,7 @@
+@@ -773,6 +822,7 @@
                  size = offsetof( union select_op, signal_and_wait.signal );
          }
          pthread_sigmask( SIG_SETMASK, &old_set, NULL );
