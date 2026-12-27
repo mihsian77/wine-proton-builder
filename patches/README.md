@@ -39,6 +39,8 @@ patch-log 状态：`APPLIED`（本次应用）/ `ALREADY`（已应用过，幂�
 | ntdll-x86-tls-vector.patch | enhanced | ≥10.10 | no | i386 WoW64 TLS vector 前保留 2 个指针头并写入 count，兼容读取 slot 0 前 8 字节的旧 runtime（思路参考 as14725836） |
 | ntdll-arena-layout-39bit.patch | enhanced | ≥11.23 | no | 宿主地址空间不足 768GB 时缩放游戏 EXE 内 arena 立即数布局（GameNative aa20b30） |
 | ntdll-arena-layout-39bit-10.10.patch | enhanced | 10.10–11.22 | no | 上件的 10.10 签名变体（`map_image_into_view` 的 `filename` 参数） |
+| ntdll-defer-abort-uninterrupted.patch | enhanced | ≥11.23 | no | server 连接断开时若处于 uninterrupted section，先返回 `STATUS_THREAD_IS_TERMINATING` 并清零 reply，待最外层离开后解锁/恢复信号掩码再 abort |
+| ntdll-defer-abort-uninterrupted-10.10.patch | enhanced | 10.10–11.22 | no | 上件的 10.10 变体（10.10 的 server.c 签名差异） |
 
 ## 兼容实验档（patches/compat/）
 
