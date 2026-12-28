@@ -61,8 +61,20 @@ fi
 echo "==> ntsync-android 用户态库"
 bash "build-scripts/$STEP" --build-ntsync-android
 
+# 上游 Proton 构建脚本显式传 --without-gettext，导致 po/zh_CN.mo 不生成、
+# 内置 PE 没有中文资源。这里在 configure 前切回 --with-gettext，并在后续步骤校验产物。
+STEP_SCRIPT="$SRCDIR/build-scripts/$STEP"
+if grep -q -- '--without-gettext' "$STEP_SCRIPT"; then
+  sed -i 's/--without-gettext/--with-gettext/g' "$STEP_SCRIPT"
+  echo "==> 启用 gettext 编译（替换上游 --without-gettext）"
+fi
+
 echo "==> configure"
 bash "build-scripts/$STEP" --configure
+if [ ! -f "$SRCDIR/Makefile" ] || grep -Eq '^MSGFMT[[:space:]]*=[[:space:]]*false$' "$SRCDIR/Makefile"; then
+  echo "ERROR: gettext 未启用（MSGFMT=false），中文翻译不会被编入 PE；请检查宿主是否安装 gettext/msgfmt" >&2
+  exit 1
+fi
 
 echo "==> patches (proton)"
 VER="$(sed -n 's/^Wine version //p' "$SRCDIR/VERSION" 2>/dev/null | head -1 | tr -d '\r')"
@@ -76,10 +88,29 @@ bash "$ROOT/scripts/apply-patches.sh" \
   --strict \
   --log "$SRCDIR/patch-log-proton.txt"
 
+echo "==> zh_CN 翻译校验"
+bash "$ROOT/scripts/check-zh-cn.sh" po "$SRCDIR/po/zh_CN.po"
+
 echo "==> build"
 bash "build-scripts/$STEP" --build
+if [ ! -s "$SRCDIR/po/zh_CN.mo" ]; then
+  echo "ERROR: 构建未生成 po/zh_CN.mo，内置 PE 中文资源不会生效" >&2
+  exit 1
+fi
 
 echo "==> install"
 bash "build-scripts/$STEP" --install
+
+case "$ARCH" in
+  x86_64)  OUT_DIR="$HOME/compiled-files-x86_64" ;;
+  aarch64) OUT_DIR="$HOME/compiled-files-aarch64" ;;
+esac
+mapfile -t NOTEPADS < <(find "$OUT_DIR/lib/wine" -path '*-windows/notepad.exe' -type f 2>/dev/null | sort)
+if [ "${#NOTEPADS[@]}" -eq 0 ]; then
+  echo "ERROR: 未在 $OUT_DIR/lib/wine 找到 *-windows/notepad.exe，无法校验中文资源" >&2
+  exit 1
+fi
+echo "==> zh_CN PE 资源校验"
+bash "$ROOT/scripts/check-zh-cn.sh" pe "${NOTEPADS[@]}"
 
 echo "PROTON_BUILD_OK arch=$ARCH"
