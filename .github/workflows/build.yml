@@ -80,16 +80,17 @@ jobs:
           df -h /
 
       - name: Install build dependencies
+        timeout-minutes: 20
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
+          APT_OPTS=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+          sudo apt-get "${APT_OPTS[@]}" update
+          sudo apt-get "${APT_OPTS[@]}" install -y \
             build-essential bison flex pkg-config ccache fonts-noto-cjk \
             gcc-mingw-w64-i686 g++-mingw-w64-i686 \
             gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 mingw-w64 \
             gettext zstd xz-utils unzip xvfb \
             libfreetype-dev libfontconfig1-dev libgl1-mesa-dev libglu1-mesa-dev \
             libvulkan-dev libsdl2-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
-            libgstreamer-plugins-good1.0-dev libgstreamer-plugins-bad1.0-dev \
             libunwind-dev libasound2-dev libpulse-dev libgnutls28-dev libmpg123-dev \
             libopenal-dev libpng-dev libjpeg-dev libtiff-dev libwebp-dev liblcms2-dev \
             libxml2-dev libxslt1-dev libx11-dev libxcursor-dev libxi-dev \

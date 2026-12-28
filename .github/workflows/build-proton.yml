@@ -90,10 +90,12 @@ jobs:
           echo "SRC_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> $GITHUB_ENV
 
       - name: Install host dependencies
+        timeout-minutes: 15
         run: |
+          APT_OPTS=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
           sudo dpkg --add-architecture i386
-          sudo apt-get update
-          sudo apt-get install -y build-essential git wget curl unzip flex bison gettext \
+          sudo apt-get "${APT_OPTS[@]}" update
+          sudo apt-get "${APT_OPTS[@]}" install -y build-essential git wget curl unzip flex bison gettext \
             autoconf automake libtool pkg-config ccache zstd mingw-w64 \
             gcc-multilib g++-multilib libfreetype6-dev libfreetype6-dev:i386 \
             libpng-dev libpng-dev:i386 zlib1g-dev zlib1g-dev:i386 \
