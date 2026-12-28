@@ -32,7 +32,7 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 | `compat` | core + enhanced + compat | 兼容实验版；放可能影响全局行为、需要单独回归的老客户端补丁（当前为 legacy i386 字体钩子） |
 | `decode` | core + enhanced + decode | 完美解码版；媒体补丁面复用 enhanced，winedmo 以 `--with-ffmpeg` 链接随包 FFmpeg 8.1.1 共享库，decode 专有补丁按实测逐件加入 |
 
-完美解码版的边界：主线 enhanced 已包含 GStreamer/MF/QuartZ/EVR/QASF/WMP 等媒体回移补丁；`decode` 档在 enhanced 基础上由 `scripts/build-ffmpeg.sh` 构建 FFmpeg 8.1.1 共享库（`libavcodec.so.62`/`libavformat.so.62`/`libavutil.so.60`），Wine 以 `--with-ffmpeg` 编译 winedmo，并把 FFmpeg 库放进 `lib/wine/x86_64-unix/`，通过 `RUNPATH=$ORIGIN` 解析，避免依赖 rootfs 的 FFmpeg 7.1 ABI。当前 decode 专有补丁仍为空，FFmpeg 构建选项为共享库 + 禁用 avdevice/avfilter/swscale/swresample；无真机播放验证，也不包含额外硬件加速或流媒体协议扩展。`profile=decode` 不应被表述为“完整解码包已验收”。
+完美解码版的边界：主线 enhanced 已包含 GStreamer/MF/QuartZ/EVR/QASF/WMP 等媒体回移补丁；`decode` 档在 enhanced 基础上由 `scripts/build-ffmpeg.sh` 构建 FFmpeg 8.1.1 共享库（`libavcodec.so.62`/`libavformat.so.62`/`libavutil.so.60`），Wine 以 `--with-ffmpeg` 编译 winedmo，并把 FFmpeg 库放进 `lib/wine/x86_64-unix/`，通过 `RUNPATH=$ORIGIN` 解析，避免依赖 rootfs 的 FFmpeg 7.1 ABI。当前 decode 专有补丁仍为空，FFmpeg 构建选项为共享库 + 禁用 avdevice/avfilter/swscale/swresample；无真机播放验证，也不包含额外硬件加速或流媒体协议扩展。`profile=decode` 不应被表述为“完整解码包已验收”。解开 `.whp`/`.wcp` 后可用 `scripts/verify-runtime.sh <目录|包文件> --require-ffmpeg` 抽检 `winedmo.so` 与随包 FFmpeg 的 RUNPATH、NEEDED、SONAME 和 16KB `PT_LOAD` 对齐。
 
 ## compat 档位（兼容实验）
 
@@ -91,4 +91,9 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 - `qasf-reader-fixes`（enhanced，≥11.23）：在 `qasf-compressed-delivery` 之上补齐 decoded type guard、top-down RGB32 回退、停止态 seek 延迟到 stream 初始化后提交、native wmvcore 检测与 PCM 音频 EarlyDataDelivery；来源为 as14725836 的 `apply_qasf_decoded_types.py` / `apply_qasf_reader_fixes.py`（含 DWProton 29117061 系列机制）。
 - `qasf-decoded-type-guard-10.10`（enhanced，10.10）：10.10 变体只收 decoded type guard；10.10 的 QASF reader 仍是 stub seek 回调，缺少 11.x reader 修复的上下文，因此只收 decoded type guard。
 - `winegstreamer-video-sample-types`（enhanced，10.10+）：修正 quartz 视频样本的 `bFixedSizeSamples` / `bTemporalCompression` 与 `lSampleSize = biSizeImage` 声明；来源 as14725836 的 `apply_video_sample_types.py`（DWProton e0eb7ad/67c5b5d）。
-- 验证边界：三条补丁已在 10.10/11.23 干净树按 manifest 顺序通过零 fuzz 应用测试；尚未经过 CI 构建与真机 WMV/ASF 播放验证。
+- 验证边界：三条补丁已在 10.10/11.23 干净树按 manifest 顺序通过零 fuzz 应用测试，并通过 10.10/11.23 enhanced 构建；真机 WMV/ASF 播放仍待验证。
+
+## 2026-12-28：中文界面术语与构建校验
+
+- `zh-cn-localization`（10.10 / 11.23）与 `proton/11.0-zh-cn-localization`：将 `winecfg` 的 `Libraries` 从「函数库」修为「库」、`Graphics` 从「显示」修为「图形」；Proton 侧同时保留 `Start`→「开始」与 IYUV 空翻译补全。
+- `scripts/check-zh-cn.sh`：校验 `po/zh_CN.po` 的 `msgfmt --check` 与关键术语，校验内置 PE 是否包含中文记事本资源；`scripts/build-proton.sh` 启用 gettext 并在构建后检查 `po/zh_CN.mo` 与 PE 资源，避免内置程序退回全英文。
