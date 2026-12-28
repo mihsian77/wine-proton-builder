@@ -133,6 +133,7 @@ jobs:
           key: ccache-${{ runner.os }}-wine-${{ matrix.version }}-${{ inputs.profile }}-${{ hashFiles('sources.tsv', 'patches/**', 'scripts/build.sh', 'scripts/apply-patches.sh', 'scripts/build-ffmpeg.sh') }}
           restore-keys: |
             ccache-${{ runner.os }}-wine-${{ matrix.version }}-${{ inputs.profile }}-
+            ccache-${{ runner.os }}-wine-${{ matrix.version }}-
 
       - name: Restore FFmpeg 8 runtime
         if: inputs.profile == 'decode'
