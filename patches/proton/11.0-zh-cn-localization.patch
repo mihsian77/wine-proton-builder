@@ -1,8 +1,6 @@
-diff --git a/po/zh_CN.po b/po/zh_CN.po
-index ec6ccce..2eeab6f 100644
 --- a/po/zh_CN.po
 +++ b/po/zh_CN.po
-@@ -3750,11 +3750,11 @@ msgstr "Indeo Video Interactive 版本 5 视频编解码器"
+@@ -3750,11 +3750,11 @@
 
  #: dlls/iyuv_32/iyuv_32.rc:28
  msgid "IYUV codec"
@@ -16,7 +14,7 @@ index ec6ccce..2eeab6f 100644
 
  #: dlls/joy.cpl/joy.rc:37
  msgid "Joysticks"
-@@ -14748,7 +14748,7 @@ msgstr "Wine 资源管理器"
+@@ -14748,7 +14748,7 @@
 
  #: programs/explorer/explorer.rc:34
  msgid "Start"
@@ -25,3 +23,21 @@ index ec6ccce..2eeab6f 100644
 
  #: programs/explorer/explorer.rc:35 programs/winefile/winefile.rc:36
  msgid "&Run..."
+@@ -18583,7 +18583,7 @@
+
+ #: programs/winecfg/winecfg.rc:33
+ msgid "Libraries"
+-msgstr "函数库"
++msgstr "库"
+
+ #: programs/winecfg/winecfg.rc:34
+ msgid "Drives"
+@@ -18603,7 +18603,7 @@
+
+ #: programs/winecfg/winecfg.rc:39
+ msgid "Graphics"
+-msgstr "显示"
++msgstr "图形"
+
+ #: programs/winecfg/winecfg.rc:40
+ msgid "Desktop Integration"

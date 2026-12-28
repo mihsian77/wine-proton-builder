@@ -33,4 +33,4 @@ enhanced/qcap-smart-tee.patch	enhanced	11.0		yes	qcap Smart Tee 分配器与 RGB
 enhanced/winegstreamer-videoscale.patch	enhanced	11.0		yes	as147 私货转补丁：wg_parser 视频缩放修复
 enhanced/winmm-legacy-multimedia.patch	enhanced	11.0		yes	winmm 老式多媒体兼容（dwproton 系列仅 1/3 在库）
 enhanced/wmp-log-volume.patch	enhanced	11.0		yes	as147 私货转补丁：WMP 音量百分比转对数衰减
-proton/11.0-zh-cn-localization.patch	enhanced	11.0	11.0	yes	Proton Wine 11.0 中文补丁：补齐 IYUV 两条空翻译，Start 误译“起点”改为“开始”
+proton/11.0-zh-cn-localization.patch	enhanced	11.0	11.0	yes	Proton Wine 11.0 中文补丁：补齐 IYUV 空翻译，Start/Libraries/Graphics 术语修正
