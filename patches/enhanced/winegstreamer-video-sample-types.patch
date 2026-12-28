@@ -1,0 +1,24 @@
+--- a/dlls/winegstreamer/quartz_parser.c
++++ b/dlls/winegstreamer/quartz_parser.c
+@@ -575,11 +575,8 @@
+ 
+     mt->majortype = MEDIATYPE_Video;
+     mt->subtype = *wg_video_format_get_mediasubtype(format->u.video.format);
+-    if (wm)
+-        mt->bFixedSizeSamples = TRUE;
+-    else
+-        mt->bTemporalCompression = TRUE;
+-    mt->lSampleSize = 1;
++    mt->bFixedSizeSamples = TRUE;
++    mt->bTemporalCompression = FALSE;
+     mt->formattype = FORMAT_VideoInfo;
+     mt->cbFormat = sizeof(VIDEOINFOHEADER);
+     mt->pbFormat = (BYTE *)video_format;
+@@ -602,6 +599,7 @@
+     video_format->bmiHeader.biBitCount = wg_video_format_get_depth(format->u.video.format);
+     video_format->bmiHeader.biCompression = wg_video_format_get_compression(format->u.video.format);
+     video_format->bmiHeader.biSizeImage = wg_format_get_max_size(format);
++    mt->lSampleSize = video_format->bmiHeader.biSizeImage;
+ 
+     if (format->u.video.format == WG_VIDEO_FORMAT_RGB16)
+     {

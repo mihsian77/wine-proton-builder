@@ -162,3 +162,6 @@ enhanced/ntdll-arena-layout-39bit-10.10.patch	enhanced	10.10	11.22	no	39 位地�
 compat/kernel32-gdi32-legacy-i386-hooks.patch	compat	10.10		no	legacy i386 客户端兼容：VirtualProtect 直转 kernelbase、CreateFontA/W 加 HOTPATCH（DWProton b1b81898/d96411cb）
 enhanced/ntdll-defer-abort-uninterrupted.patch	enhanced	11.23		no	non-interrupted section 内 server 断开时延迟 abort_thread 到最外层解锁恢复 sigmask 后（amphora 77d6689 机制重建）
 enhanced/ntdll-defer-abort-uninterrupted-10.10.patch	enhanced	10.10	11.22	no	延迟 abort 到 uninterrupted section 外（10.10 变体；amphora 77d6689 机制重建）
+enhanced/qasf-decoded-type-guard-10.10.patch	enhanced	10.10	10.10	no	QASF 解码类型保护：压缩类型初始化跳过已解码 PCM/RGB 输出类型（10.10 变体；as147 29117061）
+enhanced/qasf-reader-fixes.patch	enhanced	11.23		no	QASF reader 后续修复：decoded type guard、top-down RGB32 回退、停止态 seek 延迟、native wmvcore 检测与音频 EarlyDataDelivery（as147 29117061 系列）
+enhanced/winegstreamer-video-sample-types.patch	enhanced	10.10		no	winegstreamer/quartz 视频样本类型与 lSampleSize 修正（as147 e0eb7ad/67c5b5d）

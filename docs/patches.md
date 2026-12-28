@@ -50,7 +50,7 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 - **lacamar 系**：msvcrt/msvcp 运行时修正、win32u 窗口/菜单/显示模式一组、mshtml 一组、d2d1 共线接合、mfreadwrite dxgi sample、dbghelp/ntdll 防护、`wine-cjk`（CJK 支持）等
 - **DroidDeck 系**：`0001-win32u-Avoid-zero-WM_ACTIVATEAPP-lparam-on-first-for`、`ddraw-max-game-ticks`、`multi-process-launcher-x11-fallback`、`winex11-cursor-scale`
 - **aresgod70 系（wine10.11 精选回移）**：`backport-10.11-arm64-exec-faults`（ARM64 执行故障按 ESR 上报，bionic 线受益）、`backport-10.11-opengl-memdc-rgb565`、`backport-10.11-mfmediaengine-seek-xvp`、`backport-10.11-mf-thinning-clock`、`backport-10.11-atom-clamp-maxintatom`、`backport-10.11-lresult-return-truncation`（64 位返回值截断）、`backport-10.11-clipboard-format-atom-name`（剪贴板格式名新请求）、`backport-10.11-server-mutex-release-checks`、`backport-10.11-winex11-managed-stackmode`、`backport-10.11-writewatch-execute-write`（exec+write 异常修复）、`backport-10.11-kernelbase-trans-underflow`、`backport-10.11-msvcrt-sh-secure`、`backport-10.11-user32-raw-pointer-stub`
-- **as14725836 私货转补丁**（2026-12 新提交，注入器跑树取 diff 后收）：`wmp-log-volume`（WMP 对数音量）、`media-playback-sar-fixes`（mf SAR 有界预取与播放链）、`evr-gl-fence-wait`、`ddraw-gdi-overlay-guard`、`vmr-imagesync-register`、`winegstreamer-videoscale`、`d2d1-stroke-style`、`d2d1-device-context-options`；QASF reader 系列与 EVR 窗口转储件经注入器实证 10.10 无对应布局不适用，留 11.x 线
+- **as14725836 私货转补丁**（2026-12 新提交，注入器跑树取 diff 后收）：`wmp-log-volume`（WMP 对数音量）、`media-playback-sar-fixes`（mf SAR 有界预取与播放链）、`evr-gl-fence-wait`、`ddraw-gdi-overlay-guard`、`vmr-imagesync-register`、`winegstreamer-videoscale`、`d2d1-stroke-style`、`d2d1-device-context-options`；QASF reader 系列（除 10.10 decoded type guard 变体外）与 EVR 窗口转储件经注入器实证 10.10 无对应布局不适用，留 11.x 线
 - **输入与手柄**：`ntdll-dns-resolv-bootstrap`（无 resolv.conf 时 DNS 兜底，路径按 `com.winlator` 布局）、`dinput-gamepad-enum`、`xinput-controller-rework`（Bruno 系手柄/xinput 增量）
 - **中文文本**：`notepad-utf8-autodetect`（enhanced，10.10/11.23）：记事本打开无 BOM 文本时先做非 ASCII 判断，再用 `MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS)` 严格校验，合法则按 UTF-8 解码，否则退回 ANSI/GBK；避免中文/日文/韩文混排 UTF-8 文本显示为 CP936 乱码。
 - **TLS 兼容**：`ntdll-x86-tls-vector`（enhanced，10.10/11.23）：i386 WoW64 的 TLS vector 多分配 2 个指针头的空间，头 8 字节记录 slot 数，并在扩容/释放路径保持一致；兼容把 TLS slot 0 前 8 字节当 slot 数读取的旧内核/游戏 runtime（如 AdvHD）。思路与实现来自 as14725836，按本仓两版源码树重新验证并编译。
@@ -85,3 +85,10 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 - `gen-prefixpack.sh`：wineboot 使用目标用户名 `xuser`，清理构建机用户名/主机名残留；只保留前缀内实际存在的 Noto CJK 字体注册表项，丢弃指向构建机 `/usr/share/fonts` 的死路径；生成时同时复制 Noto Sans CJK 与 Noto Serif CJK（Regular/Bold）。
 - `package-proton.sh`：清理上游 arm64ec prefixPack 的 `._*`/`.DS_Store` 元数据；统一 `ACP/OEMCP=936`、区域 `0804` 与中文字体替换（Ludashi rootfs 的 `Z:\system\fonts` Noto CJK）。
 - `qasf-compressed-delivery`（enhanced，11.23）与 `qasf-compressed-delivery-10.10`：收编 as147 11.16 变体，QASF 直接输出压缩 ASF 流；10.10 变体仅保留源码改动（测试文件上下文与 11.23 不同，构建本身也不编译测试）。
+
+## 2026-12-28：QASF 解码链后续修复
+
+- `qasf-reader-fixes`（enhanced，≥11.23）：在 `qasf-compressed-delivery` 之上补齐 decoded type guard、top-down RGB32 回退、停止态 seek 延迟到 stream 初始化后提交、native wmvcore 检测与 PCM 音频 EarlyDataDelivery；来源为 as14725836 的 `apply_qasf_decoded_types.py` / `apply_qasf_reader_fixes.py`（含 DWProton 29117061 系列机制）。
+- `qasf-decoded-type-guard-10.10`（enhanced，10.10）：10.10 变体只收 decoded type guard；10.10 的 QASF reader 仍是 stub seek 回调，缺少 11.x reader 修复的上下文，因此只收 decoded type guard。
+- `winegstreamer-video-sample-types`（enhanced，10.10+）：修正 quartz 视频样本的 `bFixedSizeSamples` / `bTemporalCompression` 与 `lSampleSize = biSizeImage` 声明；来源 as14725836 的 `apply_video_sample_types.py`（DWProton e0eb7ad/67c5b5d）。
+- 验证边界：三条补丁已在 10.10/11.23 干净树按 manifest 顺序通过零 fuzz 应用测试；尚未经过 CI 构建与真机 WMV/ASF 播放验证。
