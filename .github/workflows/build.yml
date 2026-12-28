@@ -101,6 +101,9 @@ jobs:
           ./scripts/apply-patches.sh --srcdir src --patches patches \
             --profile "${{ inputs.profile }}" --version "${{ matrix.version }}" --log patch-log.txt
           grep -n 'com.winlator' src/server/request.c src/dlls/ntdll/unix/server.c src/server/unicode.c
+          if [ "${{ inputs.profile }}" != "core" ]; then
+            ./scripts/check-zh-cn.sh po src/po/zh_CN.po
+          fi
 
       - name: Swap Tahoma Bold font (optional)
         env:
