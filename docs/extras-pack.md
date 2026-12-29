@@ -1,6 +1,6 @@
 # 可选运行库包（wine-runtime-extras）
 
-给 Wine 前缀补 .NET / 内嵌网页 / VC++ / DirectX 9 运行时的**可选扩展包**。它不进入 WHP/WCP，也不改变 Wine 本体；不装运行库的容器不受影响。
+给 Wine 前缀补 .NET / 内嵌网页 / VC++ / DirectX 9 运行时的**可选扩展包**。它不进入 Wine/Proton 运行时包，也不改变 Wine 本体；不装运行库的容器不受影响。
 
 由 `scripts/make-extras-pack.sh` 生成：
 
@@ -41,4 +41,4 @@ install.cmd 11    :: Wine 11.23 线，安装 Mono 11.3.0
 
 - 生成脚本：组件 SHA-256 逐一核对，ZIP 完整性 `unzip -tq` 通过，包内 `SHA256SUMS.txt` 逐一校验通过。
 - Wine 11.23 临时前缀 Xvfb：`wine-mono-11.3.0-x86.msi` 静默安装成功并落盘到 `drive_c/windows/mono`；`wine-gecko-2.47.4-x86_64.msi` 安装成功；`VC_redist.x64.exe` 安装后 `system32` 出现 `vcruntime140*.dll`/`msvcp140.dll`；`directx_Jun2010_redist.exe /Q /T:` 可解出 DirectX 安装文件。
-- 未验证：真机 Winlator 容器内安装、DirectX `DXSETUP.exe /silent` 完整安装、x86 组件在 32 位前缀内的运行、Mono/Gecko 在真实应用中的加载。均需真机/人工复核。
+- 未验证：真机 moonlator / WinRunner 容器内安装、DirectX `DXSETUP.exe /silent` 完整安装、x86 组件在 32 位前缀内的运行、Mono/Gecko 在真实应用中的加载。均需真机/人工复核。
