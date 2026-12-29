@@ -11,15 +11,16 @@ index 9034651ac6d..584f0e8307f 100644
  #include <stdarg.h>
  #include <string.h>
  #include <stdio.h>
-@@ -44,6 +44,8 @@
- # include <netdb.h>
+@@ -40,6 +40,9 @@
+ #ifdef HAVE_RESOLV_H
+ # include <resolv.h>
  #endif
-
++
 +#include <arpa/inet.h>
 +
- #include "ntstatus.h"
- #define WIN32_NO_STATUS
- #include "windef.h"
+ #ifdef HAVE_NETDB_H
+ # include <netdb.h>
+ #endif
 @@ -53,12 +55,75 @@
  #define USE_WS_PREFIX
  #include "ws2def.h"
