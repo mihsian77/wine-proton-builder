@@ -20,7 +20,7 @@ echo "### 构建信息"
 echo
 echo "- 版本：\`proton_${VER}\`"
 echo "- 架构：${ARCHS//,/ + }（PE 侧 llvm-mingw 20250920）"
-echo "- 目标环境：Winlator-Ludashi（Android bionic，x86_64 走 Box64、arm64ec 走 FEXCore），SDK 28，16KB 页对齐"
+echo "- 目标环境：moonlator（mihsian77/moonlator，Android bionic，x86_64 走 Box64、arm64ec 走 FEXCore），SDK 28，16KB 页对齐"
 echo "- 上游提交：[\`${COMMIT:0:10}\`](https://github.com/${REPO}/commit/${COMMIT})（${REPO}，ref \`${REF}\`）"
 echo "- 构建时间：${BUILT_AT}"
 echo
@@ -39,14 +39,14 @@ echo
 echo "### 文件信息"
 echo
 for a in ${ARCHS//,/ }; do
-  echo "- \`proton-${VER}-${a}.wcp\` — WCP（profile type=Proton，zstd 外层，Winlator-Ludashi 可导入）"
-  echo "- \`proton-wine-${VER}-${a}.wcp.xz\` — WCP（profile type=Wine，xz 外层，Winlator-Ludashi 可导入）"
+  echo "- \`proton-${VER}-${a}.wcp\` — WCP（profile type=Proton，zstd 外层，moonlator 可导入）"
+  echo "- \`proton-wine-${VER}-${a}.wcp.xz\` — WCP（profile type=Wine，xz 外层，moonlator 可导入）"
 done
 echo "- \`SHA256SUMS.txt\` — 校验和"
 echo
 echo "### 安装"
 echo
-echo "- Winlator-Ludashi（StevenMXZ/Winlator-Ludashi）：内容页导入 \`proton-${VER}-<arch>.wcp\` 或 \`proton-wine-${VER}-<arch>.wcp.xz\`"
+echo "- moonlator（mihsian77/moonlator）：设置中的 Contents / 本地导入安装 \`proton-${VER}-<arch>.wcp\` 或 \`proton-wine-${VER}-<arch>.wcp.xz\`"
 echo "- arm64ec 变体给支持 FEXCore 的设备/容器，x86_64 变体走 Box64"
 echo
-echo "前缀取自上游 prefixPack，已带禁用更新标记，导入即用。"
+echo "前缀取自上游 prefixPack，已统一简体中文代码页/区域与 WenQuanYi Micro Hei 字体替换，导入即用。"

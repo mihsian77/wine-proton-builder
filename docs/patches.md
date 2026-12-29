@@ -62,7 +62,7 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 ## 未收录
 
 - esync / fsync：钩子分散在 Proton 基树的 event、semaphore、mutex 等处，只带新文件打进 vanilla 是死代码。vanilla 10+ 自带 ntsync（`dlls/ntdll/unix/sync.c`、`server/inproc_sync.c`，走 `/dev/ntsync`），同步加速走这条线。
-- 网络适配器文件适配：依赖外部生成的 adapterinfo，Winlator 不产生该文件，打进包里是死代码。
+- 网络适配器文件适配：依赖外部生成的 adapterinfo，Android 容器不产生该文件，打进包里是死代码。
 - 空的 wow64 补丁与无人引用的 nsi 公共头不产生构建产物差异，未包含。
 - 媒体补丁：11.18 语境下的 media 专件未整体引入，按 manifest 中的逐件回移和上游 11.23 已有实现处理。
 
@@ -83,7 +83,7 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 - `zh-cn-localization`（enhanced，11.23）与 `zh-cn-localization-10.10`：11.23 补齐 `po/zh_CN.po` 中 47 条空翻译（msxml3、vbscript、kernelbase、wscript、iyuv_32），并修正 `Start` 被误译为“起点”的问题（应为“开始”）；10.10 按同一基线补齐其 16 条空翻译并修正 `Start`。
 - `wine-cjk` 更新：中文字体替换从宿主字体名改到前缀内/目标 rootfs 自带的 Noto CJK 系列，覆盖宋体、黑体、雅黑、楷体、仿宋及日韩常见字体；不再指向包内不存在的 WenQuanYi、VL Gothic、IPAMincho、Nanum 字体。
 - `gen-prefixpack.sh`：wineboot 使用目标用户名 `xuser`，清理构建机用户名/主机名残留；只保留前缀内实际存在的 Noto CJK 字体注册表项，丢弃指向构建机 `/usr/share/fonts` 的死路径；生成时同时复制 Noto Sans CJK 与 Noto Serif CJK（Regular/Bold）。
-- `package-proton.sh`：清理上游 arm64ec prefixPack 的 `._*`/`.DS_Store` 元数据；统一 `ACP/OEMCP=936`、区域 `0804` 与中文字体替换（Ludashi rootfs 的 `Z:\system\fonts` Noto CJK）。
+- `package-proton.sh`：面向 moonlator；清理上游 arm64ec prefixPack 的 `._*`/`.DS_Store` 元数据；统一 `ACP/OEMCP=936`、区域 `0804` 与中文字体替换（moonlator rootfs 的 WenQuanYi Micro Hei）。
 - `qasf-compressed-delivery`（enhanced，11.23）与 `qasf-compressed-delivery-10.10`：收编 as147 11.16 变体，QASF 直接输出压缩 ASF 流；10.10 变体仅保留源码改动（测试文件上下文与 11.23 不同，构建本身也不编译测试）。
 
 ## 2026-12-28：QASF 解码链后续修复

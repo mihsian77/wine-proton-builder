@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# package-proton.sh - bionic Proton WCP 双格式打包（Winlator-Ludashi）
+# package-proton.sh - bionic Proton WCP 双格式打包（moonlator）
 #
 # 产物：
-# 目标：Winlator-Ludashi（StevenMXZ/Winlator-Ludashi，bionic，x86_64 + arm64ec）
+# 目标：moonlator（mihsian77/moonlator，bionic，x86_64 + arm64ec）
 #   proton-<ver>-<arch>.wcp      zstd 外层，profile type=Proton
 #   proton-wine-<ver>-<arch>.wcp.xz  xz 外层，profile type=Wine
 #
@@ -57,8 +57,8 @@ fi
 find "$PPWORK" \( -name '._*' -o -name '.DS_Store' \) -type f -delete
 echo "==> [proton] 已清理 macOS 元数据文件"
 
-# 统一简体中文环境：Ludashi rootfs 自带 Z:\system\fonts 的 Noto CJK 注册项，
-# 这里只改代码页/区域/字体替换；不注入字体文件，保证与上游 prefix 体积和注册表风格一致。
+# 统一简体中文环境：moonlator rootfs 自带 WenQuanYi Micro Hei（Z:\usr\share\fonts\truetype\wqy\wqy-microhei.ttc），
+# 容器启动时把它挂进 prefix 并注册；这里只改代码页/区域/字体替换，不注入字体文件。
 python3 - "$PPWORK/.wine/system.reg" "$PPWORK/.wine/user.reg" <<'PYEOF'
 import re, sys
 sysreg, userreg = sys.argv[1:3]
@@ -82,8 +82,8 @@ s = replace_or_fail(s, '"ACP"="1252"', '"ACP"="936"', 'ACP', sysreg)
 s = replace_or_fail(s, '"OEMCP"="437"', '"OEMCP"="936"', 'OEMCP', sysreg)
 s = replace_or_fail(s, '"Default"="0409"', '"Default"="0804"', 'Default', sysreg)
 s = replace_or_fail(s, '"InstallLanguage"="0409"', '"InstallLanguage"="0804"', 'InstallLanguage', sysreg)
-s = s.replace('"MS Shell Dlg"="Tahoma"', '"MS Shell Dlg"="Noto Sans CJK SC"')
-s = s.replace('"MS Shell Dlg 2"="Tahoma"', '"MS Shell Dlg 2"="Noto Sans CJK SC"')
+s = s.replace('"MS Shell Dlg"="Tahoma"', '"MS Shell Dlg"="WenQuanYi Micro Hei"')
+s = s.replace('"MS Shell Dlg 2"="Tahoma"', '"MS Shell Dlg 2"="WenQuanYi Micro Hei"')
 s = s.replace('"Codepages"="1252,437"', '"Codepages"="936,437"')
 pattern = r'\[System\\+(?:CurrentControlSet|ControlSet\d+)\\+Control\\+Nls\\+Locale\][^\[]*'
 def fix_locale(m):
@@ -96,7 +96,7 @@ if '"ACP"="936"' not in s:
     print("ERROR: system.reg 代码页修改后校验失败", file=sys.stderr)
     sys.exit(1)
 save(sysreg, s)
-print("  system.reg: ACP/OEMCP=936, Locale=zh-CN, MS Shell Dlg=Noto Sans CJK SC")
+print("  system.reg: ACP/OEMCP=936, Locale=zh-CN, MS Shell Dlg=WenQuanYi Micro Hei")
 
 u = load(userreg)
 u = u.replace('"Codepages"="1252,437"', '"Codepages"="936,437"')
@@ -104,20 +104,20 @@ u = re.sub(r'(?m)^"Locale"=(?:dword:[0-9a-fA-F]+|"[^"]*")$', '"Locale"=dword:000
 u = u.replace('"LocaleName"="en-US"', '"LocaleName"="zh-CN"')
 u = u.replace('"sLanguage"="ENU"', '"sLanguage"="CHS"')
 replacements = [
-    ('SimSun', 'Noto Serif CJK SC'), ('NSimSun', 'Noto Serif CJK SC'),
-    ('SimHei', 'Noto Sans CJK SC'), ('Microsoft YaHei', 'Noto Sans CJK SC'),
-    ('Microsoft YaHei UI', 'Noto Sans CJK SC'), ('DengXian', 'Noto Sans CJK SC'),
-    ('KaiTi', 'Noto Serif CJK SC'), ('FangSong', 'Noto Serif CJK SC'),
-    ('PMingLiU', 'Noto Serif CJK TC'), ('MingLiU', 'Noto Serif CJK TC'),
-    ('Microsoft JhengHei', 'Noto Sans CJK TC'),
-    ('MS Gothic', 'Noto Sans CJK JP'), ('MS PGothic', 'Noto Sans CJK JP'),
-    ('MS UI Gothic', 'Noto Sans CJK JP'), ('MS Mincho', 'Noto Serif CJK JP'),
-    ('MS PMincho', 'Noto Serif CJK JP'), ('Meiryo', 'Noto Sans CJK JP'),
-    ('Yu Gothic', 'Noto Sans CJK JP'),
-    ('Batang', 'Noto Serif CJK KR'), ('BatangChe', 'Noto Serif CJK KR'),
-    ('Dotum', 'Noto Sans CJK KR'), ('DotumChe', 'Noto Sans CJK KR'),
-    ('Gulim', 'Noto Sans CJK KR'), ('GulimChe', 'Noto Sans CJK KR'),
-    ('Malgun Gothic', 'Noto Sans CJK KR'), ('Arial Unicode MS', 'Noto Sans CJK SC'),
+    ('SimSun', 'WenQuanYi Micro Hei'), ('NSimSun', 'WenQuanYi Micro Hei'),
+    ('SimHei', 'WenQuanYi Micro Hei'), ('Microsoft YaHei', 'WenQuanYi Micro Hei'),
+    ('Microsoft YaHei UI', 'WenQuanYi Micro Hei'), ('DengXian', 'WenQuanYi Micro Hei'),
+    ('KaiTi', 'WenQuanYi Micro Hei'), ('FangSong', 'WenQuanYi Micro Hei'),
+    ('PMingLiU', 'WenQuanYi Micro Hei'), ('MingLiU', 'WenQuanYi Micro Hei'),
+    ('Microsoft JhengHei', 'WenQuanYi Micro Hei'),
+    ('MS Gothic', 'WenQuanYi Micro Hei'), ('MS PGothic', 'WenQuanYi Micro Hei'),
+    ('MS UI Gothic', 'WenQuanYi Micro Hei'), ('MS Mincho', 'WenQuanYi Micro Hei'),
+    ('MS PMincho', 'WenQuanYi Micro Hei'), ('Meiryo', 'WenQuanYi Micro Hei'),
+    ('Yu Gothic', 'WenQuanYi Micro Hei'),
+    ('Batang', 'WenQuanYi Micro Hei'), ('BatangChe', 'WenQuanYi Micro Hei'),
+    ('Dotum', 'WenQuanYi Micro Hei'), ('DotumChe', 'WenQuanYi Micro Hei'),
+    ('Gulim', 'WenQuanYi Micro Hei'), ('GulimChe', 'WenQuanYi Micro Hei'),
+    ('Malgun Gothic', 'WenQuanYi Micro Hei'), ('Arial Unicode MS', 'WenQuanYi Micro Hei'),
 ]
 header = '[Software\\\\Wine\\\\Fonts\\\\Replacements]'
 idx = u.find(header)
@@ -150,7 +150,7 @@ write_profile() {
   "type": "${type}",
   "versionName": "${VERSION}-${ARCH}",
   "versionCode": ${code},
-  "description": "Proton ${VERSION} ${ARCH} bionic - Valve wine + ntsync userspace + fsync + Android fixes, SDK 28, 16KB pages",
+  "description": "Proton ${VERSION} ${ARCH} bionic for moonlator - Valve wine + ntsync userspace + fsync + Android fixes, SDK 28, 16KB pages",
   "files": [],
   "wine": {
     "binPath": "bin",
