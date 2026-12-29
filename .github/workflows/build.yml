@@ -85,7 +85,7 @@ jobs:
           APT_OPTS=(-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
           sudo apt-get "${APT_OPTS[@]}" update
           sudo apt-get "${APT_OPTS[@]}" install -y \
-            build-essential bison flex pkg-config ccache fonts-noto-cjk \
+            build-essential bison flex pkg-config ccache \
             gcc-mingw-w64-i686 g++-mingw-w64-i686 \
             gcc-mingw-w64-x86-64 g++-mingw-w64-x86-64 mingw-w64 \
             gettext zstd xz-utils unzip xvfb \
@@ -173,48 +173,26 @@ jobs:
           bash scripts/build.sh "${BUILD_ARGS[@]}"
           ccache -s || true
 
-      - name: Prepare CJK fonts
-        run: |
-          mkdir -p /tmp/cjk-fonts
-          # 中文界面用 Sans，宋体/明体回退用 Serif；缺 Serif 时 gen-prefixpack 会跳过对应注册表项
-          for name in NotoSansCJK-Regular NotoSansCJK-Bold NotoSerifCJK-Regular NotoSerifCJK-Bold; do
-            font="$(find /usr/share/fonts -name "${name}.ttc" -print -quit)"
-            if [ -n "$font" ]; then
-              cp "$font" /tmp/cjk-fonts/
-            elif [ "$name" = NotoSansCJK-Regular ]; then
-              echo "ERROR: fonts-noto-cjk 未安装或缺少 ${name}.ttc"; exit 1
-            else
-              echo "WARNING: 未找到 ${name}.ttc，跳过"
-            fi
-          done
-          ls -lh /tmp/cjk-fonts
-
-      - name: Generate prefixPack
-        run: |
-          bash scripts/gen-prefixpack.sh \
-            --wine-prefix /tmp/wine_build \
-            --output /tmp/prefixPack.tar \
-            --workdir /tmp/prefixwork \
-            --fonts /tmp/cjk-fonts
-          tar -tf /tmp/prefixPack.tar | head -5
-
-      - name: Package whp
+      - name: Package WinRunner Wine archive
         run: |
           V="${{ matrix.version }}"
-          bash scripts/package-whp.sh /tmp/wine_build /tmp/prefixPack.tar \
-            "wine-${V}-x86_64.whp" "$V" x86_64
+          bash scripts/package-winrunner.sh \
+            --install-dir /tmp/wine_build \
+            --version "$V" \
+            --outdir . \
+            --app-id com.moon.win
           ls -lh wine-${V}-*
 
       - name: Release notes
         run: |
           bash scripts/release-notes.sh "${{ matrix.version }}" \
-            "${{ inputs.profile }}" "whp" > notes.md
+            "${{ inputs.profile }}" "txz" > notes.md
           echo ".... 摘要 ...."; head -30 notes.md
 
       - name: Checksums
         run: |
           V="${{ matrix.version }}"
-          sha256sum wine-${V}-x86_64.whp > SHA256SUMS.txt
+          sha256sum wine-${V}-x86_64.tar.xz > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload artifact
@@ -222,7 +200,7 @@ jobs:
         with:
           name: wine-${{ matrix.version }}-x86_64
           path: |
-            wine-${{ matrix.version }}-x86_64.whp
+            wine-${{ matrix.version }}-x86_64.tar.xz
             notes.md
             SHA256SUMS.txt
             patch-log.txt
@@ -241,7 +219,7 @@ jobs:
             TAG="wine-${V}"
             FLAG=""
           fi
-          ASSETS=("wine-${V}-x86_64.whp" "SHA256SUMS.txt" "patch-log.txt")
+          ASSETS=("wine-${V}-x86_64.tar.xz" "SHA256SUMS.txt" "patch-log.txt")
           if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release $TAG 已存在，覆盖更新资产与说明"
             gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "${ASSETS[@]}"

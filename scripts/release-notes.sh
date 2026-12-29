@@ -7,7 +7,7 @@
 #   - 上游提交信息：构建树 src/（git log -1）
 #   - 本仓库补丁清单：patches/ 目录实况
 #
-# 用法：release-notes.sh <版本> <profile> <格式列表，如 "whp"> [构建树路径] [patch-log]
+# 用法：release-notes.sh <版本> <profile> <格式列表，如 "txz"> [构建树路径] [patch-log]
 # ==============================================================================
 set -euo pipefail
 
@@ -52,7 +52,7 @@ echo "### 构建信息"
 echo
 echo "- 版本：\`wine-${VER}\`"
 echo "- 架构：PE i386 + x86_64（WOW64），unix 库 x86_64"
-echo "- 目标环境：WinlatorCN（glibc rootfs，x86_64 经 Box64 运行）"
+echo "- 目标环境：WinRunner（mihsian77/WinRunner，Android glibc rootfs，应用 ID com.moon.win，x86_64 经 Box64 运行）"
 echo "- 上游提交：[\`${SRC_SHORT}\`](${SRC_COMMIT_URL})（${SRC_DATE}，${SRC_AUTHOR}，来源 ${SOURCE_NAME}）"
 echo "- 构建时间：${BUILT_AT}"
 echo
@@ -103,7 +103,8 @@ echo "### 文件信息"
 echo
 for f in $FORMATS; do
   case "$f" in
-    whp) printf -- '- \x60wine-%s-%s.whp\x60 — WinlatorCN 组件包（含 wine 安装树与前缀模板）\n' "$VER" "$ARCH" ;;
+    txz) printf -- '- \x60wine-%s-%s.tar.xz\x60 — WinRunner 自定义 Wine 归档（含完整 wine 安装树，首次安装时生成前缀与 container-pattern）\n' "$VER" "$ARCH" ;;
+    whp) printf -- '- \x60wine-%s-%s.whp\x60 — 旧 WinlatorCN 组件包（历史对照，非默认产物）\n' "$VER" "$ARCH" ;;
   esac
 done
 echo "- \`SHA256SUMS.txt\` — 校验和"
@@ -111,6 +112,5 @@ echo "- \`patch-log.txt\` — 补丁执行明细"
 echo
 echo "### 安装"
 echo
-echo "- WinlatorCN（hostei33/winlator-cn）：导入 \`.whp\`（解压到 rootfs/opt/installed-wine）"
-echo
-echo "前缀由本包 wine 生成（wineboot），注册表版本与产物一致；包内已带禁用更新标记，导入即用。"
+echo "- WinRunner（mihsian77/WinRunner）：设置 → Install Wine，选择 \`wine-${VER}-${ARCH}.tar.xz\`；首次启动时由包内 wine 生成前缀与 container-pattern"
+echo "- 旧 WinlatorCN 历史对照：仅保留 \`scripts/package-whp.sh\` 可手工打 \`.whp\`，默认工作流不再产出"

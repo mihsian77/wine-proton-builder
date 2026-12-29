@@ -2,7 +2,7 @@
 # ==============================================================================
 # build-ffmpeg.sh - 为 decode 档构建 Wine winedmo 所需的 FFmpeg 8 共享库
 #
-# 目标环境：WinlatorCN glibc rootfs（与 Wine 包同目录分发，靠 $ORIGIN 解析）
+# 目标环境：Android glibc rootfs（WinRunner / 旧 WinlatorCN；与 Wine 包同目录分发，靠 $ORIGIN 解析）
 # 产物：<prefix>/include + <prefix>/lib/libavutil.so.60 / libavformat.so.62 /
 #       libavcodec.so.62（含 SONAME 链接）
 #

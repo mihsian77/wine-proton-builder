@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# package-whp.sh - WinlatorCN 组件包（.whp）打包
+# package-whp.sh - 旧 WinlatorCN 组件包（.whp）打包（历史对照，默认工作流不再产出）
 #
 # 结构（对 hostei33/winlator-cn 的 WhpInspector/ComponentInstaller 源码核对）：
 #   wine-$version/     bin/ lib/ share/
