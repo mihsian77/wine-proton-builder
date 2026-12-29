@@ -97,3 +97,15 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 
 - `zh-cn-localization`（10.10 / 11.23）与 `proton/11.0-zh-cn-localization`：将 `winecfg` 的 `Libraries` 从「函数库」修为「库」、`Graphics` 从「显示」修为「图形」；Proton 侧同时保留 `Start`→「开始」与 IYUV 空翻译补全。
 - `scripts/check-zh-cn.sh`：校验 `po/zh_CN.po` 的 `msgfmt --check` 与关键术语，校验内置 PE 是否包含中文记事本资源；`scripts/build-proton.sh` 启用 gettext 并在构建后检查 `po/zh_CN.mo` 与 PE 资源，避免内置程序退回全英文。
+
+## 2026-12-29：严格模式内核修正与独立通用修复收编
+
+- `dlls_dnsapi_libresolv.c.patch`：把 `<arpa/inet.h>` 引入移到 resolv.h 与 netdb.h 两组条件包含之间，避开 10.10/11.23 在 `#define WIN32_NO_STATUS` 上的上下文差异；10.10 与 11.23 干净树全 manifest `--strict`（`--fuzz=0`）均通过。
+- 来源 `limeygithub22/wine-10.10-winlator` 的 `xp-shell` 分支：只收不依赖 XP 壳层与 Zune 主题的独立通用修复，XP shell 框架、ShellStyle 资源、外部 shell 钩子和 Zune 主题不进入本仓补丁层。
+  - `ntdll-file-basic-information-attrs.patch`（10.10+，critical=no）：`FileBasicInformation` 的 `FileAttributes` 为 0 时保留现有文件属性，不再误清隐藏/只读位。
+  - `winmm-playsound-env-expansion.patch`（10.10+，critical=no）：`PlaySound` 路径展开环境变量，并对无路径分隔符的文件名回退到 Windows `Media` 目录，兼容 Windows 声音方案注册表写法。
+  - `uxtheme-scrollbar-disabled-arrows.patch`（10.10+，critical=no）：主题滚动条按 `ESB_DISABLE_*` 分别显示禁用箭头；`SetWindowTheme(hwnd, L"", L"")` 可关闭单窗口视觉样式。
+  - `uxtheme-image-load-lock.patch`（10.10+，critical=no）：为 uxtheme 位图缓存加载与绘制增加临界区，避免多线程绘制同一主题资源时的竞态。
+  - `uxtheme-syscolor-and-null-dc.patch`（10.10+，critical=no）：`GetThemeSysColor` 按 `TMT_FIRSTCOLOR + iColorID` 查找主题颜色；`GetThemeFont` 允许 `hdc == NULL` 时使用屏幕 DC。
+  - `uxtheme-theme-font-metrics.patch`（10.10+，critical=no）：非客户区主题字体按像素高度应用，字体属性解析支持空格分隔的 `Bold Italic` 写法。
+- 以上六件来自 `xp-shell` 提交 `717a7ee`、`3e4329e`、`e289606`、`cb130ff`、`9d34c66`、`bb0a897`，均已在 10.10 与 11.23 干净树按 manifest 顺序通过 `--strict` 应用，并在两版本地编出 `uxtheme.dll`、`winmm.dll`、`ntdll.dll`/`ntdll.so`（i386/x86_64）；`RegisterShellHookWindow` 仅写属性且不派发 Shell 钩子消息，`SetSysColorsTemp` 与 Dock Station stub 语义有限，未收编。

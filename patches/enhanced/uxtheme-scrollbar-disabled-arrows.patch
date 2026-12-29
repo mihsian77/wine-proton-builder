@@ -1,0 +1,43 @@
+diff --git a/dlls/uxtheme/scrollbar.c b/dlls/uxtheme/scrollbar.c
+index d5735c52..e752b55f 100755
+--- a/dlls/uxtheme/scrollbar.c
++++ b/dlls/uxtheme/scrollbar.c
+@@ -136,6 +136,10 @@ void WINAPI UXTHEME_ScrollBarDraw(HWND hwnd, HDC dc, INT bar, enum SCROLL_HITTES
+                 }
+             }
+ 
++            /* Each arrow can be disabled independently of its window. */
++            if (enable_flags & ESB_DISABLE_UP) uparrowstate = ABS_UPDISABLED;
++            if (enable_flags & ESB_DISABLE_DOWN) downarrowstate = ABS_DOWNDISABLED;
++
+             partrect = *rect;
+             partrect.bottom = partrect.top + arrowsize;
+             DrawThemeBackground(theme, dc, SBP_ARROWBTN, uparrowstate, &partrect, NULL);
+@@ -208,6 +212,10 @@ void WINAPI UXTHEME_ScrollBarDraw(HWND hwnd, HDC dc, INT bar, enum SCROLL_HITTES
+                 }
+             }
+ 
++            /* Each arrow can be disabled independently of its window. */
++            if (enable_flags & ESB_DISABLE_LEFT) leftarrowstate = ABS_LEFTDISABLED;
++            if (enable_flags & ESB_DISABLE_RIGHT) rightarrowstate = ABS_RIGHTDISABLED;
++
+             partrect = *rect;
+             partrect.right = partrect.left + arrowsize;
+             DrawThemeBackground(theme, dc, SBP_ARROWBTN, leftarrowstate, &partrect, NULL);
+diff --git a/dlls/uxtheme/system.c b/dlls/uxtheme/system.c
+index 8f963115..22d44999 100755
+--- a/dlls/uxtheme/system.c
++++ b/dlls/uxtheme/system.c
+@@ -591,7 +591,11 @@ static HRESULT UXTHEME_SetWindowProperty(HWND hwnd, ATOM aProp, LPCWSTR pszValue
+     if(oldValue)
+         DeleteAtom(oldValue);
+     if(pszValue) {
+-        ATOM atValue = AddAtomW(pszValue);
++        ATOM atValue;
++
++        /* SetWindowTheme(hwnd, L"", L"") turns visual styles off for one window. */
++        if(!pszValue[0]) pszValue = L"0";
++        atValue = AddAtomW(pszValue);
+         if(!atValue
+            || !SetPropW(hwnd, (LPCWSTR)MAKEINTATOM(aProp), (LPWSTR)MAKEINTATOM(atValue))) {
+             HRESULT hr = HRESULT_FROM_WIN32(GetLastError());

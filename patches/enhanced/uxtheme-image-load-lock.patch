@@ -1,0 +1,97 @@
+diff --git a/dlls/uxtheme/draw.c b/dlls/uxtheme/draw.c
+index aa6a9f3b..660ff417 100755
+--- a/dlls/uxtheme/draw.c
++++ b/dlls/uxtheme/draw.c
+@@ -557,6 +557,16 @@ static void reset_dc_alpha_values(HTHEME htheme, HDC hdc, int part_id, int state
+                   DIB_RGB_COLORS, SRCPAINT);
+ }
+ 
++/* Theme images are bitmaps shared by every thread; serialize selection/blit. */
++static CRITICAL_SECTION image_section;
++static CRITICAL_SECTION_DEBUG image_section_debug =
++{
++    0, 0, &image_section,
++    { &image_section_debug.ProcessLocksList, &image_section_debug.ProcessLocksList },
++      0, 0, { (DWORD_PTR)(__FILE__ ": image_section") }
++};
++static CRITICAL_SECTION image_section = { &image_section_debug, -1, 0, 0, 0, 0 };
++
+ /***********************************************************************
+  *      UXTHEME_DrawImageGlyph
+  *
+@@ -588,6 +598,7 @@ static HRESULT UXTHEME_DrawImageGlyph(HTHEME hTheme, HDC hdc, int iPartId,
+         hr = HRESULT_FROM_WIN32(GetLastError());
+         return hr;
+     }
++    EnterCriticalSection(&image_section);
+     oldSrc = SelectObject(hdcSrc, bmpSrc);
+ 
+     dstSize.x = pRect->right-pRect->left;
+@@ -614,6 +625,7 @@ static HRESULT UXTHEME_DrawImageGlyph(HTHEME hTheme, HDC hdc, int iPartId,
+     }
+ 
+     SelectObject(hdcSrc, oldSrc);
++    LeaveCriticalSection(&image_section);
+     DeleteDC(hdcSrc);
+ 
+     /* Don't transfer alpha values from the glyph when drawing opaque background */
+@@ -772,6 +784,7 @@ static HRESULT UXTHEME_DrawImageBackground(HTHEME hTheme, HDC hdc, int iPartId,
+         hr = HRESULT_FROM_WIN32(GetLastError());
+         return hr;
+     }
++    EnterCriticalSection(&image_section);
+     oldSrc = SelectObject(hdcSrc, bmpSrc);
+ 
+     rcDst = *pRect;
+@@ -931,6 +944,7 @@ static HRESULT UXTHEME_DrawImageBackground(HTHEME hTheme, HDC hdc, int iPartId,
+         SetViewportOrgEx (hdcDst, org.x, org.y, NULL);
+     }
+     SelectObject(hdcSrc, oldSrc);
++    LeaveCriticalSection(&image_section);
+     DeleteDC(hdcSrc);
+     *pRect = rcDst;
+     return hr;
+diff --git a/dlls/uxtheme/msstyles.c b/dlls/uxtheme/msstyles.c
+index ed81369e..a15b7f39 100755
+--- a/dlls/uxtheme/msstyles.c
++++ b/dlls/uxtheme/msstyles.c
+@@ -1306,6 +1306,15 @@ static BOOL prepare_alpha (HBITMAP bmp, BOOL* hasAlpha, BOOL *hasDefaultTranspar
+     return TRUE;
+ }
+ 
++static CRITICAL_SECTION images_section;
++static CRITICAL_SECTION_DEBUG images_section_debug =
++{
++    0, 0, &images_section,
++    { &images_section_debug.ProcessLocksList, &images_section_debug.ProcessLocksList },
++      0, 0, { (DWORD_PTR)(__FILE__ ": images_section") }
++};
++static CRITICAL_SECTION images_section = { &images_section_debug, -1, 0, 0, 0, 0 };
++
+ HBITMAP MSSTYLES_LoadBitmap (PTHEME_CLASS tc, LPCWSTR lpFilename, BOOL* hasAlpha, BOOL *hasDefaultTransparentColour)
+ {
+     WCHAR szFile[MAX_PATH];
+@@ -1322,6 +1331,7 @@ HBITMAP MSSTYLES_LoadBitmap (PTHEME_CLASS tc, LPCWSTR lpFilename, BOOL* hasAlpha
+     } while(*tmp++);
+ 
+     /* Try to locate in list of loaded images */
++    EnterCriticalSection(&images_section);
+     img = tc->tf->images;
+     while (img)
+     {
+@@ -1331,6 +1341,7 @@ HBITMAP MSSTYLES_LoadBitmap (PTHEME_CLASS tc, LPCWSTR lpFilename, BOOL* hasAlpha
+             *hasAlpha = img->hasAlpha;
+             if (hasDefaultTransparentColour)
+                 *hasDefaultTransparentColour = img->hasDefaultTransparentColour;
++            LeaveCriticalSection(&images_section);
+             return img->image;
+         }
+         img = img->next;
+@@ -1347,6 +1358,7 @@ HBITMAP MSSTYLES_LoadBitmap (PTHEME_CLASS tc, LPCWSTR lpFilename, BOOL* hasAlpha
+     lstrcpyW (img->name, szFile);
+     img->next = tc->tf->images;
+     tc->tf->images = img;
++    LeaveCriticalSection(&images_section);
+     TRACE ("new %p %s: %p\n", img, debugstr_w (img->name), img->image);
+     return img->image;
+ }

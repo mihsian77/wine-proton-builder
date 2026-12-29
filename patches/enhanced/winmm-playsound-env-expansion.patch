@@ -1,0 +1,53 @@
+diff --git a/dlls/winmm/playsound.c b/dlls/winmm/playsound.c
+index bd26bf48..b7d38183 100755
+--- a/dlls/winmm/playsound.c
++++ b/dlls/winmm/playsound.c
+@@ -53,23 +53,37 @@ static BOOL bPlaySoundStop;
+ static HMMIO	get_mmioFromFile(LPCWSTR lpszName)
+ {
+     HMMIO       ret;
+-    WCHAR       buf[256];
++    WCHAR       buf[256], expanded[MAX_PATH];
+     LPWSTR      dummy;
+ 
+     ret = mmioOpenW((LPWSTR)lpszName, NULL,
+                     MMIO_ALLOCBUF | MMIO_READ | MMIO_DENYWRITE);
+     if (ret != 0) return ret;
++    /* Expand environment variables, as XP's sound scheme stores paths like
++       "%SystemRoot%\media\Windows XP Start.wav". */
++    if (wcschr(lpszName, L'%') && ExpandEnvironmentStringsW(lpszName, expanded, ARRAY_SIZE(expanded)) &&
++        (ret = mmioOpenW(expanded, NULL, MMIO_ALLOCBUF | MMIO_READ | MMIO_DENYWRITE)))
++        return ret;
+     if (SearchPathW(NULL, lpszName, L".wav", ARRAY_SIZE(buf), buf, &dummy))
+     {
+         return mmioOpenW(buf, NULL,
+                          MMIO_ALLOCBUF | MMIO_READ | MMIO_DENYWRITE);
+     }
++    /* Bare file names, as Windows 2000's scheme stores them, are looked for in
++       the windows directory's Media folder. */
++    if (!wcspbrk(lpszName, L"\\/:") && GetWindowsDirectoryW(expanded, ARRAY_SIZE(expanded)) &&
++        wcslen(expanded) + wcslen(lpszName) + 8 < ARRAY_SIZE(expanded))
++    {
++        wcscat(expanded, L"\\Media\\");
++        wcscat(expanded, lpszName);
++        return mmioOpenW(expanded, NULL, MMIO_ALLOCBUF | MMIO_READ | MMIO_DENYWRITE);
++    }
+     return 0;
+ }
+ 
+ static HMMIO	get_mmioFromProfile(UINT uFlags, LPCWSTR lpszName)
+ {
+-    WCHAR	str[128];
++    WCHAR	str[MAX_PATH];
+     LPWSTR	ptr;
+     HMMIO  	hmmio;
+     HKEY        hRegSnd, hRegApp, hScheme, hSnd;
+@@ -85,7 +99,7 @@ static HMMIO	get_mmioFromProfile(UINT uFlags, LPCWSTR lpszName)
+     }
+     for (ptr = str; *ptr && *ptr != ','; ptr++);
+     if (*ptr) *ptr = 0;
+-    hmmio = mmioOpenW(str, NULL, MMIO_ALLOCBUF | MMIO_READ | MMIO_DENYWRITE);
++    hmmio = get_mmioFromFile(str);
+     if (hmmio != 0) return hmmio;
+  next:
+     /* we look up the registry under

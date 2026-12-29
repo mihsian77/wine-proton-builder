@@ -165,3 +165,11 @@ enhanced/ntdll-defer-abort-uninterrupted-10.10.patch	enhanced	10.10	11.22	no	延
 enhanced/qasf-decoded-type-guard-10.10.patch	enhanced	10.10	10.10	no	QASF 解码类型保护：压缩类型初始化跳过已解码 PCM/RGB 输出类型（10.10 变体；as147 29117061）
 enhanced/qasf-reader-fixes.patch	enhanced	11.23		no	QASF reader 后续修复：decoded type guard、top-down RGB32 回退、停止态 seek 延迟、native wmvcore 检测与音频 EarlyDataDelivery（as147 29117061 系列）
 enhanced/winegstreamer-video-sample-types.patch	enhanced	10.10		no	winegstreamer/quartz 视频样本类型与 lSampleSize 修正（as147 e0eb7ad/67c5b5d）
+
+# 2026-12-29 收编独立通用修复（来源 limeygithub22/wine-10.10-winlator xp-shell；不含 XP 壳层本体）
+enhanced/ntdll-file-basic-information-attrs.patch	enhanced	10.10		no	FileBasicInformation 的 FileAttributes 为 0 时保留现有文件属性（717a7ee）
+enhanced/winmm-playsound-env-expansion.patch	enhanced	10.10		no	PlaySound 路径展开环境变量并按 Windows Media 目录回退查找（3e4329e）
+enhanced/uxtheme-scrollbar-disabled-arrows.patch	enhanced	10.10		no	主题滚动条独立禁用箭头状态与空 SetWindowTheme 关闭单窗口主题（e289606）
+enhanced/uxtheme-image-load-lock.patch	enhanced	10.10		no	主题位图缓存加载与绘制跨线程串行化（cb130ff）
+enhanced/uxtheme-syscolor-and-null-dc.patch	enhanced	10.10		no	GetThemeSysColor 系统色索引映射与 GetThemeFont 允许空 DC（9d34c66）
+enhanced/uxtheme-theme-font-metrics.patch	enhanced	10.10		no	主题字体按像素高应用并解析空格分隔的粗体/斜体属性（bb0a897）

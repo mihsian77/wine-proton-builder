@@ -152,3 +152,16 @@ wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-
 - `zh-cn-localization`（enhanced，11.23）与 `zh-cn-localization-10.10`：分别补齐 11.23 的 47 条 / 10.10 的 16 条空翻译，并修正 `Start` 误译“起点”→“开始”。
 - `wine-cjk`（enhanced，11.23）与 `wine-cjk-10.10`（enhanced，10.10）：字体替换表改用 Noto Sans/Serif CJK，按基线拆成两份。
 - `qasf-compressed-delivery`（enhanced，11.23）与 `qasf-compressed-delivery-10.10`：收编 as147 11.16 变体，QASF 直接输出压缩 ASF 流。
+
+## 2026-12-29 收编记录
+
+来源 `limeygithub22/wine-10.10-winlator` `xp-shell` 分支的独立通用修复（不依赖 XP 壳层本体，均 since=10.10、critical=no，10.10/11.23 严格应用通过）：
+
+| 补丁 | 档 | 基线 | 关键 | 用途 |
+|---|---|---|---|---|
+| ntdll-file-basic-information-attrs.patch | enhanced | ≥10.10 | no | FileBasicInformation 的 FileAttributes 为 0 时保留原属性 |
+| winmm-playsound-env-expansion.patch | enhanced | ≥10.10 | no | PlaySound 展开环境变量并回退 Windows Media 目录 |
+| uxtheme-scrollbar-disabled-arrows.patch | enhanced | ≥10.10 | no | 主题滚动条独立禁用箭头；空 SetWindowTheme 关闭单窗口主题 |
+| uxtheme-image-load-lock.patch | enhanced | ≥10.10 | no | 主题位图缓存加载与绘制跨线程串行化 |
+| uxtheme-syscolor-and-null-dc.patch | enhanced | ≥10.10 | no | 系统色索引映射；GetThemeFont 支持空 DC |
+| uxtheme-theme-font-metrics.patch | enhanced | ≥10.10 | no | 主题字体按像素高度应用并解析空格分隔属性 |
