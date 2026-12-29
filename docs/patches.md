@@ -109,3 +109,8 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
   - `uxtheme-syscolor-and-null-dc.patch`（10.10+，critical=no）：`GetThemeSysColor` 按 `TMT_FIRSTCOLOR + iColorID` 查找主题颜色；`GetThemeFont` 允许 `hdc == NULL` 时使用屏幕 DC。
   - `uxtheme-theme-font-metrics.patch`（10.10+，critical=no）：非客户区主题字体按像素高度应用，字体属性解析支持空格分隔的 `Bold Italic` 写法。
 - 以上六件来自 `xp-shell` 提交 `717a7ee`、`3e4329e`、`e289606`、`cb130ff`、`9d34c66`、`bb0a897`，均已在 10.10 与 11.23 干净树按 manifest 顺序通过 `--strict` 应用，并在两版本地编出 `uxtheme.dll`、`winmm.dll`、`ntdll.dll`/`ntdll.so`（i386/x86_64）；`RegisterShellHookWindow` 仅写属性且不派发 Shell 钩子消息，`SetSysColorsTemp` 与 Dock Station stub 语义有限，未收编。
+
+## 2026-12-29：WinRunner 字体回退链
+
+- `wine-cjk`（10.10 / 11.23）：26 条 `HKCU\Software\Wine\Fonts\Replacements` 由单值 Noto 名改为 `REG_MULTI_SZ` 多候选链（对应区域 Noto Serif/Sans CJK → 其他区域 Noto Sans CJK → Noto Sans SC/TC/JP/KR → WenQuanYi Micro Hei → Droid Sans Fallback）。WinRunner rootfs 的 `/usr/share/fonts` 为空、`etc/fonts/fonts.conf` 仅追加扫描 `/system/fonts`，且不同厂商的 CJK 字体族名不统一；Wine 的 `load_gdi_font_replacements()` 会对多字符串逐项调用 `add_family_replacement()` 直到命中可用字体，避免硬编码单一 Noto 族名在无该字体的设备上静默跳过。
+- 验证：在旧 11.23 运行树替换生成的 `wine.inf` 后执行 `wineboot`，`user.reg` 写入 `str(7)`（`REG_MULTI_SZ`）且每键保留完整候选链；用仅暴露 Droid Sans Fallback 的自定义 fontconfig 启动 `wine notepad`，`+font` 日志显示各别名依次跳过缺失候选并命中 `Droid Sans Fallback`。真机字形渲染仍属未验证项。

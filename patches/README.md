@@ -165,3 +165,5 @@ wine-10.10 构建**不走 wine-mirror 官方 tag**，直接以 `brunodev85/wine-
 | uxtheme-image-load-lock.patch | enhanced | ≥10.10 | no | 主题位图缓存加载与绘制跨线程串行化 |
 | uxtheme-syscolor-and-null-dc.patch | enhanced | ≥10.10 | no | 系统色索引映射；GetThemeFont 支持空 DC |
 | uxtheme-theme-font-metrics.patch | enhanced | ≥10.10 | no | 主题字体按像素高度应用并解析空格分隔属性 |
+
+- `wine-cjk` 与 `wine-cjk-10.10`：字体替换值改为 `REG_MULTI_SZ` 多候选回退链（Noto Serif/Sans CJK 各区域、Noto Sans SC/TC/JP/KR、WenQuanYi Micro Hei、Droid Sans Fallback），Wine 按顺序取第一个实际可用字体，适配 WinRunner rootfs 不内置 CJK 字体、依赖 Android `/system/fonts` 的情况；两版补丁在各自真实基线零 fuzz 应用通过。

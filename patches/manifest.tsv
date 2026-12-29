@@ -59,8 +59,8 @@ enhanced/2026_10_13-ntdll-skip-autofs-mounts.patch	enhanced	10.10		no	ntdll 跳�
 enhanced/2026_11_08-kernel32-unregister-app-recovery-callback.patch	enhanced	10.10		no	kernel32 注销应用恢复回调
 enhanced/2026_11_15-dbghelp-pdb-defrange-gap-null-func.patch	enhanced	10.10		no	dbghelp PDB defrange 空函数防护
 enhanced/2026_11_15-ntdll-acpi-firmware-tables.patch	enhanced	10.10		no	ntdll ACPI 固件表
-enhanced/wine-cjk-10.10.patch	enhanced	10.10	10.10	no	CJK 字符集支持（10.10 变体，Noto CJK 替换表）
-enhanced/wine-cjk.patch	enhanced	11.23		no	CJK 字符集支持（11.23 变体，Noto CJK 替换表）
+enhanced/wine-cjk-10.10.patch	enhanced	10.10	10.10	no	CJK 字符集支持（10.10 变体，多候选字体回退链）
+enhanced/wine-cjk.patch	enhanced	11.23		no	CJK 字符集支持（11.23 变体，多候选字体回退链）
 enhanced/0001-win32u-Avoid-zero-WM_ACTIVATEAPP-lparam-on-first-for.patch	enhanced	10.10		no	WM_ACTIVATEAPP 首帧 lParam 不清零
 enhanced/ddraw-max-game-ticks.patch	enhanced	10.10		no	ddraw 帧节流上限
 enhanced/multi-process-launcher-x11-fallback.patch	enhanced	10.10		no	多进程启动 X11 回退
