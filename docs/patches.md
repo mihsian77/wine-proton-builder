@@ -114,3 +114,7 @@ Proton 线不复用 glibc Wine 的 `patches/manifest.tsv`，而是使用独立�
 
 - `wine-cjk`（10.10 / 11.23）：26 条 `HKCU\Software\Wine\Fonts\Replacements` 由单值 Noto 名改为 `REG_MULTI_SZ` 多候选链（对应区域 Noto Serif/Sans CJK → 其他区域 Noto Sans CJK → Noto Sans SC/TC/JP/KR → WenQuanYi Micro Hei → Droid Sans Fallback）。WinRunner rootfs 的 `/usr/share/fonts` 为空、`etc/fonts/fonts.conf` 仅追加扫描 `/system/fonts`，且不同厂商的 CJK 字体族名不统一；Wine 的 `load_gdi_font_replacements()` 会对多字符串逐项调用 `add_family_replacement()` 直到命中可用字体，避免硬编码单一 Noto 族名在无该字体的设备上静默跳过。
 - 验证：在旧 11.23 运行树替换生成的 `wine.inf` 后执行 `wineboot`，`user.reg` 写入 `str(7)`（`REG_MULTI_SZ`）且每键保留完整候选链；用仅暴露 Droid Sans Fallback 的自定义 fontconfig 启动 `wine notepad`，`+font` 日志显示各别名依次跳过缺失候选并命中 `Droid Sans Fallback`。真机字形渲染仍属未验证项。
+
+## 2026-12-29：WinRunner 归档校验
+
+- `scripts/verify-runtime.sh`：扩展支持 `.tar.xz`/`.txz`/`.wcp.xz`/`.tar.zst`/`.tzst`/`.whp`/`.wcp`/`.zip` 与解包目录（zstd 优先用 CLI，缺失时回退 Python `zstandard`）；新增 `--winrunner <版本>` 校验单一顶层 `wine-<版本>/`、仅含 `bin/lib/share`、`share/wine/wine.inf`、64 位 ELF `bin/wine`、必需的 `com.moon.win` 替换与无 `com.winlator`、`prefixPack*`、`.DS_Store`/`._*` 残留；`winedmo.so` 仅在链接 FFmpeg 8 或传 `--require-ffmpeg` 时强制 `RUNPATH=$ORIGIN`。`build.yml` 在打包后执行该校验，`decode` 档追加 `--require-ffmpeg`。

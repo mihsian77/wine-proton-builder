@@ -183,6 +183,15 @@ jobs:
             --app-id com.moon.win
           ls -lh wine-${V}-*
 
+      - name: Verify WinRunner Wine archive
+        run: |
+          V="${{ matrix.version }}"
+          VERIFY_ARGS=(--winrunner "$V")
+          if [ "${{ inputs.profile }}" = "decode" ]; then
+            VERIFY_ARGS+=(--require-ffmpeg)
+          fi
+          bash scripts/verify-runtime.sh "wine-${V}-x86_64.tar.xz" "${VERIFY_ARGS[@]}"
+
       - name: Release notes
         run: |
           bash scripts/release-notes.sh "${{ matrix.version }}" \
